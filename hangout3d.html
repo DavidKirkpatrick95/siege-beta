@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Multiplayer hangout prototype</title>
 <link rel="icon" href="data:,">
 <style>
@@ -52,6 +52,7 @@ button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #0f2a33}
 #rec #recN{background:#efe2c4}
 #toast{position:fixed;left:50%;top:37%;transform:translateX(-50%);padding:6px 16px;font-weight:700;font-size:14px;background:#0f2a33;color:#efe2c4;border-radius:10px;transition:opacity .3s;max-width:70vw;text-align:center;pointer-events:none}
 #toast:empty{opacity:0}
+#qm,#qm *{touch-action:pan-y}
 #rotHint{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:#0f2a33;color:#efe2c4;font:15px/1.4 Inter,system-ui,sans-serif}#rotHint b{font:700 22px Georgia,serif}@media (orientation:portrait){body.phone:not(.rotok) #rotHint{display:flex}}
 #start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,42,51,.72);padding:14px;box-sizing:border-box}
 #start .card{max-width:540px;max-height:100%;overflow:auto;padding:16px 20px;touch-action:pan-y}
@@ -795,10 +796,12 @@ renderer.domElement.addEventListener('click',()=>{if(!P.on||isPhone()||LIB.modal
 addEventListener('mousemove',e=>{if(wheelOn){if(document.pointerLockElement===renderer.domElement)wheelMove(wx+e.movementX,wy+e.movementY);else if(!isPhone())wheelMove(e.clientX-innerWidth/2,e.clientY-innerHeight/2);return}if(document.pointerLockElement===renderer.domElement){P.yaw-=e.movementX*.0024;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-e.movementY*.0024))}});
 const tj={id:null,x:0,y:0,dx:0,dy:0},tl={id:null,x:0,y:0},joy=$('#joy'),joyT=$('#joyT'),UI='button,input,.card,#start';
 function jDown(id,x,y){tj.id=id;tj.x=x;tj.y=y;tj.dx=tj.dy=0;joy.style.left=(x-56)+'px';joy.style.top=(y-56)+'px';joy.style.bottom='auto';joy.classList.add('on');joyT.style.transform=''}
-function jMove(x,y){let dx=x-tj.x,dy=y-tj.y;const l=Math.hypot(dx,dy);tj.dx=dx/50;tj.dy=dy/50;if(l>44){dx*=44/l;dy*=44/l}joyT.style.transform='translate('+dx+'px,'+dy+'px)'}
+function jMove(x,y){let dx=x-tj.x,dy=y-tj.y;const l=Math.hypot(dx,dy),SR=window.SIEGE_RUN,a=SR?SR.stickAmount(l,56):Math.min(1,l/50);tj.dx=l?dx/l*a:0;tj.dy=l?dy/l*a:0;if(l>44){dx*=44/l;dy*=44/l}joyT.style.transform='translate('+dx+'px,'+dy+'px)'}
 function jUp(){tj.id=null;tj.dx=tj.dy=0;joy.classList.remove('on');joy.style.left=joy.style.top=joy.style.bottom='';joyT.style.transform=''}
-function lDown(id,x,y){tl.id=id;tl.x=x;tl.y=y}
-function lMove(x,y){P.yaw-=(x-tl.x)*.006;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-(y-tl.y)*.006));tl.x=x;tl.y=y;$('#look').classList.add('off')}
+function lookBy(dx,dy,dt){const SR=window.SIEGE_RUN,d=SR?SR.touchLook(dx,dy,dt):{yaw:dx*.006,pitch:dy*.006};P.yaw-=d.yaw;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-d.pitch))}
+LIB.lookBy=lookBy;
+function lDown(id,x,y){tl.id=id;tl.x=x;tl.y=y;tl.t=performance.now()}
+function lMove(x,y){const n=performance.now();lookBy(x-tl.x,y-tl.y,n-(tl.t||n));tl.x=x;tl.y=y;tl.t=n;$('#look').classList.add('off')}
 addEventListener('touchstart',e=>{if(!touch){touch=true;setPhone()}for(const t of e.changedTouches){if(t.target.closest(UI))continue;if(t.clientX<innerWidth/2&&tj.id==null)jDown(t.identifier,t.clientX,t.clientY);else if(tl.id==null)lDown(t.identifier,t.clientX,t.clientY)}},{passive:true});
 addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier===tj.id)jMove(t.clientX,t.clientY);if(t.identifier===tl.id)lMove(t.clientX,t.clientY)}},{passive:true});
 const tEnd=e=>{for(const t of e.changedTouches){if(t.identifier===tj.id)jUp();if(t.identifier===tl.id)tl.id=null}};addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
@@ -1059,5 +1062,6 @@ $('#go').disabled=true;
 function loop(now){if(Q.prev&&P.on)quality(now-Q.prev);Q.prev=now;step(now);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script>
 <script>document.getElementById('rotHint').addEventListener('click',()=>document.body.classList.add('rotok'))</script>
+<script>(function(){const keep=t=>t&&t.closest&&t.closest('button,input,textarea,a,[data-q],#qm');for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});document.addEventListener('touchstart',e=>{if(e.touches.length>1&&!keep(e.target))e.preventDefault()},{passive:false});document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});let lastEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastEnd<350&&!keep(e.target))e.preventDefault();lastEnd=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false})})()</script>
 </body>
 </html>
