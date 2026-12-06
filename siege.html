@@ -1,4 +1,29 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Siege, beta</title>
-<script>location.replace('hangout3d.html?mode=siege'+(location.search?'&'+location.search.slice(1):''))</script></head>
-<body style="font:16px system-ui;background:#0f2a33;color:#efe2c4;padding:24px">Opening the Siege. <a style="color:#d9a441" href="hangout3d.html?mode=siege">Tap here if nothing happens.</a></body></html>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f2a33;color:#efe2c4;font:16px/1.45 Inter,system-ui,sans-serif}
+main{max-width:720px;width:100%;padding:24px;box-sizing:border-box}
+.lv{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d9a441}
+h1{font:700 34px/1.15 Georgia,serif;margin:4px 0 6px}
+p.lead{margin:0 0 20px;opacity:.9}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+a.opt{display:block;text-decoration:none;color:#0f2a33;background:#efe2c4;border:3px solid #0f2a33;border-radius:16px;padding:18px 18px 16px;box-shadow:0 0 0 3px #efe2c4}
+a.opt.best{background:#d9a441;box-shadow:0 0 0 3px #d9a441}
+a.opt b{display:block;font:700 22px Georgia,serif;margin-bottom:6px}
+a.opt span{display:block;font-size:14px}
+a.opt em{display:inline-block;margin-top:10px;font-style:normal;font:700 13px Inter,system-ui,sans-serif;background:#0f2a33;color:#efe2c4;border-radius:999px;padding:4px 10px}
+ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.foot{margin-top:18px;font-size:13px;opacity:.75}
+[hidden]{display:none!important}
+</style></head>
+<body><main>
+<div class="lv">Beta</div><h1>The Siege</h1>
+<p class="lead">Doom scrollers are hunting you through a castle library. Hit them with books to turn them into readers, and read between waves to get stronger.</p>
+<div class="opts">
+<a class="opt" id="pc" href="hangout3d.html?mode=siege&amp;bots=0"><b>Play on a computer</b><span>Keyboard and mouse. Best experience.</span><ul><li>WASD to move, mouse to look</li><li>Click to shoot, Shift to run, Space to jump</li><li>E to use and rebuild, B to splash</li></ul><em id="pcTag" hidden>Recommended here</em></a>
+<a class="opt" id="ph" href="hangout3d.html?mode=siege&amp;bots=0&amp;phone=1"><b>Play on a phone</b><span>Touch controls. Turn your phone sideways.</span><ul><li>Left stick to move, drag on the right to look</li><li>Fire, Jump, Dash and Splash buttons</li><li>Rebuild and Water appear when you need them</li></ul><em id="phTag" hidden>Recommended here</em></a>
+</div>
+<p class="foot">Works in Chrome, Safari, Edge and Firefox. The first load takes a few seconds while the castle is built.</p>
+</main>
+<script>(function(){var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0,small=Math.min(screen.width,screen.height)<=820,phone=touch&&small;var q=location.search?'&'+location.search.slice(1):'';['pc','ph'].forEach(function(id){var a=document.getElementById(id);if(q)a.href=a.getAttribute('href')+q});document.getElementById(phone?'ph':'pc').classList.add('best');document.getElementById(phone?'phTag':'pcTag').hidden=false})()</script>
+</body></html>

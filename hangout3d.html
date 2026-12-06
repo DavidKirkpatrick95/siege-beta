@@ -52,6 +52,7 @@ button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #0f2a33}
 #rec #recN{background:#efe2c4}
 #toast{position:fixed;left:50%;top:37%;transform:translateX(-50%);padding:6px 16px;font-weight:700;font-size:14px;background:#0f2a33;color:#efe2c4;border-radius:10px;transition:opacity .3s;max-width:70vw;text-align:center;pointer-events:none}
 #toast:empty{opacity:0}
+#rotHint{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:#0f2a33;color:#efe2c4;font:15px/1.4 Inter,system-ui,sans-serif}#rotHint b{font:700 22px Georgia,serif}@media (orientation:portrait){body.phone:not(.rotok) #rotHint{display:flex}}
 #start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,42,51,.72);padding:14px;box-sizing:border-box}
 #start .card{max-width:540px;max-height:100%;overflow:auto;padding:16px 20px;touch-action:pan-y}
 h2{font-family:Georgia,serif;margin:0 0 8px}
@@ -153,7 +154,7 @@ body.chatting #score,body.chatting #ring{display:none}
 <div id="chat" class="card" hidden><div class="row"><input id="msg" maxlength="80" placeholder="Say something friendly" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button id="send">Send</button></div><div id="note"></div><small>Demo filter. Messages are checked before anyone sees them.</small></div>
 <div id="rec" class="card" hidden><p id="recT"></p><button id="recY">Add</button><button id="recN">Not now</button></div>
 <div id="keys" class="card">W A S D move, Shift runs, mouse looks, Space jumps, twice for a double jump, E grabs, pulls a book or opens, click throws, Q wheel, T phrases, M shows you</div>
-<div id="toast"></div>
+<div id="toast"></div><div id="rotHint" role="button" tabindex="0"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="22" y="8" width="20" height="36" rx="4" fill="none" stroke="#efe2c4" stroke-width="3"/><rect x="14" y="30" width="36" height="20" rx="4" fill="#d9a441" stroke="#efe2c4" stroke-width="3"/><path d="M48 14a14 14 0 0 1 6 12" fill="none" stroke="#efe2c4" stroke-width="3" stroke-linecap="round"/><path d="M50 26l4 2 2-4" fill="none" stroke="#efe2c4" stroke-width="3" stroke-linecap="round"/></svg><b>Turn your phone sideways</b><span>The game plays best in landscape. Tap to keep playing upright.</span></div>
 <div id="score" class="card" hidden></div>
 <div id="ring" hidden><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="20"/><circle id="ringC" cx="22" cy="22" r="18"/></svg><span id="ringT"></span></div>
 <div id="wheel" hidden></div>
@@ -1057,5 +1058,6 @@ if(!GL2)for(const sc of[scene,pipS])sc.traverse(o=>{const mt=o.material,m=mt&&(m
 $('#go').disabled=true;
 function loop(now){if(Q.prev&&P.on)quality(now-Q.prev);Q.prev=now;step(now);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script>
+<script>document.getElementById('rotHint').addEventListener('click',()=>document.body.classList.add('rotok'))</script>
 </body>
 </html>
