@@ -22,7 +22,7 @@ ul{margin:8px 0 0;padding-left:18px;font-size:14px}
 <div class="lv">Beta</div><h1>The castle library</h1>
 <p class="lead">A castle full of books to explore, and a battle where reading makes you stronger. Pick how you want to play.</p>
 <div class="opts">
-<button class="opt" data-mode="explore"><b>Explore the castle</b><span>Wander the library at your own pace. No enemies.</span><ul><li>Walk the halls, the stacks, the tower and the garden</li><li>Pull books, find secrets, read short tests</li><li>Sit, dance and wave with the reading bots</li></ul></button>
+<button class="opt" data-mode="explore"><b>Explore the castle</b><span>Wander the library at your own pace. No enemies.</span><ul><li>Every room of the Siege castle is open</li><li>Read at the power shelves and the Box</li><li>Try every weapon, with no Burners chasing you</li></ul></button>
 <button class="opt" data-mode="waves"><b>Wave battles</b><span>Doom scrollers hunt you through the castle.</span><ul><li>Hit them with books to turn them into readers</li><li>Rebuild the book stacks they tear down</li><li>Read between waves to get stronger</li></ul></button>
 </div>
 <p class="foot">The first load takes a few seconds while the castle is built.</p>
@@ -39,7 +39,7 @@ ul{margin:8px 0 0;padding-left:18px;font-size:14px}
 </section>
 </main>
 <script>(function(){var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0,small=Math.min(screen.width,screen.height)<=820,phone=touch&&small,extra=location.search?'&'+location.search.slice(1):'';
-var M={explore:{label:'Explore the castle',url:'hangout3d.html?bots=4',pc:'E to pull a book, sit or open; click to throw',ph:'Buttons to grab, jump, dash, chat and wave'},waves:{label:'Wave battles',url:'hangout3d.html?mode=siege&bots=0',pc:'Click to shoot, E to read and rebuild',ph:'Fire and Jump; Read and Rebuild appear in the middle when you need them'}};
+var M={explore:{label:'Explore the castle',url:'hangout3d.html?mode=siege&explore=1&bots=0',pc:'Click to shoot, E to read',ph:'Fire and Jump; Read appears in the middle at a shelf'},waves:{label:'Wave battles',url:'hangout3d.html?mode=siege&bots=0',pc:'Click to shoot, E to read and rebuild',ph:'Fire and Jump; Read and Rebuild appear in the middle when you need them'}};
 function show(mode){var m=M[mode];document.getElementById('s1').hidden=true;document.getElementById('s2').hidden=false;document.getElementById('mLabel').textContent=m.label;document.getElementById('pc').href=m.url+extra;document.getElementById('ph').href=m.url+'&phone=1'+extra;document.getElementById('pcAct').textContent=m.pc;document.getElementById('phAct').textContent=m.ph;['pc','ph'].forEach(function(id){document.getElementById(id).classList.remove('best');document.getElementById(id+'Tag').hidden=true});document.getElementById(phone?'ph':'pc').classList.add('best');document.getElementById(phone?'phTag':'pcTag').hidden=false;if(location.hash!=='#'+mode)history.pushState(null,'','#'+mode)}
 function home(){document.getElementById('s1').hidden=false;document.getElementById('s2').hidden=true}
 Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'),function(b){b.addEventListener('click',function(){show(b.getAttribute('data-mode'))})});
