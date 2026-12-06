@@ -212,7 +212,7 @@ const cam=new T.PerspectiveCamera(72,1,.1,1600);scene.add(cam);
 const gv=h=>{const c=new T.Color(h);return`vec3(${c.r.toFixed(3)},${c.g.toFixed(3)},${c.b.toFixed(3)})`};
 const AMB=new T.Vector3(),SUN=new T.Vector3(),OAMB=new T.Vector3(),OSUN=new T.Vector3();
 if(NIGHT){AMB.set(.1,.13,.2);SUN.set(.04,.06,.11);OAMB.set(.2,.27,.38);OSUN.set(.12,.16,.26)}else{AMB.set(.5,.49,.46);SUN.set(.46,.44,.38);OAMB.set(.52,.54,.5);OSUN.set(.56,.53,.43)}
-const U={uT:{value:0},uL:{value:new T.Vector3(.55,.62,-.3).normalize()},uFog:{value:new T.Color(NIGHT?'#0d2030':'#dccda6')},uPR:{value:1},uOW:{value:.004},
+const U={uT:{value:0},uFD:{value:new T.Vector3(18,150,.55)},uFDo:{value:new T.Vector3(18,150,.55)},uL:{value:new T.Vector3(.55,.62,-.3).normalize()},uFog:{value:new T.Color(NIGHT?'#0d2030':'#dccda6')},uPR:{value:1},uOW:{value:.004},
  uLP:{value:Array.from({length:NL},()=>new T.Vector4(0,-99,0,0))},uLC:{value:Array.from({length:NL},()=>new T.Vector3(1,.74,.42))}};
 const VS=`uniform float uT;uniform float uSway;
 #ifdef TEX
@@ -245,7 +245,7 @@ for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-w.xyz;float r2=dot(d,d);float a=uLP[i].w
 vLit=lit;
 #endif
 vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const GC=`uniform vec3 uL;uniform vec3 uFog;uniform float uPR;uniform float uT;
+const GC=`uniform vec3 uL;uniform vec3 uFog;uniform vec3 uFD;uniform float uPR;uniform float uT;
 const vec3 INK=${gv(C.ink)};
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
@@ -294,7 +294,7 @@ vec3 tint=mix(vec3(1.),lit/max(I,.001),.75);
 vec3 o=c*b*tint*mix(GRADE,vec3(1.),smoothstep(.45,1.,I));float hk=1.-smoothstep(28.,70.,dist);
 if(I<=.56)o=mix(o,INK,.3*hatch(5.,1.)*hk);
 if(I<=.38)o=mix(o,INK,.3*hatch(5.,-1.)*hk);
-gl_FragColor=vec4(mix(o,uFog,max(smoothstep(18.,150.,dist)*.55,uHaze)),1.);}`;
+gl_FragColor=vec4(mix(o,uFog,max(smoothstep(uFD.x,uFD.y,dist)*uFD.z,uHaze)),1.);}`;
 const VO=`uniform float uOW;uniform float uMode;
 #ifdef BATCH
 attribute vec3 aON;
@@ -309,10 +309,10 @@ mat4 m=modelMatrix;
 m=modelMatrix*instanceMatrix;
 #endif
 vec4 w=m*vec4(position,1.);vec3 n=normalize((m*vec4(nr,0.)).xyz);float d=distance(w.xyz,cameraPosition);w.xyz+=n*clamp(d*uOW,.01,.3);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const FO=GC+`uniform float uHaze;varying vec3 vW;void main(){gl_FragColor=vec4(mix(INK,uFog,max(smoothstep(18.,150.,distance(vW,cameraPosition))*.55,uHaze)),1.);}`;
+const FO=GC+`uniform float uHaze;varying vec3 vW;void main(){gl_FragColor=vec4(mix(INK,uFog,max(smoothstep(uFD.x,uFD.y,distance(vW,cameraPosition))*uFD.z,uHaze)),1.);}`;
 function toon(o={}){const d={NL,FALL:NIGHT?'.05':'.02',GRADE:NIGHT&&!o.out?'vec3(.5,.58,.8)':'vec3(1.)'};if(o.batch)d.BATCH=1;if(o.map)d.TEX=1;if(o.spine){d.SPINE=1;d.VLIT=1}if(o.out)d.NOPT=1;
- return new T.ShaderMaterial({defines:d,uniforms:{uT:U.uT,uL:U.uL,uFog:U.uFog,uPR:U.uPR,uLP:U.uLP,uLC:U.uLC,uCol:{value:new T.Color(o.col||'#ffffff')},uAmb:{value:o.out?OAMB:AMB},uSunC:{value:o.out?OSUN:SUN},uPt:{value:o.out?0:1},uHaze:{value:o.haze||0},uMap:{value:o.map||null},uSway:{value:o.sway||0}},vertexShader:VS,fragmentShader:FS,side:o.side||T.FrontSide})}
-function inkMat(o={}){const d={};if(o.batch)d.BATCH=1;return new T.ShaderMaterial({defines:d,uniforms:{uL:U.uL,uFog:U.uFog,uPR:U.uPR,uT:U.uT,uOW:U.uOW,uMode:{value:o.mode==null?1:o.mode},uHaze:{value:o.haze||0}},vertexShader:VO,fragmentShader:FO,side:T.BackSide})}
+ return new T.ShaderMaterial({defines:d,uniforms:{uT:U.uT,uL:U.uL,uFog:U.uFog,uFD:o.out?U.uFDo:U.uFD,uPR:U.uPR,uLP:U.uLP,uLC:U.uLC,uCol:{value:new T.Color(o.col||'#ffffff')},uAmb:{value:o.out?OAMB:AMB},uSunC:{value:o.out?OSUN:SUN},uPt:{value:o.out?0:1},uHaze:{value:o.haze||0},uMap:{value:o.map||null},uSway:{value:o.sway||0}},vertexShader:VS,fragmentShader:FS,side:o.side||T.FrontSide})}
+function inkMat(o={}){const d={};if(o.batch)d.BATCH=1;return new T.ShaderMaterial({defines:d,uniforms:{uL:U.uL,uFog:U.uFog,uFD:U.uFD,uPR:U.uPR,uT:U.uT,uOW:U.uOW,uMode:{value:o.mode==null?1:o.mode},uHaze:{value:o.haze||0}},vertexShader:VO,fragmentShader:FO,side:T.BackSide})}
 const INK1=inkMat({mode:1}),INK0=inkMat({mode:0});
 const solo=(geo,col,ink)=>{const m=new T.Mesh(geo,toon({col}));if(ink!=null)m.add(new T.Mesh(geo,ink?INK1:INK0));return m};
 function Batch(){this.p=[];this.n=[];this.o=[];this.c=[];this.m=[]}
