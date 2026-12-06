@@ -69,7 +69,7 @@ L.key=function(e){if(L.busy)return true;if(modal){const c=e.code;if(c==='Escape'
   if(modal==='book'){const k=L.bk;if(c==='KeyF')bookAct('flip');else if(c==='KeyR'&&k.st==='book')bookAct('test');else if(c==='Enter'||c==='Space'){e.preventDefault();bookAct(k.st==='intro'?'start':k.st==='read'?'done':k.st==='res'?'again':'test')}else if(/^Digit[1-4]$/.test(c)&&k.st==='q')bookAct('ans:'+(+c.slice(5)-1))}return true}
  if(P.sit&&P.sit.piano&&/^Digit[1-7]$/.test(e.code)){L.pkey(+e.code.slice(5));return true}return false};
 L.pick=function(){if(modal||L.busy)return null;const lv=L.lvAt(P.x,P.z,P.y),fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let best=null,bd=99;
- for(const t of L.PTS){if(t.lv!==lv||!t.on())continue;const dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz);if(d>t.reach)continue;if(d>.6&&(dx*fx+dz*fz)/d<.25)continue;const ds=d-(t.btn==='Pull'||t.btn==='Go'?.7:0);if(ds<bd){bd=ds;best={kind:'pt',t,d:ds}}}
+ for(const t of L.PTS){if(t.lv!==lv||!t.on())continue;const dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz);if(d>t.reach)continue;if(d>.6&&(dx*fx+dz*fz)/d<.25)continue;const ds=d-(t.btn==='Pull'||t.btn==='Go'?.7:0)-(t.prio?6:0);if(ds<bd){bd=ds;best={kind:'pt',t,d:ds}}}
  const ids=String(L.cur).split('|');for(const id of ids){const r=L.R[id];if(!r||r.lv!==lv)continue;for(const f of r.faces){const rx=P.x-f.x,rz=P.z-f.z,dn=rx*f.nx+rz*f.nz;if(dn<.15||dn>1.9)continue;const lat=rx*f.tx+rz*f.tz;if(Math.abs(lat)>f.len/2+.25)continue;if(-(fx*f.nx+fz*f.nz)<.35)continue;const d=dn+.35;if(d<bd){bd=d;best={kind:'face',f,lat,d}}}}
  return best};
 L.useT=function(h){if(h.kind==='pt')return h.t.use(),true;const f=h.f,b=L.bookAt(f.genre,(f.k||0)+Math.floor((h.lat+f.len/2)/.4)+Math.round(f.x*3+f.z*7));L.openBook(b);return true};
