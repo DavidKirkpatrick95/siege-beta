@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Immersion mockups</title>
+<style>
+:root{--bg:#f3ece1;--ink:#0f2a33;--muted:#4f6168;--card:#efe2c4;--line:#0f2a33;--plum:#5e1150;--brass:#8a6a2a;--ok:#1f6b4f;--warn:#8a6100;--stop:#7a2a1c}
+:root[data-theme=night]{--bg:#0b1c24;--ink:#efe2c4;--muted:#9fb3b3;--card:#16323c;--line:#d9a441;--plum:#d9a441;--brass:#d4a24c;--ok:#7fd1ae;--warn:#f0c36a;--stop:#f0a08e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:600;margin:0}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+header h1{font-size:22px}
+header small{color:var(--muted);display:block;font:13px Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+:root[data-theme=night] .chip[aria-pressed=true]{color:#1a1208}
+main{display:grid;grid-template-columns:minmax(280px,400px) minmax(0,1fr);gap:28px;padding:8px 20px 40px;max-width:1180px;margin:0 auto;align-items:start}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+main>div:first-child{position:sticky;top:12px}
+.phone{position:relative;width:100%;max-width:calc((100vh - 70px)*390/844);margin:0 auto;aspect-ratio:390/844;border-radius:9% / 4.2%;overflow:hidden;border:6px solid #17121c;background:#000;container-type:inline-size;box-shadow:0 18px 40px rgba(0,0,0,.28);user-select:none}
+.phone>svg,.scroll{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.scroll svg{height:100%;display:block}
+.ui{position:absolute;left:0;right:0;font-size:3.6cqw}
+.tabs{bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:2cqw 0 5cqw}
+.tabs button{background:none;border:0;font-size:3cqw;color:var(--muted);padding:1cqw}
+.tabs button[aria-current=true]{color:var(--plum);font-weight:700}
+.tabs i{display:block;width:5cqw;height:5cqw;margin:0 auto 1cqw;border-radius:1.4cqw;border:.6cqw solid currentColor}
+.visiting .pathui{display:none}
+.cta{bottom:19cqw;display:flex;justify-content:center;gap:2cqw;padding:0 5cqw}
+.btn{background:var(--plum);color:#fff;border:0;border-radius:4cqw;padding:3.2cqw 6cqw;font-weight:700;font-size:4cqw;flex:1;box-shadow:0 1.2cqw 0 rgba(0,0,0,.25)}
+:root[data-theme=night] .btn{color:#1a1208}
+:root[data-theme=night] .btn.ghost{color:var(--ink)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);flex:0 0 auto;font-weight:600}
+.banner{top:12cqw;margin:0 4cqw;background:var(--card);border:1px solid var(--line);border-radius:4cqw;padding:3cqw 4cqw;display:flex;justify-content:space-between;align-items:center;gap:2cqw}
+.banner b{font-family:"Iowan Old Style",Georgia,serif;font-size:4.6cqw;display:block}
+.banner span{color:var(--muted);font-size:3.2cqw}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:99cqw;padding:1.2cqw 3cqw;font-size:3.2cqw;font-weight:600;white-space:nowrap}
+.sheet{bottom:0;background:var(--card);border-radius:6cqw 6cqw 0 0;padding:5cqw 5cqw 8cqw;box-shadow:0 -3cqw 8cqw rgba(0,0,0,.3);z-index:5}
+.sheet h3{font-size:5.2cqw;margin-bottom:2cqw}
+.sheet p{margin:0 0 3cqw;color:var(--muted);font-size:3.5cqw}
+.row{display:flex;gap:2.4cqw;flex-wrap:wrap;margin-bottom:3cqw;align-items:center}
+.sw{width:10cqw;height:10cqw;border-radius:50%;border:.8cqw solid transparent;position:relative}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.sw.lock{opacity:.45}
+.sw.lock:after{content:"";position:absolute;inset:30%;border-radius:20%;background:var(--ink)}
+.lbl{font-size:3cqw;color:var(--muted);width:100%}
+.opt{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:3cqw;padding:2.6cqw 3.4cqw;margin-bottom:2cqw;font-size:3.6cqw}
+.toast{top:30cqw;margin:0 10cqw;background:#17121c;color:#fff;border-radius:3cqw;padding:2.4cqw 4cqw;text-align:center;font-size:3.4cqw;z-index:6}
+.side h2{font-size:26px;margin-bottom:6px}
+.verdict{display:inline-block;font-weight:700;font-size:13px;border-radius:6px;padding:3px 10px;border:1.5px solid currentColor;margin-bottom:14px}
+.v-ok{color:var(--ok)}.v-warn{color:var(--warn)}.v-stop{color:var(--stop)}
+.side h3{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+.side ul{margin:0;padding-left:18px}.side li{margin-bottom:6px}
+.side p{margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.bar{height:8px;border-radius:4px;background:var(--plum);min-width:2px}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+@keyframes rock{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes jump{0%{transform:translate(0,0) scale(1)}35%{transform:translate(-20px,-170px) scale(.9)}100%{transform:translate(-52px,-395px) scale(.22);opacity:.2}}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-14px) rotate(-8deg)}75%{transform:translateY(-14px) rotate(8deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.2);opacity:0}20%{transform:scale(1.1);opacity:1}80%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
+@keyframes burst{to{transform:scale(3.2);opacity:0}}
+@keyframes walkin{0%{transform:translateX(0);opacity:1}80%{opacity:1}100%{transform:translateX(120px) scale(.3);opacity:0}}
+.rock,.bob,.dance,.spin,.pop,.burst,.walkin,.jump{transform-box:fill-box}
+.rock{transform-origin:50% 100%;animation:rock 3.4s ease-in-out infinite}
+.bob{animation:bob 3s ease-in-out infinite}
+.dance{transform-origin:50% 100%;animation:dance .5s ease-in-out infinite}
+.spin{transform-origin:50% 50%;animation:spin 9s linear infinite}
+.pop{transform-origin:50% 100%;animation:pop 1.8s ease-out forwards}
+.burst{transform-origin:50% 50%;animation:burst .5s ease-out forwards}
+.walkin{animation:walkin 5s ease-in infinite}
+.jump{transform-origin:50% 100%;animation:jump .9s cubic-bezier(.3,.6,.4,1) forwards}
+.tap{cursor:pointer}
+@media(prefers-reduced-motion:reduce){.rock,.bob,.spin,.walkin{animation:none}}
+
+.phone{background:#0f2a33}
+.phone.land{aspect-ratio:844/390;max-width:none;border-radius:4.2% / 9%}
+.phone iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+main.wide{grid-template-columns:1fr}
+main.wide>div:first-child{position:static}
+.grain{position:absolute;inset:0;background:url(https://uwdekpormcfwsvcbkews.supabase.co/storage/v1/object/public/app-assets/film-grain.png);mix-blend-mode:multiply;opacity:.3;pointer-events:none}
+.banner,.pill,.sheet,.btn.ghost{border:.5cqw solid var(--line)}
+.banner,.btn,.pill{box-shadow:.8cqw .8cqw 0 #0f2a33}
+.btn{border:.5cqw solid #0f2a33;background:#d9a441;color:#0f2a33}
+:root[data-theme=night] .btn{color:#0f2a33}
+.tabs{border-top:.5cqw solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4cqw;margin-bottom:3cqw}
+.item{border:.5cqw solid var(--line);border-radius:3cqw;padding:2cqw 1cqw;text-align:center;font-size:3.1cqw;font-weight:600;background:none}
+.item svg{width:14cqw;height:14cqw;display:block;margin:0 auto 1cqw}
+.item.lock{opacity:.55}.item.lock svg *{fill:var(--ink)!important;stroke:var(--ink)!important}
+.item small{display:block;font-weight:400;color:var(--muted)}
+.strk{top:5cqw;margin:0 3.5cqw;background:var(--card);border:.5cqw solid var(--line);border-radius:3cqw;box-shadow:.8cqw .8cqw 0 #0f2a33;padding:2cqw 3cqw;display:flex;gap:3cqw;align-items:center}
+.strk b{font:700 9cqw Georgia,serif;line-height:1}
+.strk span{font-size:3cqw;color:var(--muted);display:block}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:1cqw;flex:1}
+.days i{aspect-ratio:1;border:.4cqw solid var(--line);border-radius:1cqw}
+.days i.on{background:#d9a441}.days i.now{outline:.6cqw solid #a63a2a}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.bounce{animation:bounce .45s ease-in-out infinite}
+
+.seagl{position:absolute;inset:0;width:100%;height:100%;display:block}
+@keyframes roll{0%,100%{transform:rotate(-2.6deg) translateY(1px)}50%{transform:rotate(2.6deg) translateY(-3px)}}
+.roll{transform-box:fill-box;transform-origin:50% 100%;animation:roll 4.2s ease-in-out infinite}
+@keyframes swash{to{transform:translateX(-18px)}}
+.swash{animation:swash 1.5s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-80}}
+.dots{animation:dash 5s linear infinite}
+@keyframes jump{0%{transform:translate(0,0) scale(1)}35%{transform:translate(-80px,-190px) scale(.85)}100%{transform:translate(-216px,-330px) scale(.2);opacity:.2}}
+.joy{left:5cqw;right:auto;bottom:24cqw;width:26cqw;height:26cqw;border-radius:50%;background:rgba(239,226,196,.3);border:.6cqw solid #efe2c4;box-shadow:0 0 0 .4cqw #0f2a33;touch-action:none;cursor:grab;z-index:4}
+.joy i{position:absolute;left:50%;top:50%;width:11cqw;height:11cqw;margin:-5.5cqw;border-radius:50%;background:#efe2c4;border:.6cqw solid #0f2a33;box-shadow:.6cqw .6cqw 0 #0f2a33;pointer-events:none}
+.act{left:auto;right:5cqw;bottom:22cqw;background:#d9a441;color:#0f2a33;border:.5cqw solid #0f2a33;border-radius:99cqw;padding:3.4cqw 5cqw;font-weight:700;font-size:3.8cqw;box-shadow:.8cqw .8cqw 0 #0f2a33;z-index:4}
+.full{position:absolute;inset:0;width:100%;height:100%;border:0}
+#shore{position:absolute;inset:0;width:100%;height:100%}
+#house{position:absolute;inset:0;width:100%;height:100%}
+.zones{top:5cqw;display:flex;justify-content:center;gap:2cqw}
+.zones .pill[aria-pressed=true]{background:#d9a441;color:#0f2a33}
+.edge{top:52%;left:auto;right:auto;width:auto;background:var(--card);color:var(--ink);border:.5cqw solid var(--line);border-radius:99cqw;padding:2cqw 3cqw;font-size:6cqw;font-weight:700;line-height:1;box-shadow:.8cqw .8cqw 0 #0f2a33;display:flex;align-items:center;gap:1.5cqw;z-index:3;animation:nudge 1.4s ease-in-out infinite}
+.edge span{font-size:3.2cqw}
+.edge.l{left:2cqw}.edge.r{right:2cqw}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(1.4cqw)}}
+.edge.l{animation-direction:reverse}
+#house2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.phone .ui{z-index:3}
+.phone .sheet{z-index:9}
+.phone .toast{z-index:10}
+#vw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#tw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.zones .pill{font-size:2.9cqw;padding:1.2cqw 2.2cqw}
+.next{left:auto;right:4cqw;bottom:33cqw;width:42cqw;background:var(--card);border:.5cqw solid var(--line);border-radius:3cqw;box-shadow:.8cqw .8cqw 0 #0f2a33;padding:1.6cqw 2.4cqw;font-size:2.8cqw;line-height:1.25}
+.next b{display:block;font:700 3.8cqw Georgia,serif}.next span{color:var(--muted);display:block}
+.next i{display:block;height:1.6cqw;border:.4cqw solid var(--line);border-radius:1cqw;margin:1cqw 0;overflow:hidden}.next em{display:block;height:100%;background:#d9a441;transition:width 1s}
+@keyframes stampk{0%{transform:scale(2.4);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
+.stamp{transform-box:fill-box;transform-origin:50% 50%;animation:stampk .7s ease-out}
+@keyframes bumpk{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}.bump{animation:bumpk .8s ease-out .5s}
+@keyframes flyk{0%{bottom:22cqw;left:14cqw;transform:rotate(0) scale(1);opacity:1}100%{bottom:150cqw;left:52cqw;transform:rotate(540deg) scale(.4);opacity:0}}
+.flybook{width:9cqw;height:12cqw;right:auto;background:#a63a2a;border:.5cqw solid #0f2a33;border-radius:1cqw;animation:flyk 1s ease-in forwards;z-index:6}
+body.apphost{background:#0b0d10;overflow:hidden}
+body.apphost,body.apphost *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.apphost main{display:block;max-width:none;padding:0;margin:0}
+body.apphost main>div:first-child{position:static}
+body.apphost .phone{max-width:none;width:100vw;height:100vh;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
+body.apphost .cta{bottom:108px}
+body.apphost .zones{top:10px;justify-content:flex-start;padding-left:14px}
+body.apphost .banner{top:10px;margin-right:88px}
+body.apphost .edge{display:none}
+body.apphost .joy{bottom:170px!important}
+body.apphost .act{bottom:118px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ReadMaxxing immersion mockups</h1><small>Round 2: built on the app's own woodblock plates. Sample numbers. Tap things inside the phone.</small></div>
+  <button class="chip" id="theme">Night (Gilt)</button>
+</header>
+<nav class="chips" id="nav"></nav>
+<main id="main">
+  <div><div class="phone" id="phone"></div><p class="hint" id="hint"></p></div>
+  <section class="side" id="side"></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="engrave.js"></script>
+<script src="treasures.js"></script>
+<script src="avatar.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const B='https://uwdekpormcfwsvcbkews.supabase.co/storage/v1/object/public/app-assets/';
+const Q=new URLSearchParams(location.search);
+const PERFQ=Q.get('perf')==='1'?'&perf=1':'';
+const APPHOST=window.ReactNativeWebView||null;
+const hosted=()=>{try{const o=JSON.parse(APPHOST.injectedObjectJson());return o&&typeof o==='object'?o:{}}catch(e){return {}}};
+let HOSTED=APPHOST?hosted():null;
+const tell=m=>{if(APPHOST)APPHOST.postMessage(JSON.stringify(m))};
+const ART=HOSTED&&typeof HOSTED.art==='string'?HOSTED.art:null;
+const gen=n=>ART?ART+n+'.webp':'gen/'+n.split('/').pop()+'.jpg';
+const safe=t=>String(t==null?'':t).replace(/[<>&"']/g,'').slice(0,60);
+const link=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)?u.replace(/&/g,'&amp;'):null;
+const count=(n,one,many)=>n+' '+(n===1?one:many);
+const hostNum=(k,d)=>HOSTED&&Number.isFinite(+HOSTED[k])?Math.max(0,Math.floor(+HOSTED[k])):d;
+const hostList=k=>HOSTED&&Array.isArray(HOSTED[k])?HOSTED[k]:[];
+const S={scene:HOSTED?(HOSTED.scene==='beach'?'beach':'home'):Q.get('s')||'home',night:HOSTED?!!HOSTED.night:Q.get('n')==='1',fit:0,sheet:null,toast:null,hx:+Q.get('z')||1890,hdir:1,view:null,focus:false,fx:392,readN:HOSTED?hostList('read').length:+Q.get('r')||23,pages:8,logged:false,just:false,htarget:null,walk:HOSTED?232:90,wy:0,dir:1,target:null,lx:0,ly:0,dance:false,level:(()=>{const q=Math.floor(+Q.get('level'));if(q>0)return Math.min(1e7,q);try{const v=Math.floor(+localStorage.getItem('rm-path-level'));return v>0?Math.min(1e7,v):13}catch(e){return 13}})()};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const INK='#0f2a33',IV='#efe2c4',GOLD='#d9a441',TEAL='#1f5a66',RED='#a63a2a';
+const img=(p,x,y,w,h,o='')=>`<image href="${B}${p}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" ${o}/>`;
+const spr=(p,W,H,n,i,cx,foot,h,id='')=>{const fw=W/n,w=h*fw/H;return `<svg ${id?`id="${id}"`:''} x="${cx-w/2}" y="${foot-h}" width="${w}" height="${h}" viewBox="${i*fw} 0 ${fw} ${H}" preserveAspectRatio="none"><image href="${B}${p}" width="${W}" height="${H}"/></svg>`};
+const person=(n,i,cx,foot,h,id)=>spr(`people-1/${n}.webp`,2100,690,5,i,cx,foot,h,id);
+const shadow=(cx,y,rx)=>`<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${rx*.22}" fill="${INK}" opacity=".35"/>`;
+const plaque=(cx,y,t,o={})=>{const w=o.w||t.length*6.4+18;return `<g transform="translate(${cx} ${y})"><rect x="${-w/2+2}" y="2" width="${w}" height="20" rx="4" fill="${INK}"/><rect x="${-w/2}" y="0" width="${w}" height="20" rx="4" fill="${o.fill||IV}" stroke="${INK}" stroke-width="1.5"/><text x="0" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="${INK}">${t}</text></g>`};
+const tag=(cx,y,l1,l2)=>`<g transform="translate(${cx} ${y})"><rect x="-56" y="2" width="116" height="32" rx="5" fill="${INK}"/><rect x="-58" y="0" width="116" height="32" rx="5" fill="${IV}" stroke="${INK}" stroke-width="1.5"/><text x="0" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="${INK}">${l1}</text><text x="0" y="26" text-anchor="middle" font-size="9.5" fill="${INK}">${l2}</text></g>`;
+const st=`stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
+const ICON={
+ Sword:`<path d="M34 6 L40 6 L40 12 L20 32 L14 26Z" fill="${IV}" ${st}/><path d="M10 24 L22 36" ${st} stroke-width="5" stroke="${GOLD}"/><path d="M10 24 L22 36" ${st} fill="none"/><path d="M13 33 L7 39" ${st} stroke-width="5" stroke="${RED}"/>`,
+ Helmet:`<path d="M8 30 Q8 8 23 8 Q38 8 38 30 L30 30 L30 22 L23 20 L16 22 L16 30Z" fill="${GOLD}" ${st}/><path d="M23 8 Q30 2 36 6" fill="none" ${st} stroke="${RED}" stroke-width="4"/><path d="M23 8 V20" ${st}/><path d="M6 31 H40" ${st}/>`,
+ 'Spanish coin':`<circle cx="23" cy="23" r="16" fill="${GOLD}" ${st}/><circle cx="23" cy="23" r="11" fill="none" ${st} stroke-width="1.4"/><path d="M23 14 V32 M14 23 H32" ${st} stroke-width="3"/>`,
+ Compass:`<circle cx="23" cy="23" r="16" fill="${IV}" ${st}/><path d="M23 9 L28 23 L23 37 L18 23Z" fill="${RED}" ${st} stroke-width="1.6"/><circle cx="23" cy="23" r="2.4" fill="${INK}"/>`,
+ Spyglass:`<path d="M6 30 L22 20 L26 26 L10 36Z" fill="${TEAL}" ${st}/><path d="M22 18 L34 10 L40 20 L28 28Z" fill="${GOLD}" ${st}/>`,
+ 'Old key':`<circle cx="14" cy="14" r="8" fill="none" ${st} stroke="${GOLD}" stroke-width="5"/><circle cx="14" cy="14" r="8" fill="none" ${st} stroke-width="1.4"/><path d="M20 20 L38 38 M32 32 L37 27 M27 27 L31 23" ${st} stroke-width="3.4"/>`};
+const icon=(n,x,y,s)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 46 46">${ICON[n]}</svg>`;
+const TREAS=[['Sword','Level 5 island'],['Helmet','Level 10 island'],['Spanish coin','12 day streak'],['Compass','Rank: Navigator',1],['Spyglass','Rank: Captain',1],['Old key','Finish 25 books',1]];
+const cov=['#a63a2a','#1f5a66','#d9a441','#3c3a6b','#6b2a4a','#2f6b55','#8a4a2a','#274b7a'];
+const bookSvg=(x,y,c,r=0,o='')=>`<g transform="translate(${x} ${y}) rotate(${r})" ${o}><rect x="-12" y="-8" width="24" height="16" rx="2" fill="${c}" stroke="${INK}" stroke-width="1.6"/><rect x="-10" y="3" width="20" height="3" fill="${IV}"/><rect x="-7" y="-4" width="12" height="2" fill="${IV}"/></g>`;
+const hatch=(x,y,w,h,n=6)=>Array.from({length:n},(_,i)=>`<path d="M${x+i*w/n} ${y+h} l${w/n} ${-h}" stroke="${INK}" stroke-width=".8" opacity=".55"/>`).join('');
+const SAILS=[[RED,'#7d2a1e'],['#2b2233',GOLD],[IV,RED]];
+function ship(x,y,s,o={}){const v=SAILS[(o.k||0)%3],sail=o.done?'#8fa3a3':v[0],trim=o.done?'#5e1150':v[1],sea='#0e2a40';
+ const wave=`<path d="M-70 4 q9 -8 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 V26 H-70Z" fill="${sea}"/><path d="M-70 4 q9 -8 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0" fill="none" stroke="${GOLD}" stroke-width="1.6"/><path d="M-60 12 q8 -5 16 0 t16 0 M10 13 q8 -5 16 0 t16 0" fill="none" stroke="${IV}" stroke-width="1" opacity=".7"/>`;
+ return `<g transform="translate(${x} ${y}) scale(${s})">
+ <g opacity=".28" transform="translate(0 12) scale(1 -.55)"><path d="M-48 -16 L52 -16 L38 6 L-34 6Z" fill="${INK}"/><path d="M4 -92 Q48 -62 4 -24Z M-4 -84 Q-38 -58 -4 -30Z" fill="${sail}"/></g>
+ <g class="roll" style="animation-delay:${-(x%7)/2}s"><path d="M-50 -18 Q-52 -30 -40 -30 L-26 -18Z" fill="#6a4426" ${st}/><path d="M-50 -18 L54 -18 Q50 -4 38 8 L-34 8 Q-46 -2 -50 -18Z" fill="#7a5233" ${st}/><path d="M-47 -11 H50 M-42 -4 H45 M-36 3 H40" stroke="${INK}" stroke-width="1"/><path d="M-50 -18 L54 -18" stroke="${GOLD}" stroke-width="3.2"/>${[-30,-12,6,24].map(c=>`<circle cx="${c}" cy="-7" r="2.6" fill="${INK}"/>`).join('')}
+ <path d="M2 -18 V-104 M-24 -18 V-78 M30 -18 V-72" ${st} stroke-width="3"/><path d="M2 -104 L-50 -20 M2 -104 L54 -20 M-24 -78 L2 -60 M30 -72 L2 -56" stroke="${INK}" stroke-width=".8" fill="none"/>
+ <path d="M6 -98 Q52 -66 6 -30Z" fill="${sail}" ${st}/>${hatch(10,-80,22,36,5)}<path d="M-2 -90 Q-22 -70 -2 -50Z" fill="${sail}" ${st}/><path d="M-22 -72 Q-46 -52 -22 -30Z" fill="${sail}" ${st}/><path d="M33 -66 Q58 -48 33 -28Z" fill="${sail}" ${st}/>
+ <path d="M12 -78 q10 14 0 28" fill="none" stroke="${trim}" stroke-width="4"/>
+ <path d="M2 -104 L26 -111 L2 -118Z" fill="${o.done?'#5e1150':RED}" ${st} stroke-width="1.6"/>${o.done?`<path d="M8 -70 L18 -58 L36 -84" fill="none" stroke="#5e1150" stroke-width="7" stroke-linecap="round"/>`:''}</g>
+ <g class="swash">${wave}</g>
+ ${o.cur?`<ellipse cx="0" cy="8" rx="70" ry="15" fill="none" stroke="${GOLD}" stroke-width="3"><animate attributeName="rx" values="62;76;62" dur="1.8s" repeatCount="indefinite"/></ellipse>`:''}</g>`}
+const foam=(rx)=>`<g class="swash"><path d="M${-rx} 6 q9 -7 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0" fill="none" stroke="${IV}" stroke-width="1.8"/><path d="M${-rx+10} 13 q9 -5 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0" fill="none" stroke="${GOLD}" stroke-width="1.1" opacity=".8"/></g>`;
+const rock=(d,f='#4d5f63')=>`<path d="${d}" fill="${f}" ${st}/>`;
+const palmT=(x,y,h,l=1)=>`<path d="M${x} ${y} q${6*l} ${-h/2} ${-3*l} ${-h}" fill="none" stroke="#6a4426" stroke-width="4.5"/><path d="M${x} ${y} q${6*l} ${-h/2} ${-3*l} ${-h}" fill="none" stroke="${INK}" stroke-width=".8"/>${[-26,-12,4,18,28].map(a=>`<path d="M${x-3*l} ${y-h} q${a} -14 ${a*1.5} 8" fill="none" stroke="#2f6b55" stroke-width="5" stroke-linecap="round"/><path d="M${x-3*l} ${y-h} q${a} -14 ${a*1.5} 8" fill="none" stroke="${INK}" stroke-width=".7"/>`).join('')}`;
+const ISLES=[
+ ()=>`${rock('M-78 6 Q-70 -22 -40 -26 Q-20 -44 6 -34 Q40 -40 62 -18 Q80 -8 80 6Z')}${hatch(-60,-18,50,22,7)}<path d="M-78 6 Q-40 -6 0 0 Q40 -8 80 6Z" fill="#d9c08a" ${st}/><path d="M6 -34 L12 -112 L34 -112 L40 -32Z" fill="${IV}" ${st}/><path d="M9 -70 L37 -70 L38 -52 L8 -52Z" fill="${RED}" ${st} stroke-width="1.4"/><rect x="8" y="-126" width="30" height="14" fill="${GOLD}" ${st}/><path d="M4 -126 L23 -146 L42 -126Z" fill="${TEAL}" ${st}/><g><animateTransform attributeName="transform" type="rotate" values="-16 23 -119;14 23 -119;-16 23 -119" dur="7s" repeatCount="indefinite"/><path d="M23 -119 L150 -150 L150 -96Z" fill="${GOLD}" opacity=".4"/></g><rect x="-36" y="-44" width="30" height="20" fill="${IV}" ${st}/><path d="M-40 -44 L-21 -58 L-2 -44Z" fill="${RED}" ${st}/>${palmT(-56,-18,34)}`,
+ ()=>`${rock('M-90 6 Q-60 -20 -34 -64 Q-22 -92 -8 -96 L14 -96 Q30 -84 44 -52 Q64 -18 90 6Z','#3d4a50')}${hatch(-50,-60,40,56,8)}${hatch(20,-70,34,62,7)}<path d="M-8 -96 Q-2 -84 4 -92 Q10 -82 14 -96" fill="${RED}" ${st} stroke-width="1.4"/><path d="M2 -92 q6 22 -4 44 M8 -90 q14 26 10 50" fill="none" stroke="${RED}" stroke-width="3"/><g class="bob"><circle cx="2" cy="-108" r="10" fill="${IV}" opacity=".7"/><circle cx="14" cy="-124" r="14" fill="${IV}" opacity=".5"/><circle cx="-4" cy="-144" r="18" fill="${IV}" opacity=".3"/></g><path d="M-90 6 Q-50 -8 -10 0 Q40 -8 90 6Z" fill="#d9c08a" ${st}/>${palmT(-64,-6,30)}${palmT(62,-4,28,-1)}`,
+ ()=>`<path d="M-84 6 Q-70 -16 -30 -18 Q10 -26 50 -16 Q78 -10 84 6Z" fill="#d9c08a" ${st}/>${rock('M30 -14 Q40 -40 58 -34 Q72 -28 70 -8Z')}${[-44,-26,-8].map(c=>`<rect x="${c}" y="-62" width="9" height="46" fill="${IV}" ${st} stroke-width="1.6"/><rect x="${c-2}" y="-66" width="13" height="5" fill="${GOLD}" ${st} stroke-width="1.2"/>`).join('')}<rect x="-50" y="-74" width="56" height="8" fill="${IV}" ${st}/><path d="M-50 -74 L-22 -90 L6 -74Z" fill="${TEAL}" ${st}/><rect x="-52" y="-18" width="60" height="6" fill="${IV}" ${st}/>${palmT(20,-18,52)}${palmT(-66,-10,40,-1)}${palmT(52,-30,30)}`];
+function isle(x,y,s,k){return `<g transform="translate(${x} ${y}) scale(${s})"><g opacity=".22" transform="translate(0 14) scale(1 -.4)">${rock('M-78 6 Q-40 -60 0 -70 Q50 -60 80 6Z',INK)}</g>${ISLES[k%3]()}${foam(88)}</g>`}
+
+const SEA_FS=`precision mediump float;uniform sampler2D u;uniform float t;uniform vec2 moon;varying vec2 v;
+void main(){vec2 p=v;float h=.302;
+ if(p.y>h){float d=(p.y-h)/(1.-h);float a=.25+d*1.5;
+  p.x+=(sin(p.y*46.-t*1.3)+.6*sin(p.y*21.+t*.8+p.x*7.))*.0045*a;
+  p.y+=sin(p.x*16.+t*1.1+p.y*34.)*.0035*a+sin(t*.6+p.x*5.)*.002*a;p.y=max(p.y,h+.001);
+  vec3 c=texture2D(u,p).rgb;float g=smoothstep(.55,.95,c.r-c.b+.25);
+  c+=g*vec3(.35,.25,.05)*(.5+.5*sin(t*3.+p.y*140.+p.x*40.));gl_FragColor=vec4(c,1.);}
+ else{float m=smoothstep(.07,.16,distance(v*vec2(1.,2.17),moon*vec2(1.,2.17)));
+  p.x+=(sin(t*.045)*.07+sin(p.y*11.+t*.12)*.006)*m;p.y+=sin(p.x*7.+t*.09)*.003*m;
+  vec3 c=texture2D(u,clamp(p,0.,1.)).rgb;float tw=step(.86,c.r)*(1.-m)*0.;gl_FragColor=vec4(c+tw,1.);}}`;
+function startSea(cv,src){const gl=cv.getContext('webgl');if(!gl)return;const im=new Image();im.crossOrigin='anonymous';
+ im.onload=()=>{cv.width=780;cv.height=1690;const sh=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);return o};const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,SEA_FS));gl.linkProgram(pr);gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.viewport(0,0,780,1690);gl.uniform2f(gl.getUniformLocation(pr,'moon'),.52,.19);const ut=gl.getUniformLocation(pr,'t'),t0=performance.now();
+  const loop=()=>{if(!cv.isConnected)return;gl.uniform1f(ut,(performance.now()-t0)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(loop)};loop()};im.src=src}
+
+const COVERS=['10021591','10079937','10085060','10096454','10101241','10123676','10129368','10130233','10138369','10152882'];
+const chest=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="54" cy="74" rx="66" ry="10" fill="${INK}" opacity=".35"/>
+ <path d="M84 34 L112 20 V58 L84 72Z" fill="#164550" ${st}/>${hatch(86,30,24,36,6)}
+ <rect x="0" y="34" width="84" height="38" fill="${TEAL}" ${st}/>
+ <path d="M28 6 Q70 -26 112 6 L84 18 Q42 -14 0 18Z" fill="#1c5d69" ${st}/><path d="M0 34 V18 Q42 -14 84 18 V34Z" fill="#26707e" ${st}/><path d="M84 18 Q98 -2 112 6 V20 L84 34Z" fill="#164550" ${st}/><path d="M42 2 Q70 -20 112 6" fill="none" ${st}/>
+ <path d="M6 16 Q42 -8 78 16" fill="none" stroke="${IV}" stroke-width="2" opacity=".5"/>
+ <path d="M14 8 V72 M70 8 V72 M0 34 H84" stroke="${GOLD}" stroke-width="6"/><path d="M11 9 V72 M17 7 V72 M67 7 V72 M73 9 V72" stroke="${INK}" stroke-width="1"/><path d="M84 34 L112 20" stroke="${GOLD}" stroke-width="5"/><path d="M96 0 V64" stroke="${GOLD}" stroke-width="5"/>
+ ${[[14,22],[70,22],[14,52],[70,52],[14,66],[70,66]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.8" fill="${INK}"/>`).join('')}
+ <rect x="33" y="26" width="18" height="20" rx="3" fill="${GOLD}" ${st}/><circle cx="42" cy="34" r="2.6" fill="${INK}"/><path d="M42 36 V42" ${st}/>
+ <path d="M0 34 H84" stroke="${INK}" stroke-width="1.4"/></g>`;
+
+const serif='font-family="Iowan Old Style,Georgia,serif" font-weight="700"';
+const TW=1331.8,HOLES=[[132,96,190,300],[874,96,202,301]],SX=352,SW=496,SC=SX+SW/2,SEAM=1124;
+const IDS='10021591 10096454 10129368 10152882 10162119 10186221 10201431 10239283 10306590 10326643 10351762 10381706 10394358 10449931 10467082 10474001 10491030 10522496 10580435 10592817 10610258 10648686 10678412 10746692 10831408 10856925 10873626 11100465 11153243 11200092 11261770 11320163 11344400 11447888 11480483 11524214 11567819 11757830 11955993 12020347 12196283 12209126 12391363 12435079 12511799 12539702 12593945 12619418 12621906 12621992 12622082 12646537 12667417 12702407 12722746 12735651 12816943 12820198 12871689 12915267 12993656 13046820 13124216 13143232 13194440 13239247 13280842 13290711 13316390 13466631 13566502 13984143 14091148 14368453 14377164 14418448 14421833 14428233 14444933 14557462 14607864 14625765 14627564 1465659 14765931 14829099 14840729 14847912 14937760 15096599 15103494 1512106 15142900 15155833 15158664 15162168 15165806 15185412 15207781 15216955 15247409 1638409 1876266 2175414 2379210 2523104 2954591 3742986 4095771 4342830 4694447 5273728 5360310 5641196 5992814 6306862 6402116 6419463 6450442 6485496 6538891 6562535 6624298 6679955 6711531 6715695 6807088 6909537 7004880 7104760'.split(' ');
+const PER=44,readTiles=()=>Math.max(1,Math.ceil(S.readN/PER)),nTiles=()=>3+readTiles(),HWf=()=>nTiles()*TW;
+const WALL=!APPHOST||!!window.TREASURE_KIT,X0=WALL?0:TW;
+const zones=()=>[['Treasures',SC],['Home',TW+SC-40],['Have read',2*TW+SC],['To read',(2+readTiles())*TW+SC]].slice(WALL?0:1);
+const TROWS=()=>Math.max(5,Math.ceil(((window.TREASURE_KIT&&TREASURE_KIT.total)||60)/12)),TPITCH=()=>TROWS()>5?Math.floor(310/TROWS()):62;
+const slotX=i=>SX+22+(i%12)*41,slotY=i=>150-TPITCH()*.42+Math.floor(i/12)*TPITCH();
+const frame=(x,y,w,h,title,inner)=>`<g transform="translate(${x} ${y})"><rect x="3" y="4" width="${w}" height="${h}" rx="6" fill="${INK}" opacity=".4"/><rect width="${w}" height="${h}" rx="6" fill="${IV}" stroke="${INK}" stroke-width="2"/><rect x="4" y="4" width="${w-8}" height="${h-8}" rx="4" fill="none" stroke="${GOLD}" stroke-width="1.5"/><text x="${w/2}" y="23" text-anchor="middle" font-size="11.5" font-weight="700" fill="${INK}">${title}</text>${inner}</g>`;
+const planks=(x,rows,pitch,y0)=>Array.from({length:rows},(_,r)=>`${img('home-hero-1/shelf-2x.webp',x,y0+r*pitch,SW,8)}<rect x="${x}" y="${y0+r*pitch+8}" width="${SW}" height="3" fill="${INK}" opacity=".25"/>`).join('');
+const spine=(b,i)=>{const u=b&&typeof b==='object'?link(b.c):null,t=b&&typeof b==='object'?safe(b.t):'';if(typeof b==='string')return `<image href="${B}book-thumbs-1/${b}.jpg" width="36" height="54" preserveAspectRatio="xMidYMid slice"/>`;
+ if(u)return `<image href="${u}" width="36" height="54" preserveAspectRatio="xMidYMid slice"/>`;
+ return `<rect width="36" height="54" fill="${cov[i%cov.length]}"/><rect x="4" y="6" width="28" height="2" fill="${IV}" opacity=".8"/>${[t.slice(0,7),t.slice(7,14),t.slice(14,21)].map((w,k)=>`<text x="18" y="${22+k*10}" text-anchor="middle" font-size="7" font-weight="700" fill="${IV}">${w}</text>`).join('')}`};
+const bookcase=(x,ids)=>`${planks(x,4,76,168)}${ids.map((c,i)=>`<g transform="translate(${x+8+(i%11)*44} ${112+Math.floor(i/11)*76})"><rect x="2" y="2" width="36" height="54" fill="${INK}" opacity=".4"/>${spine(c,i)}<rect width="36" height="54" fill="none" stroke="${INK}" stroke-width="1.2"/></g>`).join('')}`;
+const VNAMES=['port','mountains','cove','lighthouse-sea','cliffs','fjord','castle','glacier','fleet','village','skerries','shipyard'],VOFF={port:.5,mountains:.62,cove:.45,'lighthouse-sea':.18,cliffs:.8},VHZ={port:.4,mountains:.6,cove:.34,'lighthouse-sea':.47,cliffs:.43};
+const vcrop=(name,X,h)=>{const hh=h[3]+16,w=hh*2.357,ix=X-(w-h[2])*(VOFF[name]==null?.5:VOFF[name]);return {hh,w,ix,iy:h[1]-8}};
+function views(){let o='';for(let k=0;k<nTiles();k++)HOLES.forEach((h,j)=>{const i=k*2+j,x=k*TW+h[0],name=VNAMES[i%VNAMES.length],c=vcrop(name,x,h);
+  o+=`<clipPath id="vc${i}"><rect x="${x-3}" y="${h[1]-3}" width="${h[2]+6}" height="${h[3]+6}"/></clipPath><image href="${gen('home/'+(S.night?'night':'view')+'-'+name)}" x="${c.ix}" y="${c.iy}" width="${c.w}" height="${c.hh}" preserveAspectRatio="none" clip-path="url(#vc${i})"/><rect x="${x-3}" y="${h[1]-3}" width="${h[2]+6}" height="${h[3]+6}" fill="none" stroke="${INK}" stroke-width="2.5"/>`});return o}
+const VW={tex:{}};
+function vwInit(){if(VW.gl||VW.fail)return;const cv=document.createElement('canvas');cv.id='vw';const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:false});if(!gl){VW.fail=1;return}
+ const sh=(ty,src)=>{const o=gl.createShader(ty);gl.shaderSource(o,src);gl.compileShader(o);return o},pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;uniform vec4 rect;varying vec2 q;void main(){q=a;gl_Position=vec4(mix(rect.xy,rect.zw,a),0.,1.);}'));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;uniform sampler2D img,msk;uniform float t,hz,night,hasMask;uniform vec4 uvr;varying vec2 q;
+ float W(vec2 p){vec3 m=texture2D(msk,p).rgb;return smoothstep(.45,.75,m.b)*(1.-smoothstep(.35,.6,m.r));}
+ float K(vec2 p){vec3 m=texture2D(msk,p).rgb;return smoothstep(.6,.85,min(m.r,min(m.g,m.b)));}
+ void main(){vec2 uv=mix(uvr.xy,uvr.zw,q);vec3 c=texture2D(img,uv).rgb;
+  if(hasMask>.5){float w=W(uv);
+   if(w>.02){float d=clamp((uv.y-hz)/(1.-hz),0.,1.),a=(.3+d*1.3)*w;vec2 p=uv;
+    p.x+=(sin(uv.y*70.-t*1.2)+.6*sin(uv.y*31.+t*.8+uv.x*9.))*.0035*a;p.y+=sin(uv.x*22.+t*1.1+uv.y*50.)*.0025*a;
+    float w2=W(p);c=mix(c,texture2D(img,p).rgb,w2*w);
+    float cr=smoothstep(.82,1.,sin(uv.y*(260./(.35+d))-t*1.6+sin(uv.x*26.+t*.7)*2.2));
+    c+=cr*w*w2*(night>.5?vec3(.28,.2,.06):vec3(.16,.17,.15))*(.4+.6*d);}
+   float k=K(uv);if(k>.02){vec2 p=uv;p.x+=(sin(t*.05)*.012+sin(uv.y*9.+t*.1)*.003)*k;float k2=K(p);c=mix(c,texture2D(img,p).rgb,k2*k);}}
+  if(night>.5){float l=smoothstep(.62,.85,c.r)*smoothstep(.1,.3,c.r-c.b);c*=1.+l*.22*sin(t*6.+uv.x*140.+uv.y*90.);}
+  gl_FragColor=vec4(c,1.);}`));
+ gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+ const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+ const U=n=>gl.getUniformLocation(pr,n);Object.assign(VW,{cv,gl,u:{rect:U('rect'),uvr:U('uvr'),t:U('t'),hz:U('hz'),night:U('night'),hasMask:U('hasMask'),img:U('img'),msk:U('msk')}});gl.uniform1i(VW.u.img,0);gl.uniform1i(VW.u.msk,1)}
+function vwLoad(o,key,src){const im=new Image();if(/^https?:/.test(src))im.crossOrigin='anonymous';im.onload=()=>{const gl=VW.gl,tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);o[key]=tx};im.src=src}
+function vwTex(name,night){const k=name+(night?'|n':'|d');let o=VW.tex[k];if(!o){o=VW.tex[k]={};vwLoad(o,'img',gen('home/'+(night?'night':'view')+'-'+name));vwLoad(o,'msk',gen('home/mask-'+name))}return o}
+function vwFrame(now,v){vwInit();const gl=VW.gl;if(!gl||!$('#house'))return;const ph=$('#phone'),cv=VW.cv;if(!cv.isConnected)$('#house').after(cv);const pw=Math.round(ph.clientWidth*Math.min(2,devicePixelRatio)),phh=Math.round(ph.clientHeight*Math.min(2,devicePixelRatio));if(cv.width!==pw||cv.height!==phh){cv.width=pw;cv.height=phh}
+ gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);const vh=v.w*844/390;
+ for(let k=0;k<nTiles();k++)for(let j=0;j<2;j++){const h=HOLES[j],X=k*TW+h[0];if(X+h[2]<v.x-4||X>v.x+v.w+4)continue;const name=VNAMES[(k*2+j)%VNAMES.length],tx=vwTex(name,S.night);if(!tx.img)continue;const c=vcrop(name,X,h);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx.img);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tx.msk||tx.img);
+  const cx=x=>((x-v.x)/v.w)*2-1,cy=y=>1-((y-v.y)/vh)*2;gl.uniform4f(VW.u.rect,cx(X-1),cy(h[1]-1),cx(X+h[2]+1),cy(h[1]+h[3]+1));
+  gl.uniform4f(VW.u.uvr,(X-1-c.ix)/c.w,(h[1]-1-c.iy)/c.hh,(X+h[2]+1-c.ix)/c.w,(h[1]+h[3]+1-c.iy)/c.hh);gl.uniform1f(VW.u.t,now/1000);gl.uniform1f(VW.u.hz,VHZ[name]==null?.42:VHZ[name]);gl.uniform1f(VW.u.night,S.night?1:0);gl.uniform1f(VW.u.hasMask,tx.msk?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
+function home(){
+ const HW=HWf(),R=readTiles(),names=Object.keys(ICON),kit=window.TREASURE_KIT,vb=S.view||{x:clamp(S.hx-195,X0,HW-390),y:0,w:390};
+ const shelfRead=HOSTED?hostList('read'):IDS.slice(0,S.readN),shelfNext=HOSTED?hostList('toRead').slice(0,PER):IDS.slice(110,120),goal=hostNum('goal',0),pages=hostNum('pages',0),week=hostList('week').slice(-7).map(d=>({n:Math.max(0,Math.floor(+(d&&d.n)||0)),l:safe(d&&d.l).slice(0,1)})),weekTop=Math.max(1,...week.map(d=>d.n)),weekSum=week.reduce((a,d)=>a+d.n,0),streak=hostNum('streak',0),month=hostList('month').slice(-28).map(Boolean);
+ const me=avSpr('hspr',0,628,420)||spr('onboarding-3/stack-person.webp',223,799,1,0,0,628,300,'hspr');
+ const seam=k=>k*TW+SEAM;
+ return `<svg id="house" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.w*844/390}" preserveAspectRatio="xMidYMid slice"><rect width="${HW}" height="844" fill="${INK}"/>
+ <defs><radialGradient id="lampg"><stop offset="0" stop-color="#fff6d0"/><stop offset=".35" stop-color="#f1cf7a" stop-opacity=".8"/><stop offset="1" stop-color="#f1cf7a" stop-opacity="0"/></radialGradient><pattern id="plaster" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="none"/>${[...Array(40)].map((_,i)=>`<circle cx="${(i*37)%60}" cy="${(i*53)%60}" r="${.4+(i%3)*.3}" fill="${INK}" opacity="${.08+(i%4)*.03}"/>`).join('')}</pattern></defs>
+ ${Array.from({length:nTiles()},(_,k)=>`<image href="${gen('home/wall-big-1')}" x="${k*TW}" y="0" width="${TW+1}" height="565" preserveAspectRatio="none"/>`).join('')}
+ ${views()}
+ ${Array.from({length:Math.ceil(HW/1329)},(_,k)=>img('alexandria-next-2/reading-room/floor.webp',k*1329,565,1330,131)).join('')}
+ <rect y="696" width="${HW}" height="148" fill="${INK}"/>
+ ${WALL?`<g class="tap" id="twall"><rect x="${SX}" y="90" width="${SW}" height="340" fill="transparent"/>${planks(SX,TROWS(),TPITCH(),150)}
+ ${kit?'':Array.from({length:60},(_,n)=>{const f=n<14;return `<g opacity="${f?1:.28}" ${f?'':'style="filter:grayscale(1) brightness(.4)"'}>${icon(names[(n*5+Math.floor(n/12))%6],slotX(n)-16,slotY(n)-10,32)}</g>`}).join('')}
+ ${S.focus?'':plaque(SC,424,twCount()+' treasures. Tap the wall to look closer',{w:280})}
+ ${chest(SX+SW-60,566,1)}</g>`:''}
+ ${APPHOST?'':`${frame(seam(0),120,150,160,'Where you stand',`<path d="M12 112 C44 112 52 40 75 40 C98 40 106 112 138 112Z" fill="${TEAL}" opacity=".3" stroke="${INK}" stroke-width="1.4"/><path d="M104 114 V52" stroke="${RED}" stroke-width="2.5"/><circle cx="104" cy="50" r="5" fill="${RED}" stroke="${INK}"/><text x="75" y="131" text-anchor="middle" font-size="10" font-weight="700" fill="${INK}">312 words a minute</text><text x="75" y="146" text-anchor="middle" font-size="10" fill="${INK}">ahead of ~84%</text>`)}`}
+ <g class="tap" id="win"><rect x="${TW+SX+10}" y="100" width="140" height="334" rx="70" fill="${INK}" opacity=".35" transform="translate(4 5)"/>${img(S.night?'home-hero-1/window-night-2x.webp':'home-hero-1/window-day-2x.webp',TW+SX+8,96,140,337)}
+ <circle cx="${TW+SX+8+140*.6}" cy="${96+337*.63}" r="${APPHOST?20:7+(S.logged?12:11)*1.3}" fill="url(#lampg)" style="mix-blend-mode:screen;pointer-events:none"><animate attributeName="opacity" values=".75;1;.75" dur="3.2s" repeatCount="indefinite"/></circle>
+ <clipPath id="mwp"><rect x="${TW+SX+21}" y="322" width="52" height="94"/><rect x="${TW+SX+83}" y="322" width="52" height="94"/></clipPath><g clip-path="url(#mwp)">${[330,346,364,384,404].map((y,i)=>`<g class="swash" style="animation-duration:${2.2+i*.6}s"><path d="M${TW+SX-4} ${y} ${'q4.500 -2 9 0 t9 0 '.repeat(10)}" fill="none" stroke="${S.night?GOLD:'#fcf5e3'}" stroke-width="${.7+i*.12}" opacity=".55"/></g>`).join('')}</g></g>
+ ${plaque(TW+SX+78,444,'Tap to set sail')}
+ ${APPHOST?frame(TW+SX+162,112,196,214,'Reading streak',`<rect x="8" y="30" width="180" height="6" fill="${RED}"/><text x="98" y="84" text-anchor="middle" font-size="46" ${serif} fill="${INK}">${streak}</text><text x="98" y="102" text-anchor="middle" font-size="11" fill="${INK}">${streak===1?'day in a row':'days in a row'}</text>${month.map((on,i)=>{const c=i%7,r=Math.floor(i/7),x=22+c*22.5,y=114+r*22,now=i===month.length-1;return `<rect x="${x}" y="${y}" width="17" height="17" rx="3" fill="${on?GOLD:'none'}" stroke="${now?RED:INK}" stroke-width="${now?2.4:1}"/>${on?`<path d="M${x+4} ${y+4} l9 9 M${x+13} ${y+4} l-9 9" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`:''}`}).join('')}`)+frame(TW+SX+366,112,126,goal?160:132,'Today',`<g transform="translate(-12 0)">${goal?`<circle cx="75" cy="82" r="38" fill="none" stroke="${INK}" stroke-width="1" opacity=".3"/><circle cx="75" cy="82" r="38" fill="none" stroke="${TEAL}" stroke-width="9" stroke-dasharray="${(Math.min(1,pages/goal)*239).toFixed(0)} 240" transform="rotate(-90 75 82)"/>`:''}<text x="75" y="${goal?80:78}" text-anchor="middle" font-size="${goal?22:34}" ${serif} fill="${INK}">${pages}</text><text x="75" y="${goal?95:100}" text-anchor="middle" font-size="9.500" fill="${INK}">${goal?'of '+count(goal,'page','pages'):pages===1?'page today':'pages today'}</text></g>`)+(week.length===7?frame(seam(1),120,150,150,'Last 7 days',`${week.map((d,i)=>`<rect x="${14+i*18}" y="${122-d.n/weekTop*62}" width="12" height="${d.n/weekTop*62+2}" fill="${i===6?GOLD:TEAL}" stroke="${INK}" stroke-width="1"/><text x="${20+i*18}" y="138" text-anchor="middle" font-size="9" fill="${INK}">${d.l}</text>`).join('')}<text x="138" y="42" text-anchor="end" font-size="10" fill="${INK}">${count(weekSum,'page','pages')}</text>`):''):`${frame(TW+SX+162,112,196,214,'Reading streak',`<rect x="8" y="30" width="180" height="6" fill="${RED}"/><text x="98" y="84" text-anchor="middle" font-size="46" ${serif} fill="${INK}" class="${S.just?'stamp':''}">${S.logged?12:11}</text><text x="98" y="102" text-anchor="middle" font-size="11" fill="${INK}">days in a row</text>${Array.from({length:28},(_,i)=>{const c=i%7,r=Math.floor(i/7),on=i>=9&&(i<20||(i===20&&S.logged));return `<rect ${i===20&&S.just?'class="stamp"':''} x="${22+c*22.500}" y="${114+r*22}" width="17" height="17" rx="3" fill="${on?GOLD:'none'}" stroke="${i===20?RED:INK}" stroke-width="${i===20?2.4:1}" opacity="${i>20?.35:1}"/>`}).join('')}`)}
+ ${frame(TW+SX+366,112,126,160,'Today',`<circle cx="63" cy="82" r="38" fill="none" stroke="${INK}" stroke-width="1" opacity=".3"/><circle cx="63" cy="82" r="38" fill="none" stroke="${TEAL}" stroke-width="9" stroke-dasharray="${(S.pages/20*239).toFixed(0)} 240" transform="rotate(-90 63 82)"/><text x="63" y="80" text-anchor="middle" font-size="22" ${serif} fill="${INK}" class="${S.just?'stamp':''}">${S.pages}</text><text x="63" y="95" text-anchor="middle" font-size="9.500" fill="${INK}">of 20 pages</text><text x="63" y="146" text-anchor="middle" font-size="10" fill="${INK}">Reading IQ 212</text>`)}
+ ${frame(seam(1),120,150,150,'This week',`${[4,9,0,12,7,15,8].map((v,i)=>`<rect x="${14+i*18}" y="${120-v*5}" width="12" height="${v*5+2}" fill="${i===6?GOLD:TEAL}" stroke="${INK}" stroke-width="1"/><text x="${20+i*18}" y="136" text-anchor="middle" font-size="9" fill="${INK}">${'MTWTFSS'[i]}</text>`).join('')}<text x="138" y="42" text-anchor="end" font-size="10" fill="${INK}">55 pages</text>`)}`}
+ ${Array.from({length:R},(_,r)=>`<g class="tap" data-shelf="haveRead"><rect x="${(2+r)*TW+SX}" y="100" width="${SW}" height="350" fill="transparent"/>${bookcase((2+r)*TW+SX,shelfRead.slice(r*PER,Math.min(S.readN,(r+1)*PER)))+plaque((2+r)*TW+SC,424,r?`Have read, books ${r*PER+1} to ${Math.min(S.readN,(r+1)*PER)}`:S.readN?`Have read: ${count(S.readN,'book','books')}`:'Books you finish stand here',{w:r||S.readN?0:190})}</g>`).join('')}
+ ${APPHOST?'':frame(seam(1+R),120,150,120,'Your circle',`${[0,1,2].map(i=>`<circle cx="${45+i*30}" cy="62" r="13" fill="${[TEAL,RED,GOLD][i]}" stroke="${INK}" stroke-width="1.5"/>`).join('')}<text x="75" y="100" text-anchor="middle" font-size="10" fill="${INK}">2 reading now</text>`)}
+ <g class="tap" data-shelf="toRead"><rect x="${(2+R)*TW+SX}" y="100" width="${SW}" height="350" fill="transparent"/>${bookcase((2+R)*TW+SX,shelfNext)}${APPHOST?plaque((2+R)*TW+SC,424,hostList('toRead').length?'To read: '+count(hostList('toRead').length,'book','books'):'Books you plan to read stand here',{w:hostList('toRead').length?0:210}):plaque((2+R)*TW+SC,424,'To read: 10 books. Tap one to start it',{w:230})}</g>
+ </svg><svg id="house2" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.w*844/390}" preserveAspectRatio="xMidYMid slice"><g id="hwalker" style="pointer-events:auto" transform="translate(${S.hx} 0)" ${S.focus?'opacity="0"':''}><g class="tap" id="me" style="pointer-events:none">${shadow(0,628,56)}<g id="hbody" style="transform-box:fill-box;transform-origin:50% 100%"><g id="hflip" transform="scale(${window.AVATAR_KIT?1:S.hdir} 1)">${me}</g></g></g></g>
+ </svg>
+ ${S.focus?`<div class="ui" id="twui" style="top:0;bottom:0;z-index:3;touch-action:none"></div><div class="ui banner" style="top:5cqw;z-index:4"><div><b>Your treasures</b><span>${twCount()} found. Drag along the wall. Tap one to hold it.</span></div><button class="pill" data-a="unfocus">Back</button></div><div class="ui banner" id="twinfo" style="top:auto;bottom:6cqw;z-index:4;display:none"><div><b id="twn"></b><span id="tww"></span></div></div>`
+ :`<div class="ui zones">${zones().map(([n],i)=>`<button class="pill" data-zone="${i}" aria-pressed="false">${n}</button>`).join('')}</div>
+ <button class="ui edge l" data-zone="left" id="eL">&#8249;<span></span></button><button class="ui edge r" data-zone="right" id="eR"><span></span>&#8250;</button>
+ ${stick.replace('class="ui joy"','class="ui joy" style="bottom:36cqw"')}
+ ${APPHOST?'':`<div class="ui next ${S.just?'bump':''}"><span>Next unlock</span><b>Scarf</b><i><em style="width:${(S.logged?12:11)/14*100}%"></em></i><span>${S.logged?12:11} of 14 days in a row</span></div>${S.just?'<div class="ui flybook"></div>':''}`}
+ <div class="ui cta"><button class="btn" data-a="log">Log pages</button><button class="btn ghost" data-a="start">Start reading</button></div>`}`}
+
+addEventListener('avatar-art',()=>{for(const el in AV.last){const L=AV.last[el];AV.show(el,L.pose,L.yaw,L.frame,L.variant)}render()});
+const AV={cache:{},cvs:{},last:{},key:null,legsKey:null,legs:false,cfg(){if(HOSTED)return HOSTED.avatar&&typeof HOSTED.avatar==='object'?HOSTED.avatar:{};try{return JSON.parse(localStorage.getItem('rm-avatar'))||{}}catch(e){return {}}},
+ url(pose,yaw,frame,variant){if(!window.AVATAR_KIT)return null;let c=this.cfg();const k=JSON.stringify(c)+(AVATAR_KIT.art||0);if(k!==this.key){this.key=k;this.cache={};this.cvs={}}const id=pose+'|'+yaw+'|'+frame+'|'+(variant||'');if(this.cache[id])return this.cache[id];
+  if(variant==='nopet')c=Object.assign({},c,{equipped:Object.assign({},c.equipped||{},{companion:'none'})});
+  const o=variant==='roll'?{pose:'idle',yaw,frame,frames:8,wide:true,petRoll:1}:pose==='idle'?{pose,yaw,wide:true}:{pose,yaw,frame,frames:8,wide:true};
+  const cv=AVATAR_KIT.portrait(c,520,o);this.cvs[id]=cv;return this.cache[id]=cv.toDataURL()},
+ show(el,pose,yaw,frame,variant){const e=$('#'+el);if(!e)return;const u=this.url(pose,yaw,frame,variant);if(u){e.setAttribute('href',u);this.last[el]={pose,yaw,frame,variant:variant||''}}},
+ petLegs(){if(!window.AVATAR_KIT)return false;const k=JSON.stringify(this.cfg());if(k!==this.legsKey){this.legsKey=k;try{const a=AVATAR_KIT.create(this.cfg());this.legs=!!a.petLegs}catch(e){this.legs=false}}return this.legs}};
+function avHit(el,cx,cy){if(!window.AVATAR_KIT)return null;const e=$('#'+el),L=AV.last[el]||{pose:'idle',yaw:0,frame:0,variant:''};if(!e)return null;const r=e.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return null;
+ const id=L.pose+'|'+L.yaw+'|'+L.frame+'|'+L.variant;if(!AV.cvs[id])AV.url(L.pose,L.yaw,L.frame,L.variant);const full=AV.cvs[id];if(!full)return null;AV.url(L.pose,L.yaw,L.frame,'nopet');const bare=AV.cvs[L.pose+'|'+L.yaw+'|'+L.frame+'|nopet'];
+ const px=Math.round((cx-r.left)/r.width*full.width),py=Math.round((cy-r.top)/r.height*full.height),R=14,x0=Math.max(0,px-R),y0=Math.max(0,py-R),w=Math.min(full.width-x0,R*2+1),h=Math.min(full.height-y0,R*2+1);if(w<=0||h<=0)return null;
+ const a=full.getContext('2d').getImageData(x0,y0,w,h).data,b=bare?bare.getContext('2d').getImageData(x0,y0,w,h).data:null;let fa=0,ba=0;for(let i=3;i<a.length;i+=4){if(a[i]>60)fa++;if(b&&b[i]>60)ba++}
+ if(!fa)return null;return b&&ba<fa*.35?'pet':'person'}
+const PET={taps:[]};
+function petHearts(cx,cy){const ph=$('#phone');if(!ph)return;const now=performance.now()/1000;PET.taps=PET.taps.filter(t=>now-t<1.3);PET.taps.push(now);const rate=PET.taps.length,pr=ph.getBoundingClientRect(),n=Math.min(16,2+rate*2),big=1+Math.min(1.2,rate*.12);
+ for(let i=0;i<n;i++){const d=document.createElement('div'),sz=(14+Math.random()*12)*big;d.className='pheart';d.style.cssText=`position:absolute;left:${cx-pr.left-sz/2+(Math.random()-.5)*40}px;top:${cy-pr.top-sz}px;width:${sz}px;height:${sz}px;z-index:9;pointer-events:none`;d.innerHTML='<svg viewBox="0 0 128 128" width="100%" height="100%"><path d="M64 112C10 72 6 30 36 22c16-4 26 8 28 18 2-10 12-22 28-18 30 8 26 50-28 90z" fill="'+(i%3===2?'#ffc6d4':'#e0526b')+'" stroke="#0f2a33" stroke-width="8"/><ellipse cx="44" cy="42" rx="10" ry="7" transform="rotate(-34 44 42)" fill="rgba(255,255,255,.8)"/></svg>';ph.appendChild(d);
+  const dx=(Math.random()-.5)*60,up=70+Math.random()*80;d.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${dx*.4}px,${-up*.35}px) scale(1.05)`,opacity:1,offset:.25},{transform:`translate(${dx}px,${-up}px) scale(.9)`,opacity:0}],{duration:1100+Math.random()*600,delay:i*45,easing:'ease-out',fill:'both'}).onfinish=()=>d.remove()}
+ if(rate>=5&&AV.petLegs())S.rollUntil=performance.now()+3500;else if(S.rollUntil)S.rollUntil=Math.max(S.rollUntil,performance.now()+1200)}
+const avSpr=(id,cx,foot,h,pose='idle',yaw=0)=>{const u=AV.url(pose,yaw,0);return u?`<image id="${id}" href="${u}" x="${cx-h*.5}" y="${foot-h*.984}" width="${h}" height="${h}"/>`:null};
+const avWalk=(id,dir,f)=>{const w=AV.cfg().walk,d=w==='moonwalk'?-dir:dir,slow=w==='levitate'||w==='meditate'?.35:.8;AV.show(id,'walk',d>0?1.2:-1.2,Math.floor(f*slow)%8)};
+const avIdle=(id,pose='idle')=>AV.show(id,pose,0,0);
+const TWALL={items:[],sel:null,down:null,moved:false};
+const raidSrc=()=>S.raid?'raid3d.html?kind='+encodeURIComponent(S.raid.kind)+'&level='+S.raid.level:'raid3d.html?kind=lighthouse&level=15&debug=1';
+const RELIC_KINDS=['lighthouse','volcano','temple-ruins','stone-fort','jungle-waterfall','rock-arch','doodle-park','shipwreck','twin-peaks','observatory','windmill','pagoda','giant-tree','skull-rock','ice','library-tower','colossus','market-harbour','stone-circle','treasure'];
+function relicIdx(){const kit=window.TREASURE_KIT;if(!kit)return [];let a;try{a=JSON.parse(localStorage.getItem('rm-relics'));if(!Array.isArray(a))a=[]}catch(e){a=[]}
+ const isl=kit.catalogue.map((c,i)=>c.group==='islands'?i:-1).filter(i=>i>=0);if(!isl.length)return [];const out=new Set();
+ for(const r of a){if(typeof r!=='string')continue;const m=/^([a-z-]+):([0-2])$/.exec(r);if(!m)continue;const ki=m[1]==='stilt-village'?6:RELIC_KINDS.indexOf(m[1]);if(ki<0)continue;out.add(isl[(ki*3+ +m[2])%isl.length])}return [...out]}
+function twRelics(){const kit=window.TREASURE_KIT;if(!kit)return;for(const i of relicIdx()){const c=kit.catalogue[i];if(!c||c.found)continue;c.found=true;const it=TWALL.items[i];if(it&&window.THREE){it.h.remove(it.g);const g=kit.build(i);it.h.add(g);it.g=g;it.q=g.quaternion.clone()}}}
+const twCount=()=>{const kit=window.TREASURE_KIT;if(!kit)return '14 of 60';twRelics();return kit.catalogue.filter(c=>c.found).length+' of '+kit.catalogue.length};
+function twInit(){if(TWALL.ren||!window.THREE||!window.TREASURE_KIT||typeof ENG==='undefined')return;twRelics();const T=THREE,cv=document.createElement('canvas');cv.id='tw';
+ const ren=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.setClearColor(0,0);
+ const scene=new T.Scene(),cam=new T.OrthographicCamera(0,390,0,-844,.1,1200);cam.position.z=400;Object.assign(TWALL,{ren,scene,cam,cv,ray:new T.Raycaster(),v:new T.Vector3()});
+ TREASURE_KIT.catalogue.forEach((c,i)=>{const g=TREASURE_KIT.build(i),h=new T.Group();h.add(g);const home=new T.Vector3(slotX(i),-slotY(i),0);h.position.copy(home);h.scale.setScalar(Math.min(30,TPITCH()*.56));scene.add(h);TWALL.items.push({i,c,h,g,home,q:g.quaternion.clone(),hop:0,spin:0})})}
+function twPick(e){const r=TWALL.cv.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);TWALL.ray.setFromCamera(m,TWALL.cam);let best=null,bd=1e9;for(const it of TWALL.items){const h=TWALL.ray.intersectObject(it.h,true).filter(x=>!x.object.userData.line)[0];if(h&&h.distance<bd){bd=h.distance;best=it}}return best}
+function twInfo(it){const el=$('#twinfo');if(!el)return;if(!it){el.style.display='none';return}el.style.display='flex';$('#twn').textContent=it.c.found?it.c.name:'Sealed';$('#tww').textContent=it.c.found?it.c.how:(it.c.sealed||it.c.how)}
+function twFrame(dt,now,v){const W=TWALL;if(!W.ren)return;const ph=$('#phone');if(!W.cv.isConnected){(VW.cv&&VW.cv.isConnected?VW.cv:$('#house')).after(W.cv);W.ren.setSize(ph.clientWidth,ph.clientHeight,false)}
+ const h=v.w*844/390;if(v.x>SX+SW+60){if(W.shown){W.ren.clear();W.shown=false}return}W.shown=true;
+ W.cam.left=v.x;W.cam.right=v.x+v.w;W.cam.top=-v.y;W.cam.bottom=-(v.y+h);W.cam.updateProjectionMatrix();const t=now/1000;
+ for(const it of W.items){const on=it===W.sel;if(on)W.v.set(v.x+v.w/2,-(v.y+h*.46),120);else W.v.copy(it.home);it.h.position.lerp(W.v,Math.min(1,dt*8));const s=on?v.w*.42:30;it.h.scale.x+=(s-it.h.scale.x)*Math.min(1,dt*8);it.h.scale.y=it.h.scale.z=it.h.scale.x;
+  if(on){if(it.spin>0){const d=Math.min(it.spin,dt*9);it.spin-=d;it.g.rotateY(d)}else if(!W.down)it.g.rotateOnWorldAxis(THREE.Object3D.DefaultUp,dt*.6)}
+  else{it.g.quaternion.slerp(it.q,Math.min(1,dt*5));it.h.rotation.y=Math.sin(t*.9+it.i*1.3)*.32;if(it.hop>0){it.hop-=dt*2.4;it.h.rotation.z=Math.sin(it.hop*22)*.25*it.hop}else it.h.rotation.z=0}}
+ W.ren.render(W.scene,W.cam)}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#twui'))return;TWALL.down={x:e.clientX,y:e.clientY};TWALL.moved=false});
+document.addEventListener('pointermove',e=>{const W=TWALL;if(!W.down||!S.focus)return;const dx=e.clientX-W.down.x,dy=e.clientY-W.down.y;if(Math.abs(dx)+Math.abs(dy)>4)W.moved=true;if(!W.moved)return;
+ if(W.sel){W.sel.g.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(dy*.012,dx*.012,0)))}else{const k=300/$('#phone').clientWidth;S.fx=clamp(S.fx-dx*k,SX-12,SX+SW-288)}W.down={x:e.clientX,y:e.clientY}});
+addEventListener('pointerup',e=>{const W=TWALL;if(!W.down)return;const was=W.down;W.down=null;if(W.moved||!S.focus||!W.ren)return;const it=twPick({clientX:was.x,clientY:was.y});
+ if(W.sel){if(it===W.sel)W.sel.spin=6.283;else{W.sel=null;twInfo(null)}}else if(it){if(it.c.found){W.sel=it;twInfo(it)}else{it.hop=1;twInfo(it);clearTimeout(twInfo.t);twInfo.t=setTimeout(()=>{if(!W.sel)twInfo(null)},1800)}}});
+
+function path(){const lv=S.level,isle=lv%5===0;
+ return `<iframe class="full" src="path3d.html?level=${lv}${PERFQ}" title="The Path"></iframe>
+ <div class="ui banner pathui"><div><b>Level ${lv}</b><span>${isle?'Island: the speed test':'Next ship: Word Chunking'}</span></div><span class="pill">${isle?'Island reached':lv%5+' of 5 to the island'}</span></div>
+ <div class="ui cta pathui"><button class="btn" data-a="start">${isle?'Circle the island':'Board the ship'}</button></div>`}
+
+const PROTO_PORTALS=[['Word Flash','#7be0e8','game-tiles-2/word-flash-2x.webp'],['Scanner','#b9f0ff','game-tiles-2/number-scanner-2x.webp'],['Gem or Glass','#f2b6a0','game-tiles-2/word-rush-drop-2x.webp'],['Vocab Billionaire','#ffd98a','game-tiles-2/vocab-billionaire-2x.webp'],['Fading Text','#f29a6a','game-tiles-2/fading-text-2x.webp'],['Multiplayer hangout','#c9b4ff','party-1/library/room.webp','lib'],['Treasure Island','#9fe6c0','loading-2/lighthouse-round.webp','isle']];
+const portals=HOSTED?hostList('portals').filter(p=>p&&typeof p.slug==='string'&&/^[a-z0-9-]{1,60}$/.test(p.slug)).map((p,i)=>[safe(p.name),PROTO_PORTALS[i%PROTO_PORTALS.length][1],link(p.tile),null,p.slug,ART&&typeof p.clip==='string'&&/^games\/portal\/[a-z0-9-]{1,40}\.webp$/.test(p.clip)?ART+p.clip:null]):PROTO_PORTALS;
+const PXS=[147,428,712,993,1272,1556,1835],SHORE=1989;const px=i=>{if(!HOSTED)return PXS[i];const k=Math.floor(i/7),j=i%7;return k%2?(k+1)*SHORE-PXS[6-j]:k*SHORE+PXS[j]};const SHY=APPHOST?76:0,shoreW=()=>HOSTED?Math.max(SHORE,px(Math.max(0,portals.length-1))+154):SHORE;
+const seqA=(k,n,T)=>{const a=k/n,b=(k+1)/n,v=[],t=[];if(a>0){v.push(0);t.push(0)}v.push(1);t.push(a);if(b<1){v.push(0);t.push(b)}return `<animate attributeName="opacity" calcMode="discrete" values="${v.join(';')}" keyTimes="${t.map(x=>x.toFixed(3)).join(';')}" dur="${T}s" repeatCount="indefinite"/>`};
+const stageBox=(x,y,h)=>`<rect x="${x-48}" y="${y}" width="96" height="${h}" rx="6" fill="#0b0d10" opacity=".86"/><rect x="${x-48}" y="${y}" width="96" height="${h}" rx="6" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".7"/>`;
+const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${o.s||12}" font-weight="${o.w||700}" fill="${o.f||IV}" font-family="Georgia,serif"${o.op!=null?` opacity="${o.op}"`:''}>${t}${o.a||''}</text>`;
+function portalLoop(i,x){
+ if(i===0){const c=['the keeper','lit the lamp','at dusk','and read on'];return stageBox(x,600,62)+c.map((w,k)=>tx(x,636,w,{s:11.5,op:0,a:seqA(k,c.length,3.2)})).join('')+`<rect x="${x-30}" y="650" width="60" height="3" rx="1.5" fill="${GOLD}"><animate attributeName="width" values="0;60" dur=".8s" repeatCount="indefinite"/></rect>`}
+ if(i===1){const d=['4','7','2','9','1','5'];return stageBox(x,598,66)+tx(x,616,'Find 9',{s:10,f:GOLD})+d.map((n,k)=>tx(x-35+k*14,644,n,{s:14})).join('')+`<rect x="${x-42}" y="630" width="14" height="20" rx="3" fill="none" stroke="${GOLD}" stroke-width="2"><animate attributeName="x" calcMode="discrete" values="${d.map((_,k)=>x-42+k*14).join(';')}" dur="2.4s" repeatCount="indefinite"/></rect>`}
+ if(i===2){return stageBox(x,590,96)+`<g>${tx(x,606,'lucid',{s:13})}<animateTransform attributeName="transform" type="translate" values="0 0;0 0;-22 50;-22 50" keyTimes="0;.3;.7;1" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;1;0" keyTimes="0;.3;.8;1" dur="2.6s" repeatCount="indefinite"/></g><path d="M${x-40} 664 q18 18 36 0" fill="none" stroke="#7be0e8" stroke-width="2"/><path d="M${x+4} 664 q18 18 36 0" fill="none" stroke="#bfc6c9" stroke-width="2"/>`+tx(x-22,682,'Gem',{s:9,f:'#7be0e8'})+tx(x+22,682,'Glass',{s:9,f:'#bfc6c9'})}
+ if(i===3){const a=['Brief','Angry','Loud','Slow'];return stageBox(x,588,100)+tx(x,606,'Terse means',{s:11,f:GOLD})+a.map((w,k)=>{const cx=x-22+(k%2)*44,cy=618+Math.floor(k/2)*30;return `<rect x="${cx-20}" y="${cy}" width="40" height="22" rx="4" fill="${k===0?GOLD:'#1d2328'}" stroke="${IV}" stroke-width=".8">${k===0?`<animate attributeName="fill" values="#1d2328;#1d2328;${GOLD};${GOLD}" keyTimes="0;.55;.6;1" dur="3s" repeatCount="indefinite"/>`:''}</rect>`+tx(cx,cy+15,w,{s:10,f:k===0?INK:IV})}).join('')}
+ if(i===4){const l=[['Read it once,','then it is gone.'],['Keep it, and','it stays yours.']];return stageBox(x,598,70)+l.map((r,k)=>r.map((w,j)=>tx(x,628+j*18,w,{s:11,op:0,a:`<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;${(.3+j*.1).toFixed(2)};${(.45+j*.1).toFixed(2)};1" dur="4s" begin="${k*2}s" repeatCount="indefinite"/>`})).join('')).join('')}
+ if(i===5){const b=['Good book?','Nice hat','Tag, you are it'];return b.map((w,k)=>{const y=600+k*28,bx=x+(k%2?10:-10);return `<g opacity="0"><rect x="${bx-40}" y="${y}" width="80" height="20" rx="10" fill="${IV}" stroke="${INK}" stroke-width="1.2"/>${tx(bx,y+14,w,{s:10,f:INK})}<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="4.5s" begin="${k*1.5}s" repeatCount="indefinite"/></g>`}).join('')}
+ if(i===6){const f=['Walden','Meditations','The Odyssey'];return stageBox(x,596,78)+tx(x,612,'Your list',{s:10,f:GOLD})+f.map((w,k)=>`<rect x="${x-40}" y="${620+k*17}" width="10" height="10" fill="none" stroke="${IV}" stroke-width="1"/><path d="M${x-38} ${625+k*17} l3 3 l6 -7" stroke="${GOLD}" stroke-width="2" fill="none" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${(.2+k*.25).toFixed(2)};${(.22+k*.25).toFixed(2)};1" dur="4s" repeatCount="indefinite"/></path>`+`<text x="${x-26}" y="${629+k*17}" font-size="10" font-weight="700" fill="${IV}" font-family="Georgia,serif">${w}</text>`).join('')}
+ return ''}
+const PCLIP={0:'gen/portal/word-flash.mp4',1:'gen/portal/scanner.mp4',2:'gen/portal/gem-or-glass.mp4',3:'gen/portal/vocab-billionaire.mp4',4:'gen/portal/fading-text.mp4',5:'gen/portal/hangout.mp4',6:'gen/portal/treasure-island.mp4'};
+const stick=`<div class="ui joy" id="joy"><i id="nub"></i></div>`;
+function beach(){const W=shoreW(),cam=clamp(S.walk-195,0,W-390),arch=x=>`M${x-54} 716 V514 Q${x-54} 472 ${x} 472 Q${x+54} 472 ${x+54} 514 V716Z`;
+ return `<svg id="shore" viewBox="${cam} ${SHY} 390 844" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${844+SHY}" fill="${INK}"/>
+ ${Array.from({length:Math.ceil(W/SHORE)},(_,k)=>`<image href="${gen('games/shore-2')}" x="0" y="0" width="${SHORE+1}" height="844" preserveAspectRatio="none" transform="${k%2?`translate(${(k+1)*SHORE} 0) scale(-1 1)`:`translate(${k*SHORE} 0)`}"/>`).join('')}
+ <defs>${portals.map((p,i)=>`<radialGradient id="pg${i}"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${p[1]}"/><stop offset="1" stop-color="${TEAL}"/></radialGradient><clipPath id="pa${i}"><path d="${arch(px(i))}"/></clipPath>`).join('')}</defs>
+ ${portals.map((p,i)=>`<g clip-path="url(#pa${i})"><path d="${arch(px(i))}" fill="${INK}"/>${HOSTED&&!p[2]?'':`<image href="${HOSTED?p[2]:B+p[2]}" x="${px(i)-80}" y="466" width="160" height="256" preserveAspectRatio="xMidYMid slice"><animateTransform attributeName="transform" type="translate" values="0 0;${i%2?-16:16} -10;0 0" dur="${13+i%4}s" repeatCount="indefinite"/></image>`}<path d="${arch(px(i))}" fill="url(#pg${i})" opacity="${HOSTED&&!p[2]?.7:.22}"/><g opacity=".16"><animateTransform attributeName="transform" type="rotate" from="0 ${px(i)} 560" to="360 ${px(i)} 560" dur="${9+i%3}s" repeatCount="indefinite"/>${[0,120,240].map(a=>`<path transform="rotate(${a} ${px(i)} 560)" d="M${px(i)} 560 q26 -34 4 -78 q44 30 28 84" fill="#fff"/>`).join('')}</g>${HOSTED&&p[5]?`<rect x="${px(i)-54}" y="472" width="108" height="244" fill="#000"/><image href="${p[5]}" x="${px(i)-54}" y="472" width="108" height="244" preserveAspectRatio="xMidYMid meet" onerror="this.previousSibling.remove();this.remove()"/>`:PCLIP[i]&&!HOSTED?`<foreignObject x="${px(i)-54}" y="472" width="108" height="244"><video xmlns="http://www.w3.org/1999/xhtml" src="${PCLIP[i]}" autoplay="" muted="" loop="" playsinline="" onerror="this.parentNode.remove()" style="width:100%;height:100%;object-fit:cover;display:block"></video></foreignObject>`:HOSTED?'':`<g transform="translate(0 -84)">${portalLoop(i,px(i))}</g>`}</g><path d="${arch(px(i))}" fill="none" stroke="${p[1]}" stroke-width="5" opacity=".7"><animate attributeName="opacity" values=".35;.85;.35" dur="2.6s" repeatCount="indefinite"/></path><path d="${arch(px(i))}" fill="none" stroke="${INK}" stroke-width="2" opacity=".6"/>`).join('')}
+ ${portals.map((p,i)=>`<g class="tap" data-portal="${i}"><rect x="${px(i)-62}" y="340" width="124" height="420" fill="transparent"/>${plaque(px(i),440,p[0])}</g>`).join('')}
+ ${S.bottle||HOSTED?'':`<g class="tap" data-a="bottle" transform="translate(860 758) rotate(-24)"><ellipse cx="0" cy="10" rx="16" ry="4" fill="${INK}" opacity=".3"/><rect x="-6" y="-12" width="12" height="22" rx="5" fill="#9fd6c8" stroke="${INK}" stroke-width="1.6" opacity=".9"/><rect x="-3" y="-20" width="6" height="9" fill="#9fd6c8" stroke="${INK}" stroke-width="1.4"/><rect x="-3.500" y="-23" width="7" height="4" rx="1" fill="#7a5233" stroke="${INK}" stroke-width="1"/><rect x="-3" y="-8" width="6" height="12" rx="1" fill="${IV}" stroke="${INK}" stroke-width=".8"/><animateTransform attributeName="transform" type="translate" additive="sum" values="0 0;0 -3;0 0" dur="2.4s" repeatCount="indefinite"/></g>`}
+ ${HOSTED?'':`<g id="maya">${shadow(0,742,30)}<g id="mayaF">${(()=>{try{if(!window.AVATAR_KIT)return null;AV.maya=AV.maya||[0,1,2,3,4,5,6,7].map(f=>AVATAR_KIT.portrait({bodyType:'feminine',hair:'bob',hairColor:'#1f1f24',skin:'#c68b5e',face:'kind',equipped:{hat:'tricorn',top:'captain-coat',legs:'breeches',feet:'boots',held:'spyglass',extra:'none',companion:'parrot'}},420,{pose:'walk',yaw:1.2,frame:f,frames:8,wide:true}).toDataURL());return `<image id="mayaS" href="${AV.maya[0]}" x="-110" y="${742-216}" width="220" height="220"/>`}catch(e){return null}})()||person('camille',1,0,742,150,'mayaS')}</g>${tag(0,512,'Maya · Captain','in your circle')}</g>`}
+ <g id="walker" style="transform:translate(${S.walk}px,${S.wy}px)">${shadow(0,748,34)}<g id="flip" transform="scale(${window.AVATAR_KIT?1:S.dir} 1)">${avSpr('runner',0,750,230)||spr('alexandria-next-2/runner/runner.webp',2340,360,9,0,0,750,130,'runner')}</g></g>
+ </svg>
+ <div class="ui banner"><div><b>Games</b><span>Walk the shore, or open the list</span></div><button class="pill" data-a="list">List</button></div>
+ ${stick}<button class="ui act" id="act" data-a="enter" hidden></button>`}
+
+const others=[{n:'amir',l:'Jon · Navigator',b:'Dune',x:66,y:662,h:172},{n:'camille',l:'Maya · Captain',b:'Walden',x:326,y:668,h:178},{n:'yuki',l:'Ana · Lookout',b:'Meditations',x:262,y:596,h:146}];
+function lib(){
+ return `<svg viewBox="0 0 390 844"><image href="gen/castle-library-1.jpg" x="0" y="0" width="390" height="844" preserveAspectRatio="xMidYMid slice"/>
+ ${bookSvg(60,700,'#d9a441',14)}${bookSvg(336,716,'#2f6b55',-20)}${bookSvg(250,640,'#a63a2a',6)}${bookSvg(130,668,'#3c3a6b',-8)}
+ ${others.map((o,i)=>shadow(o.x,o.y,o.h*.2)+person(o.n,i===2?3:0,o.x,o.y,o.h)+tag(o.x,o.y-o.h-36,o.l,'Reading '+o.b)).join('')}
+ <g id="libMe" style="transform:translate(${S.lx}px,${S.ly}px)">${shadow(160,722,44)}<g class="${S.dance?'bounce':''}">${avSpr('meSpr',160,722,290,S.dance?'cheer':'idle')||person('you',S.dance?2:0,160,722,206,'meSpr')}</g>${tag(160,480,'You · Lookout','Reading Walden')}</g>
+ <g id="fx"></g></svg>
+ <div class="ui banner"><div><b>Multiplayer hangout</b><span>4 readers here</span></div><button class="pill" data-a="leave">Leave</button></div>
+ ${stick.replace('class="ui joy"','class="ui joy" style="bottom:50cqw"')}<div class="ui cta" style="bottom:5cqw;flex-wrap:wrap"><input id="chat" maxlength="60" placeholder="Say something friendly" style="flex:1 1 60%;min-width:0;font:inherit;font-size:3.6cqw;padding:2.6cqw 3cqw;border:.5cqw solid #0f2a33;border-radius:4cqw;background:#fff8e6;color:#0f2a33"><button class="btn" style="flex:0 0 auto" data-a="say">Send</button><button class="btn" style="flex:1 1 40%" data-a="dance">${S.dance?'Stop':'Dance'}</button><button class="btn" style="flex:1 1 40%" data-a="throw">Throw a book</button>${['Good book?','What page?','Nice hat','Hi'].map(e=>`<button class="btn ghost" style="flex:1 1 20%;padding:2.2cqw 0;font-size:3.1cqw" data-emo="${e}">${e}</button>`).join('')}</div>`}
+
+const info={
+home:{t:'1. Home: your house',v:['ok','Possible'],art:'Painted in the app\'s woodblock style with the project\'s Gemini key: the wall with large windows, twelve different coast views with night versions. The main arched window is the app\'s existing painting. Water in each view is moved live by a shader, using a water map per painting so boats and land stay still. Your reader is the 3D character from the dressing room. The 60 treasures are real 3D objects on the wall.',
+ how:['One long room you walk through with the joystick or arrow keys. Left: the treasure wall. Middle: the lighthouse window, streak calendar and today\'s pages. Right: Have read, then To read.','The bookcases grow with you. Try 23, 40 and 100 books under the phone.','Tap the treasure wall to look closer, pick one up and turn it.','Tap your reader to open the dressing room.','Log pages stays on screen everywhere, and logging stamps the calendar and moves the next unlock.'],
+ risk:['The reader, treasures and window water are drawn live, which the app cannot do today: its drawing engine is 2D. The character and treasures would be photographed into sprites, or the app gains a 3D layer.','Home is the first screen at launch. The wall and at least the nearest views must already be on the phone.','The paintings are single attempts and sit in a mockup folder. They go to the storage bucket, at two sizes, before any build.','Streak, treasure and outfit records need tables and server-side awards.'],
+ d:'Ownership 9, Accomplishment 9, Loss avoidance 7. Weak: no story yet (see Story and rooms), little surprise.'},
+path:{t:'2. Path: an endless voyage',v:['ok','Possible, needs the 3D layer'],art:'The sea and sky are the painted yacht plate moved by a shader; the water is tied to the world so it streams past as you travel. Ships and islands are 3D models you chose over the painted versions: eight ship classes from raft to flagship and twenty island kinds, engraved shading, merged for speed.',
+ how:['Every level is computed from its number, so it never ends. Each hundred levels is a voyage with new colours and a reshuffled island order.','Every 5th level is an island with the speed test. The camera centres on it. Tap it and the camera circles the island slowly while a card offers the test: one passage from the reading test books, then its questions.','Passing the test finishes the level. Then you choose: go ashore for the bonus fight, or sail on.','You can only travel back over levels you have done. Ships ahead stay in the distance.','Add ?level=258 to path3d.html to see any point.'],
+ risk:['Like the house, this needs a 3D layer in the app.','What failing a level costs is still your call.','It measured 60 frames a second on a laptop after merging. Not measured on a phone.'],
+ d:'Accomplishment 9, Scarcity 6, Unpredictability 5. Story would lift Epic meaning from 4.'},
+beach:{t:'3. Games: portals on the shore',v:['ok','Possible'],art:'A painted cold northern shore: pines, snow mountains, a pebble beach and seven stone arches, one per portal. Inside each portal a short silent loop of the game itself plays, recorded from the app on a signed-in account (Word Flash, Scanner, Gem or Glass, The Vocab Billionaire, Fading Text) and from the hangout and treasure hunt prototypes. A portal without a clip falls back to a drawn loop. You and Maya are 3D characters from the dressing room.',
+ how:['Run with the joystick or arrow keys. Stand at a portal and Play appears. Tapping a portal runs you there.','The last two arches lead to the Multiplayer hangout and the Treasure hunt.','List, top right, opens the plain game list.'],
+ risk:['Fifteen games is a long shore. The List button keeps a returning reader one tap from a game.','Live readers on the shore need the same server rooms as the hangout.','One painting holds seven arches. More games means more paintings or a looping one.'],
+ d:'Creativity 6, Social 7 with live readers, Unpredictability 5. A good place for message bottles.'},
+lib:{t:'4. Multiplayer hangout, first person',v:['warn','Playable prototype. In the app it needs the 3D engine'],art:'Now a first-person 3D castle library: vaulted hall, two storeys of bookshelves, gothic windows onto the painted mountain and cliff views, a fireplace and chandeliers. The other five readers are your 3D characters driven by bots. Earlier 2D version: Real plates: the Vocab Billionaire library room and its skyline view, and four people from the party cast with their own stand, walk and cheer frames.',
+ how:['A room server carries positions, dances, throws and reactions, for a room of 8 to 20. Which server is not chosen yet (KB 80 §7 item 9).','The cast sprites already have a cheer pose, so Dance works today.','Each reader shows rank and current book.'],
+ risk:['You asked for a castle library with mountains through the windows. That is a new room plate and a new view (2 stills, same pipeline). This mockup uses the art deco library the app already has.','Strangers in a room need report and block before the App Store will pass it.','Online only.','Real emoji or word stamps: still your call. The mockup uses word stamps.'],
+ d:'Social 9, Ownership 7 (showing your outfit and rank), Creativity 6.'},
+isle:{t:'5. Treasure hunt: first person, 3D',v:['warn','Playable prototype here. In the app it needs a 3D engine'],art:'Not painted. This is a grey-box in the app colours with the film grain on top, so you can feel the game. Final art needs 3D models and textures, a different pipeline from the painted plates.',
+ how:['Click "Set foot on the island". W A S D to move, mouse to look, Space jumps twice, E grabs a book, click throws it.','Find the three books on your list, carry one to the portal, read, answer. Wrong answer: the book blows up and the list changes.','Running without bumping builds speed up to 1.7x. Books thrown in the water float. Fish circle the island.','The reading part uses the app\'s own passages and questions (420 books ready).'],
+ risk:['The app draws with Skia, which is 2D. First person 3D needs a 3D renderer added to the app. Three routes: this web prototype inside a web view (fastest, weakest on old phones), a native 3D library for React Native, or a full game engine embedded in the app (best result, biggest job). This needs a technical spike on a real phone before a promise.','Live multiplayer in 3D: positions and thrown books must stay in sync. The two other players here are bots.','First person on a phone needs two thumbs and landscape. It is the only screen in the app like that.','Honest size: the 2D scenes are weeks. This one is months.'],
+ d:'Unpredictability 8, Creativity 8, Social 7, Loss avoidance 7 (the explosion), Accomplishment 6.'},
+raid:{t:'Island raid: take the island back from the Burners',v:['warn','Playable prototype. In the app it needs the 3D engine'],art:'A first-person island generated for each of the twenty island kinds, in the same engraved 3D style. Six have real care (lighthouse, stone fort, temple ruins, library tower, stilt village, volcano); fourteen are basic.',how:['You reach it by passing the island\'s speed test on the Path.','Burners carry books to pyres. Knock them back with thrown books, douse pyres with a bucket from the well, ring the bell or light the lamp to scatter them.','Pull a book out, carry it to your ship or the hidden nook, read the passage and answer. Right keeps it for good. Wrong sends it back to the pile.','Save them all and the Burners row off, the island is freed and a chest opens.','Later islands have more Burners, faster fires, more books and two Wardens.'],risk:['Twenty walkable islands is the largest content job in the whole design. Fourteen are still basic.','No blood and no health bar, for a 13+ rating: being caught costs you the book you carry.','Needs the 3D engine in the app, like the hangout and treasure hunt.','Passage difficulty does not step up yet; only the length does.'],d:'Epic meaning 8 (this is the story made playable), Accomplishment 8, Unpredictability 7, Loss avoidance 7.'},audit:{t:'Octalysis audit of everything designed so far',v:['ok','Grade B+. Strong on progress and ownership, weak on story and surprise']},unlocks:{t:'What unlocks what',v:['ok','First design for your review']},chat:{t:'Typed chat in the Multiplayer hangout',v:['ok','Allowed by Apple, with four safeguards']},profile:{t:'Profile: your reader, gear and unlocks',v:['ok','Prototype'],art:'The dressing room, inside the Profile tab: your 3D reader and pet, every item by group, and what each locked item needs (Path levels, island relic sets, friends who joined, reading speed, vocabulary).',how:['Rotate your reader by dragging. Tap or rub your pet for hearts.','Pick a group, then an item to wear it. Locked items say what unlocks them.','Relic sets from the island raids unlock their item here.'],risk:['The app Profile today shows reading stats; this tab is the proposal for adding the reader to it.'],d:'Ownership 7 from gear you earned, Accomplishment 6 from visible unlock goals.'},
+avatar:{t:'Customizable humans with 3D items they wear',v:['warn','Possible in stages. Needs a 3D artist for clothes']}};
+const radar=[['CD1 Epic meaning',4,'Still no story. Enemy ships, voyages and treasures have no reason behind them.'],['CD2 Accomplishment',9,'Ranks, endless Path, six rarity tiers, speed measured against your own first test.'],['CD3 Creativity',7,'The dressing room is strong. The house cannot be arranged and the Path has no choices.'],['CD4 Ownership',9,'Your reader, your wall of treasures, your own book covers.'],['CD5 Social',7,'Hangout with chat. Home and Path are still solitary, and nothing is done together.'],['CD6 Scarcity',7,'Mythic items and long chases. Nothing seasonal or time-limited.'],['CD7 Unpredictability',5,'Every reward is published in a table. Only the island list and a few feats surprise.'],['CD8 Loss avoidance',7,'Streak with shields, the exploding book. A broken long streak is still a quit moment.']];
+function side(){const i=info[S.scene];let h=`<h2>${i.t}</h2><span class="verdict v-${i.v[0]}">${i.v[1]}</span>`;
+ if(S.scene==='audit'){h+=`<table><tr><th>Drive</th><th>Score</th><th></th><th>What fires or fails</th></tr>${radar.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td style="width:90px"><div class="bar" style="width:${r[1]*10}%"></div></td><td>${r[2]}</td></tr>`).join('')}</table>
+ <h3>Biggest holes, in order</h3><ul><li><b>Logging pages changes nothing you can see.</b> The one action the app exists for has no moment in the world. After a log, the book should fly to the shelf, the calendar should stamp, the egg should warm.</li><li><b>Day one is empty.</b> Bare shelves and 46 dark silhouettes can read as "you are behind". Give a first treasure and a first outfit in the first session.</li><li><b>No surprise.</b> Every reward is listed in advance. Island chests should be sealed, with the treasure drawn from a small pool.</li><li><b>No story.</b> One paragraph would explain the ships, the voyages and the treasures.</li><li><b>The hangout has no reading purpose.</b> Add reading together on a shared timer, and throwing a book to a friend puts it on their To read shelf.</li><li><b>Seven tracks at once is a lot.</b> Show one "next unlock" at a time, the closest one.</li><li><b>Later voyages are recolours.</b> Give each voyage one rule change (fog, faster ships, a rival).</li></ul><h3>Best moment to build first</h3><p>Finishing a speed test on an island. Today it fires three drives (the number, the treasure, the rank). A sealed chest adds surprise and a line in the hangout adds an audience: five at once.</p>`}
+ else if(S.scene==='unlocks'){h+=`<p>A first design, for you to change. Every time estimate assumes a steady reader: pages logged most days, about one Path level a day and two books a month. The "how rare" column is a design target, not data.</p>
+<h3>The rules that keep it fair</h3><ul>
+<li><b>Reading pays most.</b> About half of everything comes from logging pages and finishing books, a quarter from the Path, the rest from skill and special feats.</li>
+<li><b>Two ways to most things.</b> A streak reward also has a "days read in total" route that takes about half again as long. A broken streak slows you down; it never locks you out.</li>
+<li><b>Streak-only rewards are gold versions and trims</b>, not whole categories.</li>
+<li><b>Rest days.</b> The app already has streak shields in its code: one earned every 7 days in a row, two held at most. A shield covers one missed day.</li>
+<li><b>Nothing earned is ever taken away.</b></li>
+<li><b>You can try on anything.</b> A locked item shows on your reader for a moment with what it takes, so the rare ones pull people forward.</li>
+<li><b>A day counts when you log at least your own daily goal</b> (or 5 pages if no goal). Logging one page does not keep a streak.</li>
+<li><b>Pages are self-reported, so the rare tiers also need something the app measures itself</b>: Path levels, speed tests or the Vocabulary Check. Credit is capped at 150 pages a day.</li>
+</ul>
+<h3>Six rarity tiers</h3><table><tr><th>Tier</th><th>When a steady reader gets it</th><th>Design target</th><th>Look</th></tr><tr><td>Common</td><td>First week</td><td>Nearly everyone</td><td>Plain cloth, wood, iron</td></tr><tr><td>Uncommon</td><td>First month</td><td>Most who stay a month</td><td>Dyed cloth, brass</td></tr><tr><td>Rare</td><td>About 3 months</td><td>About 1 in 5</td><td>Silver, embroidery, small companions</td></tr><tr><td>Epic</td><td>6 to 12 months</td><td>About 1 in 20</td><td>Fine coats, large companions</td></tr><tr><td>Legendary</td><td>1 to 2 years</td><td>About 1 in 100</td><td>Gold trim, glowing details</td></tr><tr><td>Mythic</td><td>2 years and more</td><td>A handful</td><td>Solid gold versions, the golden dragon</td></tr></table>
+<h3>1. Reading streak (days in a row)</h3><table><tr><th>Days</th><th>Unlocks</th><th>Tier</th></tr><tr><td>3</td><td>Bookmark ribbon (extra)</td><td>Common</td></tr><tr><td>7</td><td>Linen tunic, first streak shield</td><td>Common</td></tr><tr><td>14</td><td>Scarf, Brass candlestick treasure</td><td>Uncommon</td></tr><tr><td>21</td><td>Cloak, Sandals</td><td>Uncommon</td></tr><tr><td>30</td><td>Laurel wreath, Dragon egg (carried)</td><td>Rare</td></tr><tr><td>45</td><td>Night lantern (carried)</td><td>Rare</td></tr><tr><td>60</td><td>Parrot companion</td><td>Rare</td></tr><tr><td>100</td><td>Golden hourglass treasure, Owl companion</td><td>Epic</td></tr><tr><td>150</td><td>Gold trim for any coat</td><td>Epic</td></tr><tr><td>200</td><td>Scarlet macaw (parrot upgrade)</td><td>Legendary</td></tr><tr><td>365</td><td>Sun mask treasure, Golden laurel, Year-and-a-day watch</td><td>Legendary</td></tr><tr><td>500</td><td>Golden parrot</td><td>Mythic</td></tr><tr><td>730</td><td>Golden cloak</td><td>Mythic</td></tr><tr><td>1000</td><td>Crown of a thousand days</td><td>Mythic</td></tr></table>
+<h3>2. Days read in total (never resets)</h3><table><tr><th>Days read</th><th>Unlocks</th><th>Tier</th></tr><tr><td>10</td><td>Straw hat</td><td>Common</td></tr><tr><td>25</td><td>Shoulder bag, Dog pup companion</td><td>Uncommon</td></tr><tr><td>50</td><td>Cat companion</td><td>Uncommon</td></tr><tr><td>100</td><td>Dragon hatchling (the egg hatches, with or without a streak)</td><td>Rare</td></tr><tr><td>200</td><td>Dog grows up, Navigator lantern</td><td>Epic</td></tr><tr><td>365</td><td>Hero stride walk, Monkey companion</td><td>Epic</td></tr><tr><td>500</td><td>Silver dragon scales</td><td>Legendary</td></tr><tr><td>1000</td><td>Golden hound</td><td>Mythic</td></tr></table>
+<h3>3. Books finished</h3><table><tr><th>Books</th><th>Unlocks</th><th>Tier</th></tr><tr><td>1</td><td>Reading glasses, Quill and inkwell treasure</td><td>Common</td></tr><tr><td>3</td><td>Stack of books (carried)</td><td>Common</td></tr><tr><td>5</td><td>Old key treasure, Scroll (carried)</td><td>Uncommon</td></tr><tr><td>10</td><td>Medal, Scholar scroll</td><td>Uncommon</td></tr><tr><td>25</td><td>Scholar cap, Robe hem, Quill (carried)</td><td>Rare</td></tr><tr><td>50</td><td>Scholar robe, Jewelled chalice</td><td>Epic</td></tr><tr><td>75</td><td>Great book (carried, glowing)</td><td>Epic</td></tr><tr><td>100</td><td>Library chest, Diamond, Golden quill</td><td>Legendary</td></tr><tr><td>200</td><td>Golden scholar robe</td><td>Mythic</td></tr></table>
+<h3>4. The Path: islands and voyages</h3><p>Every 5th level is an island with a speed test. Each island gives one treasure for the wall and, on some, a wearable. The 20 treasures are already on the wall; the wearables:</p><table><tr><th>Reach</th><th>Unlocks</th><th>Tier</th></tr><tr><td>Level 5 island</td><td>Sword (carried)</td><td>Common</td></tr><tr><td>Level 10</td><td>Helmet</td><td>Common</td></tr><tr><td>Level 15</td><td>Tricorn, Map scroll, Eyepatch</td><td>Uncommon</td></tr><tr><td>Level 20</td><td>Hood, Waistcoat</td><td>Uncommon</td></tr><tr><td>Level 30</td><td>Feathered cap, Club (carried)</td><td>Rare</td></tr><tr><td>Level 40</td><td>Striped pantaloons</td><td>Rare</td></tr><tr><td>Level 50</td><td>Staff, Mini ship: a schooner</td><td>Rare</td></tr><tr><td>Level 75</td><td>Cane with a silver head</td><td>Epic</td></tr><tr><td>Level 100</td><td>Crown, the Dragon (hatchling grows up)</td><td>Epic</td></tr><tr><td>Second voyage done (level 200)</td><td>Mini ship: a galleon, Crimson sails set</td><td>Legendary</td></tr><tr><td>Fifth voyage (level 500)</td><td>Mini ship: golden flagship</td><td>Mythic</td></tr><tr><td>Tenth voyage (level 1,000)</td><td>Golden crown</td><td>Mythic</td></tr></table>
+<h3>5. Rank</h3><p>A rank needs all three columns, so it can only be reached by both reading and training.</p><table><tr><th>Rank</th><th>Days read</th><th>Path level</th><th>Books</th><th>Unlocks</th></tr><tr><td>Deckhand</td><td>0</td><td>0</td><td>0</td><td>Sailor cap, Striped shirt, Bandana</td></tr><tr><td>Lookout</td><td>10</td><td>10</td><td>1</td><td>Sailor trousers, Boots, Spyglass treasure</td></tr><tr><td>Navigator</td><td>30</td><td>25</td><td>5</td><td>Navigator jacket, Sash, Compass, Lantern</td></tr><tr><td>Captain</td><td>100</td><td>60</td><td>15</td><td>Captain coat and hat, Buckled boots, Spyglass (carried), Strut walk</td></tr><tr><td>Admiral</td><td>250</td><td>150</td><td>40</td><td>Admiral dress coat, Bicorne, Signet ring</td></tr><tr><td>Fleet Admiral</td><td>500</td><td>300</td><td>80</td><td>Gold-braided coat, March walk with banner</td></tr><tr><td>Sea Legend</td><td>1,000</td><td>600</td><td>150</td><td>Legend cape, golden versions of every rank item</td></tr></table>
+<h3>6. Reading speed (measured by the speed test)</h3><table><tr><th>Milestone</th><th>Unlocks</th><th>Tier</th></tr><tr><td>First speed test</td><td>Explorer vest</td><td>Common</td></tr><tr><td>10% faster than your first test</td><td>Skip walk</td><td>Uncommon</td></tr><tr><td>25% faster</td><td>Swift boots (a trail when you run)</td><td>Rare</td></tr><tr><td>50% faster</td><td>Wind cape</td><td>Epic</td></tr><tr><td>300 words a minute with 70% comprehension</td><td>Silver spyglass</td><td>Rare</td></tr><tr><td>400 with 70%</td><td>Gilded compass</td><td>Epic</td></tr><tr><td>500 with 70%</td><td>Stormglass (carried, lightning inside)</td><td>Legendary</td></tr></table>
+<p>The "faster than your own first test" steps mean a slow reader can earn them as surely as a fast one.</p>
+<h3>7. Vocabulary (measured by the Vocabulary Check)</h3><table><tr><th>Milestone</th><th>Unlocks</th><th>Tier</th></tr><tr><td>Take the Vocabulary Check</td><td>Quill behind the ear</td><td>Common</td></tr><tr><td>Reading level Clear</td><td>Ink-stained cuffs</td><td>Uncommon</td></tr><tr><td>Reading level Standard</td><td>Wordsmith apron</td><td>Uncommon</td></tr><tr><td>Reading level Rich</td><td>Lexicon (a floating book companion)</td><td>Rare</td></tr><tr><td>Reading level Dense</td><td>Sage robe</td><td>Epic</td></tr><tr><td>15,000 word families</td><td>Silver quill</td><td>Rare</td></tr><tr><td>20,000</td><td>Owl turns snowy white</td><td>Epic</td></tr><tr><td>25,000</td><td>Golden lexicon</td><td>Legendary</td></tr></table>
+<h3>8. Feats (small in number, fun to find)</h3><table><tr><th>Feat</th><th>Unlocks</th><th>Tier</th></tr><tr><td>Finish a book of 500 pages or more</td><td>Giant tome (carried)</td><td>Rare</td></tr><tr><td>Read on 7 different mornings before 7 am</td><td>Dawn lantern</td><td>Rare</td></tr><tr><td>Read on the same day as a circle friend 10 times</td><td>Matching friendship scarves</td><td>Uncommon</td></tr><tr><td>Bring a friend into your circle</td><td>Messenger pigeon companion</td><td>Uncommon</td></tr><tr><td>Win the treasure hunt island 10 times without a wrong answer</td><td>Unburnt book (carried, never explodes)</td><td>Epic</td></tr><tr><td>Log pages on your streak day 100, 200 and 365 without using a shield</td><td>Unbroken chain (extra)</td><td>Legendary</td></tr></table>
+<h3>The dragon, as the example of a long chase</h3><table><tr><th>Step</th><th>What it takes</th><th>About how long</th><th>Tier</th></tr><tr><td>Dragon egg (carried)</td><td>30 day streak, or 45 days read</td><td>1 to 2 months</td><td>Rare</td></tr><tr><td>Hatchling on your shoulder</td><td>100 days read</td><td>3 to 4 months</td><td>Rare</td></tr><tr><td>Dragon at your side</td><td>Reach the Level 100 island</td><td>About 4 months of the Path</td><td>Epic</td></tr><tr><td>Silver dragon</td><td>500 days read and rank Admiral</td><td>About 18 months</td><td>Legendary</td></tr><tr><td>Golden dragon</td><td>All of: 365 day streak, 100 books finished, Fifth voyage, rank Fleet Admiral</td><td>2 to 4 years</td><td>Mythic</td></tr></table>
+<p>From day one the Golden dragon can be tried on in the dressing room, flying beside your reader, with those four requirements and your progress on each.</p>
+<h3>What still has to be decided</h3><ul>
+<li>Whether a streak may ever be bought back. My recommendation: no. Shields are earned only.</li>
+<li>Whether other readers see how rare your item is (a small tier mark in the hangout). I recommend yes: it is what makes the rare ones worth it.</li>
+<li>The page cap and the "a day counts" rule, since both change how hard everything is.</li>
+<li>The real numbers. These thresholds should be checked against how readers actually behave once analytics has a few weeks of data, then tuned.</li>
+</ul>`}
+ else if(S.scene==='chat'){h+=`<p>Researched 2026-12-01 from Apple's and regulators' own pages. Costs and effort are estimates. A lawyer should confirm the legal points before free text ships.</p>
+ <h3>The short answer</h3><ul><li><b>Yes, Apple allows typed chat in a 13+ app.</b> Declaring chat does not raise the age rating.</li><li><b>Apple requires four things</b> (guideline 1.2): a filter that stops objectionable text being posted, a way to report with timely responses, the ability to block a user, and published contact details.</li><li><b>What gets an app removed:</b> random or anonymous chat with strangers. A room of invited friends is safe ground; open rooms of strangers are the risky end.</li></ul>
+ <h3>Keeping it rated G</h3><table><tr><th>Option</th><th>How well it holds</th><th>Cost</th></tr>
+ <tr><td>Ready phrases and emotes only</td><td>No typed text, so no swearing and no personal details</td><td>Lowest</td></tr>
+ <tr><td>Typed text between circle friends, filtered before anyone sees it</td><td>Meets Apple's rule, small volume</td><td>A moderation pipeline and a review queue for you</td></tr>
+ <tr><td>Typed text in open rooms</td><td>Filters get dodged; needs age checks and people reviewing</td><td>Highest</td></tr></table>
+ <h3>How the filter would work</h3><ul><li>The phone never sends a message straight to other phones. It goes to the server first.</li><li>The server checks a word list and patterns for phone numbers, links, emails and social handles, then asks an AI model to judge it. The app already uses Gemini; that costs roughly 4 cents per 1,000 messages.</li><li>Only an approved message is shown to the room. If the check fails or times out, nothing is sent.</li><li>Messages are kept so reports can be reviewed in the admin console.</li></ul>
+ <h3>The legal load that typed chat brings</h3><ul><li><b>Under 13s (US, COPPA):</b> the app needs a neutral age question, and must act if a child reveals their age in chat.</li><li><b>UK Online Safety Act:</b> any app where users talk to each other and has UK users needs written risk assessments, whatever its size. Launching chat outside the UK first avoids this.</li><li><b>Texas, Utah, Louisiana app store laws:</b> adding chat is likely a "significant change" that must be declared.</li></ul>
+ <h3>Recommended stages</h3><table><tr><th>Stage</th><th>What readers get</th><th>Estimate</th></tr>
+ <tr><td>1. Launch</td><td>Ready phrases, emotes, dancing, book throwing, report and block</td><td>1 to 2 weeks</td></tr>
+ <tr><td>2</td><td>Typed, filtered chat with circle friends</td><td>3 to 5 weeks plus legal review</td></tr>
+ <tr><td>3</td><td>Open rooms with strangers</td><td>Months, plus people moderating</td></tr></table>
+ <h3>Biggest risks</h3><ul><li>A child under 13 giving their age or details in chat.</li><li>Slow answers to reports: Apple requires timely ones.</li><li>The UK duties.</li><li>Each message waits for the check, so chat feels a beat slower.</li></ul>`}
+ else if(S.scene==='avatar'){h+=`<p>Researched 2026-12-01. Status and limits below were read from the sources that day; the effort figures are estimates.</p>
+ <h3>The short answer</h3><ul><li><b>One 3D body, one skeleton.</b> Every body and every item is a 3D file fitted to the same skeleton, so one set of animations moves everything.</li><li><b>Hard items are cheap.</b> A helmet, sword or hat is pinned to a bone. AI 3D generators can make these.</li><li><b>Soft clothes are the cost.</b> A coat has to bend with the body. That needs a 3D artist per garment.</li><li><b>Same items on the 2D screens:</b> photograph the dressed 3D reader into sprites when the outfit changes. Author each item once, and Home, the shore and the Library keep drawing plain sprites.</li><li><b>No ready-made avatar service fits.</b> Ready Player Me was bought by Netflix and shut down on 2026-01-31. The others are photoreal or anime.</li></ul>
+ <h3>How to draw 3D in this app</h3><table><tr><th>Route</th><th>State</th><th>Verdict</th></tr>
+ <tr><td>react-native-webgpu with three.js</td><td>Active (release 2026-11-25), has an Expo plugin, transparent canvas over other views is documented</td><td>Best fit. No dressed-character example exists, so a test build must prove it</td></tr>
+ <tr><td>react-native-filament</td><td>Works, quiet for six months</td><td>Fallback</td></tr>
+ <tr><td>React Three Fiber on expo-gl</td><td>Its own maintainers warn of serious performance problems</td><td>Avoid</td></tr>
+ <tr><td>Unity inside the app</td><td>Full screen only, holds 80 to 180 MB after closing</td><td>Only for the island as a full-screen game</td></tr>
+ <tr><td>Godot inside the app</td><td>Bridge untouched for a year</td><td>High risk</td></tr></table>
+ <h3>Body shape and size</h3><p>Three to five body presets plus height is far cheaper than free sliders, because every soft garment must be made to fit every shape.</p>
+ <h3>Multiplayer</h3><p>An outfit is about ten item ids and a few numbers, under 300 bytes, sent once on joining. Eight players at ten updates a second is 80 messages a second for one room. A room server carries them; which one is not chosen yet (KB 80 §7 item 9). Supabase is not the multiplayer channel.</p>
+ <h3>Stages</h3><table><tr><th>Stage</th><th>What you get</th><th>Estimate</th></tr>
+ <tr><td>0. Test build</td><td>One dressed 3D figure with a hat, woodblock shading, on top of a painted scene, on a real phone</td><td>1 to 2 weeks</td></tr>
+ <tr><td>1. Items everywhere as sprites</td><td>A base body, about ten hard items, shown on Home, the shore and the Library</td><td>3 to 5 weeks</td></tr>
+ <tr><td>2. Live 3D dressing room</td><td>Turn your reader around, body presets, coats</td><td>4 to 6 weeks plus a contract 3D artist</td></tr>
+ <tr><td>3. The island</td><td>First person 3D with other readers' avatars</td><td>2 to 3 months or more</td></tr></table>
+ <h3>Biggest risks</h3><ul><li>No 3D artist today for soft clothes and for matching the woodblock style.</li><li>The 3D library is young (version 0.x), and sharing pictures with the app's 2D engine needs that engine's next major version.</li><li>Supabase Realtime as the transport for a fast game.</li><li>Memory with many avatars on screen.</li></ul>
+ <h3>Cheapest path that still delivers it</h3><p>Stages 0 and 1 with hard items only and three body presets.</p>`}
+ else h+=`<h3>The art in this mockup</h3><p>${i.art}</p><h3>How it works</h3><ul>${i.how.map(x=>`<li>${x}</li>`).join('')}</ul><h3>What it costs or needs</h3><ul>${i.risk.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Drives it fires</h3><p>${i.d}</p>`;
+ $('#side').innerHTML=h}
+
+function profile(){return `<iframe class="full" style="height:calc(100% - 17cqw)" src="avatar.html?embed=1${PERFQ}" title="Profile"></iframe>`}
+const scenes={home,path,beach,lib,profile};
+const hints={avatar:'',chat:'',unlocks:'',raid:'Click inside to play. W A S D, mouse, E grabs, click throws, Q uses the bucket. The menu in the corner switches between all twenty islands and levels.',home:'Drag the joystick, use the arrow keys, or tap the arrows to walk through the house. Tap the treasure wall, the window, your reader, Log pages.',path:'Tap Board the ship, or the tabs.',beach:'Drag the joystick or use the arrow keys to run. Stand at a portal and press Play. Tapping a portal runs you there.',lib:'First person. Click inside, then W A S D to walk, mouse to look, E grabs a book, click throws, F dances, T chats, M shows you. Esc frees the mouse. Phone controls: /hangout3d.html?phone=1',isle:'Click inside to play with keys and mouse. Esc frees the mouse. Full window: /island.html. Phone controls preview: /island.html?phone=1',audit:''};
+const tabOf={home:0,path:1,beach:2,profile:3};
+function render(){document.documentElement.dataset.theme=S.night?'night':'day';$('#theme').textContent=S.night?'Day (Vellum)':'Night (Gilt)';
+ const land=S.scene==='isle'||S.scene==='lib'||S.scene==='raid';$('#phone').classList.toggle('land',land);$('#main').classList.toggle('wide',land);
+ $('#nav').innerHTML=[['home','1 Home'],['path','2 Path'],['beach','3 Games'],['lib','4 Hangout'],['isle','5 Treasure hunt 3D'],['raid','Island raid'],['audit','Octalysis audit'],['dress','6 Dressing room'],['avatar','Avatars: what it takes'],['chat','Chat: is it allowed'],['unlocks','Unlocks and rarity']].map(([k,l])=>`<button class="chip" data-go="${k}" aria-pressed="${S.scene===k}">${l}</button>`).join('');$('#nav').insertAdjacentHTML('beforeend','<a class="chip" href="story.html" style="text-decoration:none;color:inherit">Story and rooms</a>');
+ $('#hint').innerHTML=(hints[S.scene]||'')+(S.scene==='home'?' Try the house with more books: '+[23,40,100].map(n=>`<button class="chip" data-readn="${n}" aria-pressed="${S.readN===n}">${n} read</button>`).join(' '):'');side();
+ if(land){const src=S.scene==='lib'?'hangout3d.html'+(S.night?'?night=1':''):S.scene==='raid'?raidSrc():'island.html',f=$('#phone iframe');if(!f||f.getAttribute('src')!==src)$('#phone').innerHTML=`<iframe src="${src}" allow="fullscreen"></iframe>`;return}
+ const sc=S.scene==='chat'?'lib':(S.scene==='audit'||S.scene==='avatar'||S.scene==='unlocks')?'home':S.scene;let h=scenes[sc]()+'<div class="grain"></div>';
+ if(S.sheet==='dress')h+=`<iframe class="full" style="z-index:7" src="avatar.html?embed=1${PERFQ}" title="Dressing room"></iframe><button class="ui act" style="z-index:8;bottom:auto;top:3cqw;right:3cqw;padding:2cqw 4cqw" data-a="close">Close</button>`;
+ if(S.sheet==='bottle')h+=`<div class="ui sheet"><h3>Burner order, fragment 14 of 100</h3><p style="color:var(--ink)">"Order 9. Where a long book exists, a summary shall be preferred. Where a summary exists, a headline."</p><p>Message bottles wash up on some days. Each holds a Burner order or a Keeper note. Ten of them open a room in the hall.</p><button class="btn" data-a="close" style="width:100%">Keep it</button></div>`;
+ if(S.sheet==='chest')h+=`<iframe class="full" style="z-index:7" src="treasure.html" title="Your treasures"></iframe><button class="ui act" style="z-index:8;bottom:auto;top:5cqw;right:5cqw" data-a="close">Close</button>`;
+ if(!APPHOST&&sc!=='lib'&&!(sc==='home'&&S.focus))h+=`<div class="ui tabs">${['Home','Path','Games','Profile'].map((t,i)=>`<button data-tab="${i}" aria-current="${tabOf[sc]===i}"><i></i>${t}</button>`).join('')}</div>`;
+ $('#phone').innerHTML=h}
+function setLevel(n){S.level=Math.max(1,Math.min(1e7,Math.floor(n)||1));try{localStorage.setItem('rm-path-level',String(S.level))}catch(e){}}
+function go(s){$('#phone').classList.remove('visiting');S.cam=null;S.view=null;S.focus=false;TWALL.sel=null;S.scene=s;S.sheet=null;S.target=null;S.dance=false;clearInterval(go.d);render()}
+function toast(t){let e=$('#phone .toast');if(!e){e=document.createElement('div');e.className='ui toast';$('#phone').appendChild(e)}e.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>e.remove(),1800)}
+const BAD=/(damn|hell|crap|st[uo]+pid|idiot|hate|kill|sex|butt|dumb|shut up)/i,PII=/(\d[\s-]?){7,}|https?:|www\.|@|\.com|snap|insta|tiktok|discord|address|phone/i;
+function say(t){t=(t||'').trim().slice(0,60);if(!t)return;const flat=t.toLowerCase().replace(/[^a-z0-9@. ]/g,'').replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s');
+ if(BAD.test(flat))return toast('Not sent. Keep it friendly.');if(PII.test(t.toLowerCase()))return toast('Not sent. No numbers, links or accounts.');
+ const w=Math.max(48,t.length*7.2+20),esc=t.replace(/[<&>]/g,'');fx(`<g transform="translate(${160+S.lx} ${460+S.ly})"><g class="pop" style="animation-duration:3.2s"><rect x="${-w/2}" y="-28" width="${w}" height="28" rx="8" fill="${IV}" stroke="${INK}" stroke-width="2"/><path d="M-6 0 L0 9 L6 0Z" fill="${IV}" stroke="${INK}" stroke-width="2"/><text x="0" y="-9" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${esc}</text></g></g>`,3200)}
+function fx(html,ms=1800){const g=$('#fx');if(!g)return;const n=document.createElementNS('http://www.w3.org/2000/svg','g');n.innerHTML=html;g.appendChild(n);setTimeout(()=>n.remove(),ms);return n}
+document.addEventListener('click',e=>{if(S.scene==='home'&&!S.focus&&!S.sheet&&!e.target.closest('button,.chip,.joy,[data-a]')){const hit=avHit('hspr',e.clientX,e.clientY);if(hit==='person'){if(APPHOST)return tell({type:'home-dress'});S.sheet='dress';return render()}if(hit==='pet'){petHearts(e.clientX,e.clientY);return}}const t=e.target.closest('[data-shelf],[data-readn],#twall,[data-zone],[data-go],[data-tab],[data-a],[data-fit],[data-lock],[data-tr],[data-portal],[data-emo],#win,#me,#chest,#theme');if(!t)return;const d=t.dataset;
+ if(t.id==='theme'){S.night=!S.night;return render()}
+ if(d.shelf){if(APPHOST)tell({type:'home-shelf',kind:d.shelf});return}
+ if(d.zone){const z=hzone(),Z=zones();S.htarget=Z[d.zone==='left'?Math.max(0,z-1):d.zone==='right'?Math.min(Z.length-1,z+1):+d.zone][1];return}
+ if(d.readn){S.readN=+d.readn;S.view=null;S.hx=Math.min(S.hx,HWf()-80);return render()}
+ if(d.go==='dress'){go('home');S.sheet='dress';return render()}
+ if(d.go)return go(d.go);
+ if(d.tab)return go(['home','path','beach','profile'][d.tab]);
+ if(t.id==='win'){$('#hbody').animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(TW+SX+78-S.hx)*.4}px,-190px) scale(.8)`,offset:.35},{transform:`translate(${TW+SX+78-S.hx}px,-360px) scale(.18)`,opacity:.2}],{duration:900,fill:'forwards',easing:'ease-in'});return setTimeout(()=>{if(APPHOST){tell({type:'home-sail'});render()}else go('path')},950)}
+ if(t.id==='me'){if(APPHOST)return tell({type:'home-dress'});S.sheet='dress';return render()}
+ if(t.id==='twall'){if(S.focus)return;S.focus=true;S.htarget=null;S.fx=clamp(S.hx-150,SX-12,SX+SW-288);return render()}
+ if(d.fit!=null){S.fit=+d.fit;return render()}
+ if(d.lock)return toast('Opens at '+d.lock);
+ if(d.tr)return toast(d.tr);
+ if(d.portal){S.target=px(+d.portal);return}
+ if(d.emo)return say(d.emo);
+ const a=d.a;
+ if(a==='close'){S.sheet=null;return render()}
+ if(a==='bottle'){S.bottle=true;S.sheet='bottle';return render()}
+ if(a==='say'){const c=$('#chat');say(c.value);c.value='';return}
+ if(a==='unfocus'){S.focus=false;TWALL.sel=null;return render()}
+ if(APPHOST&&a==='log')return tell({type:'home-log'});
+ if(APPHOST&&a==='start')return tell({type:'home-start'});
+ if(APPHOST&&a==='list')return tell({type:'games-list'});
+ if(APPHOST&&a==='enter'){const i=portals.findIndex((_,i)=>Math.abs(S.walk-px(i))<56);if(i>=0)tell({type:'games-open',slug:portals[i][4]});return}
+ if(a==='log'){if(S.scene!=='home'||S.logged)return toast(S.logged?'Already logged today in this mockup':'Opens the log sheet, as today');S.pages=13;S.logged=true;S.just=true;S.htarget=zones()[1][1];render();setTimeout(()=>{S.just=false},1800);return toast('5 pages logged. Day 12 stamped.')}
+ if(a==='start'){if(S.scene==='path'&&S.level%5===0){const f=$('#phone iframe');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'visit-island',level:S.level},'*');return}return toast(S.scene==='path'?'Starts Level '+S.level+', as today':'Starts a reading session, as today')}
+ if(a==='list')return toast('Opens the five shelves, as today');
+ if(a==='enter'){const i=portals.findIndex((_,i)=>Math.abs(S.walk-px(i))<56);if(i<0)return;const k=portals[i][3];return k?go(k):toast('Starts '+portals[i][0])}
+ if(a==='leave')return go('beach');
+ if(a==='dance'){S.dance=!S.dance;render();clearInterval(go.d);if(S.dance){let f=0;go.d=setInterval(()=>{const m=$('#meSpr');if(!m)return;if(window.AVATAR_KIT)m.setAttribute('href',AV.url('cheer',0,f++%8));else m.setAttribute('viewBox',`${(f++%2?0:2)*420} 0 420 690`)},window.AVATAR_KIT?110:450)}return}
+ if(a==='throw'){const o=others[Math.floor(Math.random()*3)];const n=fx(bookSvg(0,0,'#a63a2a'),900).firstChild;n.animate([{transform:`translate(${160+S.lx}px,${600+S.ly}px) rotate(0deg)`},{transform:`translate(${(160+S.lx+o.x)/2}px,${o.y-300}px) rotate(300deg)`},{transform:`translate(${o.x}px,${o.y-90}px) rotate(640deg)`}],{duration:850,easing:'ease-in-out',fill:'forwards'});return}
+});
+if(APPHOST){document.body.classList.add('apphost');window.HOSTSET=o=>{if(!o||typeof o!=='object')return;HOSTED=o;S.readN=hostList('read').length;S.night=!!HOSTED.night;S.hx=Math.min(S.hx,HWf()-80);render()}}
+if(APPHOST||Q.get('bare')){for(const q of ['header','#nav','#side','#hint'])$(q).style.display='none';$('main').style.padding='0'}
+render();
+const J={x:0,y:0,on:false};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='chat'){say(e.target.value);e.target.value=''}});
+const KEYS={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;KEYS[e.code]=1;kj()});addEventListener('keyup',e=>{KEYS[e.code]=0;kj()});
+function kj(){const x=(KEYS.ArrowRight||KEYS.KeyD?1:0)-(KEYS.ArrowLeft||KEYS.KeyA?1:0),y=(KEYS.ArrowDown||KEYS.KeyS?1:0)-(KEYS.ArrowUp||KEYS.KeyW?1:0);if(x||y){J.kb=true;J.on=true;J.x=x;J.y=y;S.htarget=null;S.target=null}else if(J.kb){J.kb=false;J.on=false;J.x=J.y=0}}
+function joy(e){const j=$('#joy');if(!j)return;const r=j.getBoundingClientRect(),R=r.width/2;let x=(e.clientX-r.left-R)/R,y=(e.clientY-r.top-R)/R;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}J.x=x;J.y=y;$('#nub').style.transform=`translate(${x*R*.6}px,${y*R*.6}px)`}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#joy')){J.on=true;S.target=null;joy(e);e.preventDefault()}});
+document.addEventListener('pointermove',e=>{if(J.on)joy(e)});
+addEventListener('message',e=>{if(e.data&&e.data.type==='avatar-done'){S.sheet=null;render()}if(e.data&&(e.data.type==='hangout-leave'||e.data.type==='island-leave'))go('beach');if(e.data&&e.data.type==='raid-done'){if(S.raid&&S.raid.level===S.level)setLevel(S.level+1);go('path')}if(e.data&&e.data.type==='island-visit')$('#phone').classList.toggle('visiting',e.data.state!=='sailing');if(e.data&&e.data.type==='path-level-done'&&Number.isFinite(+e.data.next)&&+e.data.level>=S.level){setLevel(Math.floor(+e.data.next));$('#phone').classList.remove('visiting');render();toast('Level '+S.level)}if(e.data&&e.data.type==='open-raid'&&typeof e.data.kind==='string'&&/^[a-z-]{1,40}$/.test(e.data.kind)&&Number.isFinite(+e.data.level)){S.raid={kind:e.data.kind,level:Math.max(1,Math.floor(+e.data.level))};go('raid')}});
+addEventListener('pointerup',()=>{J.on=false;J.x=J.y=0;const n=$('#nub');if(n)n.style.transform=''});
+let lastT=performance.now(),fr=0;
+const hzone=()=>{const Z=zones();let z=0;for(let i=0;i<Z.length;i++)if(S.hx>Z[i][1]-560)z=i;return z};
+function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;twInit();
+ if(S.scene==='home'&&$('#hwalker')){const HW=HWf();let vx=(S.sheet||S.focus)?0:J.x;if(!J.on&&S.htarget!=null&&!S.focus){const d=S.htarget-S.hx;if(Math.abs(d)<4){S.htarget=null;vx=0}else vx=clamp(d/50,-1,1)*1.8}
+  const mv=Math.abs(vx)>.08;if(mv){S.hx=clamp(S.hx+vx*240*dt,X0+60,HW-60);S.hdir=vx<0?-1:1;fr+=dt*10;if(window.AVATAR_KIT){$('#hwalker').setAttribute('transform',`translate(${S.hx.toFixed(1)} 0)`);avWalk('hspr',S.hdir,fr)}else{$('#hwalker').setAttribute('transform',`translate(${S.hx.toFixed(1)} ${(-Math.abs(Math.sin(fr))*7).toFixed(1)})`);$('#hflip').setAttribute('transform',`scale(${S.hdir} 1)`);$('#hbody').style.transform=`rotate(${(clamp(vx,-1,1)*4).toFixed(1)}deg)`}}else if(S.hmv){$('#hbody').style.transform='';$('#hwalker').setAttribute('transform',`translate(${S.hx.toFixed(1)} 0)`);if(window.AVATAR_KIT)avIdle('hspr')}S.hmv=mv;
+   if(window.AVATAR_KIT&&!mv){if(S.rollUntil&&now<S.rollUntil){const f=Math.floor(now/85)%8;const L=AV.last.hspr;if(!L||L.variant!=='roll'||L.frame!==f)AV.show('hspr','idle',0,f,'roll')}else if(S.rollUntil){S.rollUntil=0;avIdle('hspr')}}
+  const want=S.focus?{x:S.fx,y:36,w:300}:{x:clamp(S.hx-195,X0,HW-390),y:0,w:390};if(!S.view)S.view=want;else{const k=Math.min(1,dt*7);S.view.x+=(want.x-S.view.x)*k;S.view.y+=(want.y-S.view.y)*k;S.view.w+=(want.w-S.view.w)*k}
+  const v=S.view,vbs=`${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.w.toFixed(2)} ${(v.w*844/390).toFixed(2)}`;$('#house').setAttribute('viewBox',vbs);$('#house2').setAttribute('viewBox',vbs);vwFrame(now,v);twFrame(dt,now,v);
+  if(!S.focus){const z=hzone(),Z=zones();if(z!==S.hz||!$('.zones [aria-pressed=true]')){S.hz=z;document.querySelectorAll('.zones .pill').forEach((p,i)=>p.setAttribute('aria-pressed',i===z));const l=$('#eL'),r=$('#eR');l.hidden=z===0;r.hidden=z===Z.length-1;if(z>0)l.querySelector('span').textContent=Z[z-1][0];if(z<Z.length-1)r.querySelector('span').textContent=Z[z+1][0]}}}
+ if(S.scene==='beach'&&$('#walker')){let vx=J.x,vy=J.y;if(!J.on&&S.target!=null){const d=S.target-S.walk;if(Math.abs(d)<4){S.target=null;vx=0}else vx=clamp(d/40,-1,1)}
+  if(Math.abs(vx)>.08||Math.abs(vy)>.08){S.walk=clamp(S.walk+vx*230*dt,40,shoreW()-40);S.wy=clamp(S.wy+vy*80*dt,-30,20);if(Math.abs(vx)>.15)S.dir=vx<0?-1:1;fr+=dt*(6+9*Math.min(1,Math.hypot(vx,vy)));if(window.AVATAR_KIT)avWalk('runner',S.dir,fr);else{$('#runner').setAttribute('viewBox',`${(Math.floor(fr)%9)*260} 0 260 360`);$('#flip').setAttribute('transform',`scale(${S.dir} 1)`)}$('#walker').style.transform=`translate(${S.walk}px,${S.wy}px)`;S.bmv=true;}
+  else if(S.bmv){S.bmv=false;if(window.AVATAR_KIT)avIdle('runner')}
+  {const want=clamp(S.walk-195,0,shoreW()-390);S.cam=S.cam==null?want:S.cam+(want-S.cam)*Math.min(1,dt*8);$('#shore').setAttribute('viewBox',`${S.cam.toFixed(2)} ${SHY} 390 844`)}
+  const mt=now/1000,mx=760+Math.sin(mt*.25)*150,md=Math.cos(mt*.25)>=0?1:-1;if($('#maya')){$('#maya').setAttribute('transform',`translate(${mx.toFixed(1)} 0)`);$('#mayaF').setAttribute('transform',`scale(${md} 1)`);if(AV.maya)$('#mayaS').setAttribute('href',AV.maya[Math.floor(mt*8)%8]);else $('#mayaS').setAttribute('viewBox',`${(Math.floor(mt*2.4)%2?1:4)*420} 0 420 690`)}
+  const i=portals.findIndex((_,i)=>Math.abs(S.walk-px(i))<56),a=$('#act');if(a){a.hidden=i<0;if(i>=0)a.textContent=(portals[i][3]?'Step into ':'Play ')+portals[i][0]}}
+ if(S.scene==='lib'&&$('#libMe')){const mv=Math.abs(J.x)>.08||Math.abs(J.y)>.08;if(mv){S.lx=clamp(S.lx+J.x*150*dt,-110,180);S.ly=clamp(S.ly+J.y*90*dt,-120,0);fr+=dt*9;if(window.AVATAR_KIT){$('#libMe').style.transform=`translate(${S.lx}px,${S.ly}px)`;if(!S.dance)avWalk('meSpr',J.x<0?-1:1,fr)}else $('#libMe').style.transform=`translate(${S.lx}px,${(S.ly-Math.abs(Math.sin(fr))*5).toFixed(1)}px)`}
+  if(!S.dance&&mv!==S.lmv){S.lmv=mv;if(window.AVATAR_KIT){if(!mv)avIdle('meSpr')}else $('#meSpr').setAttribute('viewBox',`${(mv?1:0)*420} 0 420 690`)}}
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

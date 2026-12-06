@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library labyrinth map</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f3ece1;--ink:#0f2a33;--muted:#4f6168;--card:#efe2c4;--gold:#d9a441;--teal:#1f5a66;--red:#a63a2a;--floor:#f4ead3}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif}
+h1,h2,h3,.serif{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:700;margin:0}
+header{padding:16px 20px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+header h1{font-size:24px}
+header .sub{color:var(--muted);font-size:13px}
+header nav{display:flex;gap:14px;flex-wrap:wrap}
+header a{color:var(--ink);font-weight:700;font-size:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;max-width:1360px;margin:0 auto;padding:14px 20px 60px;align-items:start}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);padding:12px 16px 50px}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tab{font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:6px 12px;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.tab[aria-pressed=true]{background:var(--teal);color:var(--card)}
+.tab:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.sw{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tog{background:#fff8e6}
+.tog[aria-pressed=true]{background:var(--red);color:#fff8e6}
+#zoomB{display:none}
+@media(max-width:700px){#zoomB{display:inline-block}.sw{margin-left:0}}
+.mapframe{position:relative;border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);overflow:hidden;background:#e2cfa5}
+.scroller{overflow:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+#map{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.mapframe.zoom #map{width:230%}
+.grain{position:absolute;inset:0;background:url(https://uwdekpormcfwsvcbkews.supabase.co/storage/v1/object/public/app-assets/film-grain.png);mix-blend-mode:multiply;opacity:.32;pointer-events:none}
+#toast{position:fixed;left:50%;top:12px;transform:translate(-50%,-160%);opacity:0;transition:transform .35s,opacity .35s;background:var(--ink);color:var(--card);border:2px solid var(--gold);border-radius:10px;padding:8px 14px;font-size:14px;max-width:min(92%,520px);text-align:center;z-index:3;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+#toast.on{transform:translate(-50%,0);opacity:1}
+#toast b{color:var(--gold);font-family:Georgia,serif}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:12px;font-size:13px}
+.legend div{display:flex;gap:8px;align-items:center}
+.legend svg{flex:0 0 auto}
+.pull{margin-top:14px;background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:12px 14px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.pull .covers{display:flex;gap:6px}
+.pull img{width:38px;height:57px;object-fit:cover;border:1.5px solid var(--ink);cursor:pointer;background:#d8c59c}
+.pull>div:last-child{flex:1;min-width:220px}
+.pull h3{font-size:18px}
+.pull p{margin:4px 0 0;font-size:14px}
+aside{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);overflow:hidden}
+.card .hero{height:120px;background-size:cover;background-position:center;border-bottom:2px solid var(--ink);position:relative}
+.card .hero span{position:absolute;left:10px;bottom:8px;background:var(--card);border:1.5px solid var(--ink);border-radius:99px;padding:1px 10px;font-size:12px;font-weight:700}
+.card .in{padding:12px 14px 14px}
+.card h2{font-size:22px;line-height:1.2}
+.lv{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.lv.s{color:var(--red)}
+.card h4{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 3px}
+.card p{margin:0;font-size:14px}
+.card .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:10px;padding:6px 12px;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.btn.g{background:#fff8e6}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{font:inherit;font-size:12.5px;background:#fff8e6;border:1.5px solid var(--ink);border-radius:99px;padding:2px 9px;cursor:pointer;color:var(--ink)}
+.chip.f{background:var(--gold);font-weight:700}
+.cur{display:flex;gap:10px;padding:9px 0;border-top:1.5px solid rgba(15,42,51,.2)}
+.cur:first-of-type{border-top:0}
+.frame{flex:0 0 54px;height:66px;border:3px solid #8a6a2a;outline:1.5px solid var(--ink);background:#2b3f44 center/cover;border-radius:3px;display:flex;align-items:center;justify-content:center;color:var(--card);font:700 22px Georgia,serif;box-shadow:inset 0 0 0 2px #e6c77a}
+.cur b{font-family:Georgia,serif;font-size:15px}
+.cur ul{margin:3px 0 0;padding-left:16px;font-size:13px}
+.cur li{margin-bottom:2px}
+.cur small,.note{font-size:12px;color:var(--muted)}
+.disc{margin-top:10px;font-size:12.5px;border-left:3px solid var(--red);padding-left:8px}
+.plan h3{font-size:18px;margin-top:14px}
+.plan h3:first-child{margin-top:0}
+.plan ul,.plan ol{margin:4px 0;padding-left:20px;font-size:14px}
+.plan li{margin-bottom:4px}
+.plan p{font-size:14px;margin:4px 0}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.stat div{background:#fff8e6;border:1.5px solid var(--ink);border-radius:10px;padding:4px 10px;font-size:12.5px}
+.stat b{display:block;font-family:Georgia,serif;font-size:18px}
+.voice{background:#fff8e6;border:2px dashed var(--teal);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13.5px}
+.voice ol{padding-left:18px;margin:6px 0 4px}
+#map text{font-family:"Iowan Old Style",Palatino,Georgia,serif;fill:var(--ink)}
+#map .lbl{font-size:17px;font-weight:700;font-style:italic;paint-order:stroke;stroke:#f4ead3;stroke-width:4px;stroke-linejoin:round}
+#map .lbl.s{fill:var(--red)}
+#map .lbl.d{stroke:#132a31;fill:#efe2c4}
+#map .sm{font-size:10.5px;paint-order:stroke;stroke:#f4ead3;stroke-width:3px;stroke-linejoin:round}
+#map .gl{font-size:9.6px;font-weight:700;letter-spacing:.02em}
+#map .zone{fill:transparent;cursor:pointer;transition:fill .2s}
+#map .zone:hover{fill:rgba(217,164,65,.14)}
+#map .zone.on{fill:rgba(217,164,65,.22);stroke:#d9a441;stroke-width:3;stroke-dasharray:8 5}
+#map .shelf{cursor:pointer}
+#map .shelf:hover .sv{stroke:#d9a441}
+#map .shelf.on .sv{stroke:#d9a441}
+#map .lvl{display:none}
+#map[data-level=mezz] #L-mezz,#map[data-level=under] #L-under,#map[data-level=tower] #L-tower{display:inline}
+#map:not([data-level=ground]) #L-ground{opacity:.26;pointer-events:none}
+#map .sec{display:none}
+body.secrets #map .sec{display:inline}
+body.secrets #map .unsec{display:none}
+#map .mk{cursor:pointer}
+#map:not([data-level=ground]) .mk.lv-ground,#map:not([data-level=mezz]) .mk.lv-mezz,#map:not([data-level=under]) .mk.lv-under,#map:not([data-level=tower]) .mk.lv-tower{opacity:.38}
+#map[data-level=under] .lv-under .lt,#map[data-level=tower] .lv-tower .lt,#map[data-level=mezz] .lv-mezz .lt{display:none}
+#map .hedge{transform-box:fill-box;transform-origin:50% 50%;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+#map .hedge.off{transform:scale(0)}
+#map .hedge.off.sprout{transform:scale(.4)}
+#map .hedge .lf{opacity:0}
+#map .hedge.rus .leafy{animation:rustle .2s linear infinite;stroke:#d9a441;stroke-width:2.4;transform-box:fill-box;transform-origin:50% 50%}
+#map .hedge.rus .lf{opacity:1;animation:drift 1s ease-out infinite;transform-box:fill-box}
+@keyframes rustle{0%,100%{transform:translate(0,0)}25%{transform:translate(1px,-1px) rotate(1deg)}75%{transform:translate(-1px,1px) rotate(-1deg)}}
+@keyframes drift{0%{transform:translate(0,0);opacity:1}100%{transform:translate(6px,-10px);opacity:0}}
+#map .mr{transition:transform .9s ease-in-out}
+#map .pt{cursor:pointer}
+#map .pt.on .hl{animation:ping2 1s ease-out infinite}
+@keyframes ping2{0%{r:10;opacity:1}100%{r:42;opacity:0}}
+#map .pt.dorm{opacity:.35}
+#map .pt.dorm.live{opacity:1}
+#map .lid{transform-box:fill-box;transform-origin:50% 0;transition:transform .5s}
+#map .trap.open .lid{transform:scaleY(.12)}
+#map .trap.ping .ring{animation:ping 1.2s ease-out infinite}
+@keyframes ping{0%{r:8;opacity:.9}100%{r:34;opacity:0}}
+#map .door2 .lid{transform-box:fill-box;transform-origin:0 50%;transition:transform .5s}
+#map .door2.open .lid{transform:rotate(-70deg)}
+#map .pulled{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+#map .rd{transition:opacity .3s}
+#map .wig{animation:wig 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes wig{50%{transform:translateY(-2px)}}
+#book{position:fixed;inset:0;background:rgba(11,28,36,.6);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#book.on{display:flex}
+#book .card{width:min(460px,100%);max-height:92vh;overflow:auto}
+.bk{display:flex;gap:14px;align-items:flex-start}
+.page{flex:0 0 120px;height:180px;border:2px solid var(--ink);background:#fbf3df center/cover;border-radius:2px 8px 8px 2px;box-shadow:3px 3px 0 var(--ink);position:relative;overflow:hidden;transition:transform .35s;transform-origin:0 50%}
+.page.flip{transform:perspective(500px) rotateY(-14deg)}
+.page .pg{position:absolute;inset:10px;font-size:10.5px;line-height:1.35;color:var(--ink)}
+.page .ln{height:5px;background:rgba(15,42,51,.22);border-radius:3px;margin:6px 0}
+.steps{margin:8px 0 0;padding-left:18px;font-size:13.5px}
+.steps li{margin-bottom:4px}
+.steps li.now{font-weight:700}
+</style>
+</head>
+<body>
+<header><div><h1>The Keepers' Library, mapped</h1><div class="sub">A multiplayer library room for 8 to 20 readers, first person. Tap a room, a shelf, a reader or, with secrets on, a lever.</div></div><nav><a href="index.html">Main mockups</a><a href="story.html">Story and rooms</a><a href="hangout3d.html">3D hangout prototype</a></nav></header>
+<div class="wrap">
+<section>
+<div class="bar" role="toolbar">
+<button class="tab" data-l="ground" aria-pressed="true">Ground floor</button>
+<button class="tab" data-l="mezz" aria-pressed="false">Mezzanine</button>
+<button class="tab" data-l="under" aria-pressed="false">Under the stacks</button>
+<button class="tab" data-l="tower" aria-pressed="false">Tower</button>
+<span class="sw"><button class="tab" id="hedgeB" aria-pressed="true">Pause hedges</button><button class="tab tog" id="secB" aria-pressed="false">Show secrets</button><button class="tab" id="zoomB" aria-pressed="false">Zoom in</button></span>
+</div>
+<div class="mapframe" id="frame"><div class="scroller"><svg id="map" viewBox="0 0 1000 1250" data-level="ground" role="img" aria-label="Top-down map of the library"></svg></div><div class="grain"></div><div id="toast"></div></div>
+<div class="legend" id="legend"></div>
+<div class="pull"><div class="covers" id="pullCovers"></div><div><h3>Every book on every shelf pulls out</h3><p>Walk up to any shelf and press E: the book comes off in your hands and opens. Flip through the cover, the contents and the first pages. For the 420 catalogue books there is more: a short timed read of the catalogue passage and one question from its recall rubric, the same material the app's reading test already uses. Tap a cover to try it.</p></div></div>
+</section>
+<aside>
+<div class="card" id="card"></div>
+<div class="card plan"><div class="in">
+<h3>The room</h3>
+<div class="stat"><div><b>8 to 20</b>readers per copy</div><div><b id="stPlaces">13</b>places to find</div><div><b id="stSec">7</b>secret triggers</div><div><b>4</b>portal pairs</div></div>
+<p>When a copy is full, a new copy of the library opens. The rooms board in the Grand Hall lists every copy, who is in it and what is happening (someone at the piano, a reading hour). Friends can follow each other in.</p>
+<h3>What others see</h3>
+<ul><li><b>Sitting:</b> you lowered into the armchair, and the cover of the book in your lap.</li><li><b>Playing the piano:</b> your hands on the keys, and the music itself.</li><li><b>Eating:</b> the food in your hand, a bite taken, the sound.</li><li><b>Stepping through a portal:</b> a flash and a chime at both ends.</li><li><b>Pulling a book:</b> the book in your hands with its cover facing out. Walk up close to see what it is.</li><li><b>Reading in a nook:</b> a small "reading" sign over your head. Others are asked not to disturb.</li></ul>
+<h3>Proximity</h3>
+<ul><li>Sound falls off with distance: full within about 3 metres, gone by about 25.</li><li>Walls and closed doors muffle. The piano and the fire carry further than footsteps or chewing.</li><li>Nooks and the cellar are quiet places: room sound drops to a hum.</li><li>Voice, when it comes, is for verified adults only (below).</li></ul>
+<h3>Voice and chat, staged</h3>
+<div class="voice"><ol><li><b>At launch:</b> preset phrases and emotes for everyone, with block, report and a contact link.</li><li><b>Then free text</b> for adults (18 and over by Apple's Declared Age Range), and for teens only with mutual friends, off by default. Cursing is masked; threats, slurs and personal details (phone, email, address, links) are blocked; reports are answered within 24 hours.</li><li><b>Proximity voice</b> for verified adults only, with a microphone consent screen and voice moderation.</li></ol><p style="margin:4px 0 0">No voice for readers aged 13 to 17. Roblox and Fortnite need age checks, parent controls and paid moderation for it, and the UK plans to ban strangers talking to under-16s in games from 2027. Chat does not change the app's 13+ rating.</p></div>
+<h3>Build order for the 3D hangout</h3>
+<ol><li>Grand Hall and one ring of the stacks. Pull a book, flip it, take the timed read. This is the reading core; everything else hangs off it.</li><li>Fireplace lounge: sit in a chair, warm your hands.</li><li>The Overlook: sky, mountains, waterfalls, one dragon on a slow loop.</li><li>Music room: the piano, heard by distance.</li><li>Kitchen: pick up, eat, crunch and slurp, the shared cake.</li><li>The Hedge Garden: the maze with fixed hedges first, then shifting hedges on a shared seed and clock. Portal 1, from the Grand Hall to the fountain, goes in with it.</li><li>One lever-book with a local trapdoor and the cellar. Then remote trapdoors and the catacombs.</li><li>Curators' Gallery, once every title has its source linked.</li><li>The rest of the labyrinth, the Mezzanine, the Tower and the vault puzzle, with the other three portals.</li></ol>
+<h3>Open questions</h3>
+<ul><li>Does a timed read taken in the library count toward Reading IQ, or is it practice?</li><li>Does David pick his own shelf, and from which books?</li><li>How long a remote trapdoor stays open: 60 or 90 seconds.</li></ul>
+</div></div>
+</aside>
+</div>
+<div id="book" role="dialog" aria-modal="true"><div class="card"><div class="in" id="bookIn"></div></div></div>
+<script>
+const B='https://uwdekpormcfwsvcbkews.supabase.co/storage/v1/object/public/app-assets/';
+const INK='#0f2a33',GOLD='#d9a441',TEAL='#1f5a66',RED='#a63a2a',CARD='#efe2c4',FLOOR='#f4ead3',DARK='#132a31';
+const $=s=>document.querySelector(s);
+const svg=$('#map');
+const C={x:525,y:370};
+const LV={ground:'Ground floor',mezz:'Mezzanine',under:'Under the stacks',tower:'Tower'};
+const thumb=id=>`${B}book-thumbs-1/${id}.jpg`;
+const BOOKS={
+'Atomic Habits':['James Clear',12539702,1],'Deep Work':['Cal Newport',7988607,1],'Thinking, Fast and Slow':['Daniel Kahneman',13290711,1],'Mindset':['Carol S. Dweck',746414,1],"Man's Search for Meaning":['Viktor E. Frankl',15011850,1],'The Obstacle Is the Way':['Ryan Holiday',14428233,1],'Meditations':['Marcus Aurelius',211529,1],
+'Zero to One':['Peter Thiel',9002334,1],'Never Split the Difference':['Chris Voss',8365942,1],'Extreme Ownership':['Jocko Willink',12835042,1],'Rich Dad Poor Dad':['Robert T. Kiyosaki',8315603,1],'The 7 Habits of Highly Effective People':['Stephen R. Covey',10079937,1],
+'Dune':['Frank Herbert',11481354,1],'The Hobbit':['J.R.R. Tolkien',14627509,1],'Project Hail Mary':['Andy Weir',11200092,1],'The Silent Patient':['Alex Michaelides',9407338,1],'Gone Girl':['Gillian Flynn',8368314,1],'Sapiens':['Yuval Noah Harari',8634250,1],'Outliers':['Malcolm Gladwell',10021591,1],'Range':['David Epstein',10101241,1],'Shoe Dog':['Phil Knight',8858487,1],
+'Foundation':['Isaac Asimov',14612610,1],"The Hitchhiker's Guide to the Galaxy":['Douglas Adams',12986869,1],'Superintelligence':['Nick Bostrom',8039542,1],'The Intelligent Investor':['Benjamin Graham',36434,1],
+'How to Win Friends and Influence People':['Dale Carnegie',0,1],'Influence':['Robert B. Cialdini',0,1],'Wooden on Leadership':['John Wooden',0,0],'As a Man Thinketh':['James Allen',0,0],'Business Adventures':['John Brooks',0,0],
+"Harry Potter and the Sorcerer's Stone":['J.K. Rowling',15155833,1],'The Power of Now':['Eckhart Tolle',551262,1]};
+const GENRE_BOOKS={'Habits & Discipline':['Atomic Habits','Deep Work','The Obstacle Is the Way','Meditations'],'Mind & Psychology':['Thinking, Fast and Slow','Mindset',"Man's Search for Meaning",'Outliers'],'Business & Money':['Zero to One','Rich Dad Poor Dad','Shoe Dog'],'Leadership':['Extreme Ownership','The 7 Habits of Highly Effective People'],'Influence & Persuasion':['Never Split the Difference','How to Win Friends and Influence People','Influence'],'Fantasy':['The Hobbit',"Harry Potter and the Sorcerer's Stone"],'Science Fiction':['Dune','Project Hail Mary','Foundation'],'Thriller & Mystery':['The Silent Patient','Gone Girl'],'History & Biography':['Sapiens'],'Study & Learning':['Range'],'Science & Technology':['Superintelligence'],'Spirituality & Faith':['The Power of Now'],'Fiction':["The Hitchhiker's Guide to the Galaxy"]};
+const SHORT={'Thriller & Mystery':'Thrillers','Parenting & Relationships':'Parenting','Influence & Persuasion':'Influence','Spirituality & Faith':'Spirituality','History & Biography':'History & Bio','Science & Technology':'Science & Tech','Study & Learning':'Study & Learning'};
+const RINGS=[[92,['Study & Learning','Health & Fitness','Philosophy','Spirituality & Faith'],20,22],[128,['Business & Money','Marketing','Business Systems','Leadership','Influence & Persuasion','Parenting & Relationships'],50,16],[164,['Science & Technology','History & Biography','Memoir','True Crime','Fiction','Historical Fiction','Thriller & Mystery'],5,14]];
+const CORNERS=[['Romance',330,205,382,250,338,272],['Fantasy',720,205,668,250,738,234],['Horror',330,545,382,500,326,494],['Science Fiction',720,545,668,500,700,494]];
+
+const pt=(r,a)=>[C.x+r*Math.cos(a*Math.PI/180),C.y+r*Math.sin(a*Math.PI/180)];
+const f=n=>n.toFixed(1);
+function arc(r,a0,a1,rev){const [x0,y0]=pt(r,a0),[x1,y1]=pt(r,a1);const big=a1-a0>180?1:0;return rev?`M${f(x1)},${f(y1)} A${r},${r} 0 ${big} 0 ${f(x0)},${f(y0)}`:`M${f(x0)},${f(y0)} A${r},${r} 0 ${big} 1 ${f(x1)},${f(y1)}`}
+
+function defs(){return `<defs>
+<filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${CARD}"/><line x1="0" y1="0" x2="0" y2="6" stroke="${INK}" stroke-width="1.7"/></pattern>
+<pattern id="hatchR" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="6" stroke="${RED}" stroke-width="1.3" opacity=".55"/></pattern>
+<pattern id="tiles" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="${FLOOR}"/><path d="M0 0H22V22" fill="none" stroke="${INK}" stroke-opacity=".12"/><rect x="9" y="9" width="4" height="4" transform="rotate(45 11 11)" fill="${INK}" fill-opacity=".1"/></pattern>
+<pattern id="boards" width="40" height="9" patternUnits="userSpaceOnUse"><rect width="40" height="9" fill="${FLOOR}"/><path d="M0 8.5H40M14 0V9" stroke="${INK}" stroke-opacity=".08"/></pattern>
+<pattern id="stip" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".8" fill="${INK}" opacity=".22"/><circle cx="8" cy="8" r=".6" fill="${INK}" opacity=".18"/></pattern>
+<pattern id="mezz" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="7" height="7" fill="${CARD}"/><line x1="0" y1="0" x2="0" y2="7" stroke="${TEAL}" stroke-width="1.5" opacity=".6"/></pattern>
+<pattern id="leaf" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#5d7d3f"/><circle cx="2" cy="2" r="2" fill="#47652f"/><circle cx="6" cy="6" r="2.2" fill="#6f8f48"/><circle cx="6.5" cy="1.5" r="1" fill="#9ab86a"/></pattern>
+<pattern id="spines" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="2" height="10" fill="${RED}"/><rect x="2" width="1.5" height="10" fill="${GOLD}"/><rect x="3.5" width="1.5" height="10" fill="${TEAL}"/></pattern>
+<radialGradient id="vig" cx="50%" cy="50%" r="72%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#5a3a12" stop-opacity=".35"/></radialGradient>
+<radialGradient id="fireG"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+<clipPath id="cpP"><circle r="13"/></clipPath>
+<clipPath id="inset"><circle cx="150" cy="96" r="76"/></clipPath>
+<symbol id="dragon" viewBox="-34 -16 68 34" overflow="visible"><path d="M0,-12 C3,-5 3,6 0,16 C-3,6 -3,-5 0,-12Z" fill="${INK}"/><path class="wl" d="M1,-3 C10,-12 22,-8 32,-14 C26,-3 16,1 2,5Z" fill="${INK}"/><path class="wl" d="M-1,-3 C-10,-12 -22,-8 -32,-14 C-26,-3 -16,1 -2,5Z" fill="${INK}"/><path d="M0,14 C2,20 -3,24 1,30" stroke="${INK}" stroke-width="1.6" fill="none"/></symbol>
+</defs>`}
+
+function peak(x,y,s){let h=`<path d="M${x-s},${y} L${x-s*.15},${y-s*1.15} L${x},${y-s*1.25} L${x+s},${y}" fill="#e9dcbc" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;for(let i=1;i<6;i++){const t=i/6;h+=`<line x1="${f(x+s*t*.95)}" y1="${f(y-s*1.25*(1-t)+1)}" x2="${f(x+s*t*.95-s*.12)}" y2="${y}" stroke="${INK}" stroke-width=".9" opacity=".7"/>`}return h+`<path d="M${f(x-s*.33)},${f(y-s*.75)} L${x},${y-s*1.25} L${f(x+s*.3)},${f(y-s*.8)} L${f(x+s*.08)},${f(y-s*.7)} L${f(x-s*.1)},${f(y-s*.82)}Z" fill="#fff" stroke="${INK}" stroke-width=".8"/>`}
+function tree(x,y,r){return `<circle cx="${x}" cy="${y}" r="${r}" fill="#c9c39a" stroke="${INK}" stroke-width="1"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.35}" fill="none" stroke="${INK}" stroke-width=".6" opacity=".6"/>`}
+
+function valley(){let h=`<rect x="0" y="0" width="1000" height="178" fill="#dcdcc0"/><rect x="0" y="0" width="1000" height="178" fill="url(#stip)"/>`;
+ const P=[[40,96,34],[110,70,44],[190,92,30],[250,60,52],[330,84,36],[420,58,48],[480,92,28],[560,66,40],[760,60,46],[830,88,30],[880,56,40],[960,82,36],[700,98,24],[620,104,20]];
+ P.forEach(p=>h+=peak(...p));
+ h+=`<path d="M-10,150 C80,128 160,160 250,140 S420,118 520,138 S640,160 720,140 S880,118 1010,132" fill="none" stroke="${TEAL}" stroke-width="7" stroke-linecap="round" opacity=".55"/><path d="M-10,150 C80,128 160,160 250,140 S420,118 520,138 S640,160 720,140 S880,118 1010,132" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="3 6" opacity=".6"/>`;
+ for(let i=0;i<7;i++)h+=`<line x1="${776+i*5}" y1="${136}" x2="${774+i*5}" y2="${168}" stroke="${TEAL}" stroke-width="1.6" stroke-dasharray="5 3" opacity=".8"><animate attributeName="stroke-dashoffset" from="0" to="-16" dur="1s" repeatCount="indefinite"/></line>`;
+ h+=`<text class="sm" x="772" y="128" font-style="italic">The falls</text><text class="sm" x="120" y="22" font-style="italic" font-size="13">The Hollow Peaks</text><text class="sm" x="70" y="164" font-style="italic">the valley, 300 m below</text>`;
+ for(let x=10;x<1000;x+=9)h+=`<line x1="${x}" y1="178" x2="${x+3}" y2="${168+Math.sin(x)*3}" stroke="${INK}" stroke-width="1" opacity=".75"/>`;
+ h+=`<path d="M0,178 H1000" stroke="${INK}" stroke-width="2"/>`;
+ [[22,250,9],[40,290,12],[24,340,8],[46,420,10],[22,480,12],[40,560,9],[30,640,11],[50,700,8],[950,300,11],[972,350,8],[940,420,12],[968,480,9],[950,560,10],[975,600,8]].forEach(t=>h+=tree(...t));
+ return h}
+
+function dragons(){const p1='M-80,120 C160,30 360,140 600,60 S880,30 1080,100',p2='M1080,40 C820,110 560,20 340,90 S80,60 -80,30';
+ const d=(p,dur,sc,begin)=>`<g><use href="#dragon" width="68" height="34" x="-34" y="-17" transform="scale(${sc})" opacity=".85"><animateTransform attributeName="transform" type="scale" values="${sc} ${sc};${sc} ${sc*.92};${sc} ${sc}" dur="1.6s" repeatCount="indefinite"/></use><animateMotion path="${p}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite" rotate="auto"/></g>`;
+ return `<g id="dragons" pointer-events="none">${d(p1,46,.9,0)}${d(p2,64,.6,-30)}</g>`}
+
+function door(x,y,w,vert,side){const s=side||1;if(vert)return `<rect x="${x-4}" y="${y}" width="8" height="${w}" fill="${FLOOR}"/><path d="M${x},${y} A${w},${w} 0 0 ${s>0?1:0} ${x+s*w},${y+w}" fill="none" stroke="${INK}" stroke-width=".8" opacity=".6"/>`;
+ return `<rect x="${x}" y="${y-4}" width="${w}" height="8" fill="${FLOOR}"/><path d="M${x},${y} A${w},${w} 0 0 ${s>0?0:1} ${x+w},${y-s*w}" fill="none" stroke="${INK}" stroke-width=".8" opacity=".6"/>`}
+
+function chair(x,y,rot){return `<g transform="translate(${x} ${y}) rotate(${rot||0})"><rect x="-11" y="-10" width="22" height="20" rx="5" fill="#b86a4a" stroke="${INK}" stroke-width="1.3"/><rect x="-11" y="-10" width="22" height="6" rx="3" fill="#8a4a32" stroke="${INK}" stroke-width="1"/></g>`}
+function reader(n,x,y,col,doing,lv,path,dur){const g=`<circle r="9" fill="${col}" stroke="${INK}" stroke-width="1.6"/><text text-anchor="middle" y="3.6" font-size="10" font-weight="700" style="fill:#fff8e6;font-family:Inter,system-ui,sans-serif">${n[0]}</text>${doing&&doing[0]!=='~'?`<text class="sm" x="12" y="4" font-style="italic">${doing}</text>`:''}<title>${n}: ${(doing||'exploring').replace('~','')}</title>`;
+ if(path)return `<g class="rd" data-r="${n}">${g}<animateMotion path="${path}" dur="${dur}s" repeatCount="indefinite"/></g>`;
+ return `<g class="rd" data-r="${n}" transform="translate(${x} ${y})"><g class="wig">${g}</g></g>`}
+
+function shelves(){let h='';
+ RINGS.forEach(([r,gs,off,gap])=>{const step=360/gs.length;gs.forEach((g,i)=>{const a0=off+i*step,a1=a0+step-gap,m=((a0+a1)/2)%360,bot=m>0&&m<180;const id='g'+r+'_'+i;
+  h+=`<g class="shelf" data-g="${g}"><path d="${arc(r,a0,a1)}" stroke="transparent" stroke-width="22" fill="none"/><path class="sv" d="${arc(r,a0,a1)}" stroke="${INK}" stroke-width="11" fill="none" stroke-linecap="butt"/><path d="${arc(r,a0+1,a1-1)}" stroke="url(#spines)" stroke-width="5" fill="none" opacity=".85"/><path id="${id}" d="${arc(bot?r+15:r+8,a0,a1,bot)}" fill="none"/><text class="gl"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${SHORT[g]||g}</textPath></text></g>`})});
+ CORNERS.forEach(([g,x0,y0,x1,y1,lx,ly])=>{h+=`<g class="shelf" data-g="${g}"><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="transparent" stroke-width="22"/><line class="sv" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${INK}" stroke-width="11"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="url(#spines)" stroke-width="5" opacity=".85"/><text class="gl" x="${lx}" y="${ly}" text-anchor="${lx<500?'start':'end'}" style="paint-order:stroke;stroke:#f4ead3;stroke-width:3px">${g}</text></g>`});
+ return h}
+
+function ground(){let h='';
+ h+=`<rect x="80" y="180" width="820" height="560" fill="url(#boards)"/>`;
+ h+=`<rect x="380" y="560" width="240" height="180" fill="url(#tiles)"/><rect x="80" y="180" width="230" height="275" fill="url(#tiles)"/>`;
+ h+=`<path d="M575,180 L575,132 A70,52 0 0 1 715,132 L715,180Z" fill="url(#tiles)" stroke="${INK}" stroke-width="6" filter="url(#rough)"/><path d="M587,178 L587,138 A58,42 0 0 1 703,138 L703,178" fill="none" stroke="${INK}" stroke-width="1.4" stroke-dasharray="2 4"/>`;
+ for(const bx of [590,645,700])h+=`<path d="M${bx-8},${bx===645?84:118} l8,-10 l8,10" fill="none" stroke="${INK}" stroke-width="1" opacity=".5"/>`;
+ h+=`<g filter="url(#rough)"><rect x="80" y="180" width="820" height="560" fill="none" stroke="url(#hatch)" stroke-width="14"/><rect x="73" y="173" width="834" height="574" fill="none" stroke="${INK}" stroke-width="1.6"/><rect x="87" y="187" width="806" height="546" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
+ h+=`<g fill="none" stroke="${INK}" stroke-width="4"><path d="M380,560 V740 M620,560 V740 M80,560 H380 M620,560 H900 M80,455 H310 M310,180 V560 M740,180 V560 M740,470 H900 M310,560 H740"/></g></g>`;
+ h+=`<circle cx="930" cy="165" r="50" fill="${FLOOR}" stroke="url(#hatch)" stroke-width="12" filter="url(#rough)"/><circle cx="930" cy="165" r="57" fill="none" stroke="${INK}" stroke-width="1.5"/><circle cx="930" cy="165" r="43" fill="none" stroke="${INK}" stroke-width="1.5"/>`;
+ let sp='';for(let i=0;i<14;i++){const a=i*26*Math.PI/180;sp+=`<line x1="${f(930+8*Math.cos(a))}" y1="${f(165+8*Math.sin(a))}" x2="${f(930+34*Math.cos(a))}" y2="${f(165+34*Math.sin(a))}" stroke="${INK}" stroke-width=".9"/>`}h+=sp+`<circle cx="930" cy="165" r="8" fill="${INK}"/>`;
+ h+=door(500,740,60,0)+door(205,740,44,0)+door(750,740,44,0)+door(470,560,60,0,-1)+door(380,615,60,1,-1)+door(620,630,60,1)+door(615,180,60,0,-1)+door(310,300,40,1)+door(310,490,40,1)+door(180,455,44,0)+door(180,560,44,0,-1)+door(660,560,44,0,-1)+door(740,500,40,1)+door(800,560,44,0,-1)+door(740,300,40,1)+door(870,180,26,0,-1);
+ h+=`<rect x="82" y="605" width="22" height="90" fill="url(#hatch)" stroke="${INK}" stroke-width="2"/><ellipse cx="108" cy="650" rx="40" ry="46" fill="url(#fireG)"><animate attributeName="rx" values="38;44;36;40" dur="1.7s" repeatCount="indefinite"/></ellipse><path d="M100,640 q8,10 0,22 q-6,-8 0,-22Z" fill="${RED}" stroke="${INK}" stroke-width="1"/>`;
+ h+=`<ellipse cx="180" cy="652" rx="74" ry="54" fill="${RED}" fill-opacity=".14" stroke="${RED}" stroke-width="1.5" stroke-dasharray="4 3"/>`+chair(150,604,180)+chair(222,612,200)+chair(240,690,-20)+chair(150,705,0)+`<rect x="290" y="600" width="18" height="100" rx="6" fill="#b86a4a" stroke="${INK}" stroke-width="1.3"/>`;
+ h+=`<rect x="130" y="290" width="150" height="34" rx="4" fill="#c9a26a" stroke="${INK}" stroke-width="1.6"/>`;for(let i=0;i<6;i++)h+=`<circle cx="${146+i*24}" cy="298" r="5" fill="#fff8e6" stroke="${INK}" stroke-width=".9"/><circle cx="${146+i*24}" cy="316" r="5" fill="#fff8e6" stroke="${INK}" stroke-width=".9"/>`;
+ h+=`<rect x="130" y="278" width="150" height="7" fill="#8a6a2a" stroke="${INK}"/><rect x="130" y="329" width="150" height="7" fill="#8a6a2a" stroke="${INK}"/><circle cx="205" cy="307" r="11" fill="${GOLD}" stroke="${INK}" stroke-width="1.6"/><path d="M205,307 L205,296 M205,307 L214,313 M205,307 L196,313" stroke="${INK}" stroke-width=".8"/>`;
+ h+=`<rect x="160" y="190" width="90" height="22" fill="url(#hatch)" stroke="${INK}" stroke-width="1.5"/><rect x="290" y="210" width="16" height="200" fill="#d8c59c" stroke="${INK}" stroke-width="1.2"/><circle cx="296" cy="240" r="4" fill="${RED}"/><circle cx="298" cy="262" r="5" fill="#c97a2a"/><circle cx="295" cy="380" r="4" fill="#6a8a3a"/>`;
+ h+=`<rect x="86" y="186" width="44" height="50" fill="url(#hatchR)" stroke="${INK}" stroke-width="1.2"/>`;
+ for(const y of [478,530]){h+=`<path d="M80,${y-18} A20,18 0 0 0 80,${y+18}" fill="${FLOOR}" stroke="${INK}" stroke-width="3"/><rect x="64" y="${y-10}" width="14" height="20" rx="3" fill="${TEAL}" fill-opacity=".5" stroke="${INK}"/>`}
+ h+=chair(130,505,90)+chair(250,500,-90)+`<circle cx="190" cy="505" r="6" fill="${GOLD}" stroke="${INK}"/>`;
+ h+=`<g opacity=".8">${[400,600].flatMap(x=>[585,715].map(y=>`<circle cx="${x}" cy="${y}" r="7" fill="${CARD}" stroke="${INK}" stroke-width="1.6"/>`)).join('')}</g>`;
+ for(const x of [392,594]){for(let i=0;i<8;i++)h+=`<line x1="${x}" y1="${605+i*9}" x2="${x+14}" y2="${605+i*9}" stroke="${INK}" stroke-width="1"/>`;h+=`<rect x="${x}" y="603" width="14" height="66" fill="none" stroke="${INK}" stroke-width="1.2"/><path d="M${x+7},612 v46" stroke="${TEAL}" stroke-width="1.5" marker-end=""/>`}
+ h+=`<path d="M500,668 l5,12 13,0 -10,8 4,13 -12,-8 -12,8 4,-13 -10,-8 13,0Z" fill="${GOLD}" stroke="${INK}" stroke-width="1.3"/><rect x="462" y="612" width="76" height="26" fill="#2b3f44" stroke="${INK}" stroke-width="1.6"/><text x="500" y="629" text-anchor="middle" font-size="9.5" style="fill:${CARD}">ROOMS BOARD</text>`;
+ h+=`<path d="M690,620 C690,610 700,604 712,604 L760,604 C790,604 800,640 820,646 L820,680 L690,680Z" fill="#1c1c1c" stroke="${INK}" stroke-width="1.6"/><rect x="692" y="664" width="126" height="14" fill="#fff8e6" stroke="${INK}"/>`;for(let i=0;i<15;i++)h+=`<line x1="${692+i*8.4}" y1="664" x2="${692+i*8.4}" y2="678" stroke="${INK}" stroke-width=".7"/>`;
+ h+=`<rect x="735" y="686" width="40" height="11" rx="3" fill="#8a4a32" stroke="${INK}"/>`;for(let i=0;i<3;i++)h+=`<rect x="${660+i*70}" y="716" width="54" height="10" rx="3" fill="#b86a4a" stroke="${INK}"/>`;
+ h+=`<rect x="882" y="600" width="14" height="110" fill="url(#spines)" stroke="${INK}" stroke-width="1.5"/>`;
+ h+=`<rect x="770" y="495" width="90" height="46" fill="#e6d2a4" stroke="${INK}" stroke-width="1.6"/><path d="M778,502 l20,8 14,-4 20,10 18,-6 M782,530 l26,-6 22,6 20,-8" stroke="${INK}" stroke-width=".8" fill="none"/><circle cx="878" cy="490" r="10" fill="${TEAL}" fill-opacity=".4" stroke="${INK}"/>`;
+ const CUR=[['David',212,null],['Alex Hormozi',264,'alex-hormozi'],['Tony Robbins',316,'tony-robbins'],['Warren Buffett',368,'warren-buffett'],['Elon Musk',420,'elon-musk']];
+ CUR.forEach(([n,y,slug])=>{h+=`<rect x="884" y="${y-20}" width="12" height="40" fill="url(#spines)" stroke="${INK}"/><g transform="translate(866 ${y})"><circle r="15.5" fill="#8a6a2a" stroke="${INK}" stroke-width="1.5"/>${slug?`<image href="${B}quote-portraits-2/${slug}.jpg" x="-13" y="-13" width="26" height="26" clip-path="url(#cpP)" preserveAspectRatio="xMidYMid slice"/>`:`<circle r="13" fill="#2b3f44"/><text text-anchor="middle" y="5" font-size="14" font-weight="700" style="fill:${CARD}">D</text>`}</g><text class="sm" x="846" y="${y+4}" text-anchor="end" font-weight="700">${n}</text>`});
+ [['Munger',240,'charlie-munger'],['Naval',396,'naval-ravikant']].forEach(([n,y,slug])=>{h+=`<g transform="translate(760 ${y})" opacity=".6"><circle r="12.5" fill="#8a6a2a" stroke="${INK}"/><image href="${B}quote-portraits-2/${slug}.jpg" x="-10" y="-10" width="20" height="20" clip-path="url(#cpP)" preserveAspectRatio="xMidYMid slice"/></g><text class="sm" x="777" y="${y+4}" font-style="italic">${n}, later</text>`});
+ h+=`<circle cx="${C.x}" cy="${C.y}" r="60" fill="${GOLD}" fill-opacity=".2"/>`;
+ for(const a of [0,90,180,270])h+=`<path d="${arc(62,a+16,a+74)}" stroke="${INK}" stroke-width="6" fill="none"/>`;
+ h+=`<circle cx="${C.x}" cy="${C.y}" r="34" fill="none" stroke="url(#spines)" stroke-width="7"/><circle cx="${C.x}" cy="${C.y}" r="38" fill="none" stroke="${INK}" stroke-width="1.2"/><circle cx="${C.x}" cy="${C.y}" r="30" fill="none" stroke="${INK}" stroke-width="1.2"/>`;
+ h+=shelves();
+ h+=`<g class="zones">
+<rect class="zone" data-z="hall" x="380" y="560" width="240" height="180"/>
+<rect class="zone" data-z="fire" x="80" y="560" width="300" height="180"/>
+<rect class="zone" data-z="music" x="620" y="560" width="280" height="180"/>
+<rect class="zone" data-z="kitchen" x="80" y="180" width="230" height="275"/>
+<rect class="zone" data-z="nooks" x="60" y="455" width="250" height="105"/>
+<rect class="zone" data-z="curators" x="740" y="180" width="160" height="290"/>
+<rect class="zone" data-z="maproom" x="740" y="470" width="160" height="90"/>
+<path class="zone" data-z="overlook" d="M575,180 L575,132 A70,52 0 0 1 715,132 L715,180Z"/>
+<circle class="zone" data-z="tower" cx="930" cy="165" r="56"/>
+<circle class="zone" data-z="selfhelp" cx="${C.x}" cy="${C.y}" r="58"/>
+</g>`;
+ h+=`<text class="lbl" x="500" y="725" text-anchor="middle">Grand Hall</text><text class="lbl" x="230" y="585" text-anchor="middle">Fireplace lounge</text><text class="lbl" x="760" y="586" text-anchor="middle">Music room</text><text class="lbl" x="195" y="365" text-anchor="middle">Kitchen and</text><text class="lbl" x="195" y="384" text-anchor="middle">feasting hall</text><text class="lbl" x="190" y="548" text-anchor="middle">Reading nooks</text><text class="lbl" x="820" y="200" text-anchor="middle" font-size="15">Curators' Gallery</text><text class="lbl" x="820" y="556" text-anchor="middle" font-size="15">Map room</text><text class="lbl" x="645" y="152" text-anchor="middle">The Overlook</text><text class="lbl" x="${C.x}" y="${C.y-2}" text-anchor="middle" font-size="15">Self-help</text><text class="sm" x="${C.x}" y="${C.y+12}" text-anchor="middle" font-style="italic">the heart of the stacks</text><text class="lbl" x="930" y="104" text-anchor="middle" font-size="14">Tower</text><text class="lbl" x="440" y="170" text-anchor="middle" font-size="13" style="letter-spacing:.12em">THE GENRE STACKS</text>`;
+ h+=`<g id="R-ground">${reader('Maya',150,604,TEAL,'sitting')}${reader('Jon',748,697,RED,'at the piano')}${reader('Ana',220,300,GOLD,'eating cake')}${reader('Tobi',388,322,TEAL,'~pulling Dune')}${reader('Lee',645,118,RED,'at the rail')}${reader('Ravi',772,455,GOLD,'')}${reader('Kit',500,690,TEAL,'just arrived')}${reader('Sam',0,0,RED,'',0,`M${C.x+110},${C.y} A110,110 0 1 1 ${C.x-110},${C.y} A110,110 0 1 1 ${C.x+110},${C.y}`,40)}${reader('Noor',0,0,GOLD,'',0,`M${C.x},${C.y+146} A146,146 0 1 0 ${C.x},${C.y-146} A146,146 0 1 0 ${C.x},${C.y+146}`,55)}${reader('Eli',130,505,TEAL,'reading')}</g>`;
+ h+=garden();
+ return `<g id="L-ground">${h}</g>`}
+
+const MZ={W:11,H:7,x:257,y:850,s:46,seed:20261202,every:8000,warn:3000};
+function mulberry32(seed){let a=seed>>>0;return()=>{a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function wallKey(a,b){const first=a.y<b.y||(a.y===b.y&&a.x<=b.x)?a:b;const second=first===a?b:a;return `${first.x},${first.y}|${second.x},${second.y}`}
+const inside=(m,c)=>c.x>=0&&c.y>=0&&c.x<m.width&&c.y<m.height;
+const nbrs=(m,c)=>[{x:c.x+1,y:c.y},{x:c.x-1,y:c.y},{x:c.x,y:c.y+1},{x:c.x,y:c.y-1}].filter(n=>inside(m,n));
+function closedWalls(m){const out=[];for(let y=0;y<m.height;y++)for(let x=0;x<m.width;x++)for(const n of [{x:x+1,y},{x,y:y+1}]){if(!inside(m,n))continue;const k=wallKey({x,y},n);if(!m.open.has(k))out.push(k)}return out}
+function createHedgeMaze(w,h,seed,loops){const m={width:w,height:h,open:new Set()};const r=mulberry32(seed);const seen=new Set(['0,0']);const st=[{x:0,y:0}];
+ while(st.length){const c=st[st.length-1];const fresh=nbrs(m,c).filter(n=>!seen.has(`${n.x},${n.y}`));if(!fresh.length){st.pop();continue}const nx=fresh[Math.floor(r()*fresh.length)];m.open.add(wallKey(c,nx));seen.add(`${nx.x},${nx.y}`);st.push(nx)}
+ const extra=Math.round(w*h*Math.max(0,Math.min(.5,loops)));for(let i=0;i<extra;i++){const cl=closedWalls(m);const pick=cl[Math.floor(r()*cl.length)];if(pick)m.open.add(pick)}return m}
+function cellsOf(k){return k.split('|').map(p=>{const [x,y]=p.split(',').map(Number);return{x,y}})}
+function isConnected(m){const seen=new Set(['0,0']);const q=[{x:0,y:0}];while(q.length){const c=q.shift();for(const n of nbrs(m,c)){const id=`${n.x},${n.y}`;if(!seen.has(id)&&m.open.has(wallKey(c,n))){seen.add(id);q.push(n)}}}return seen.size===m.width*m.height}
+const nearAnyone=(k,occ)=>{const [a,b]=cellsOf(k);return occ.some(o=>Math.abs(o.x-a.x)+Math.abs(o.y-a.y)<=1||Math.abs(o.x-b.x)+Math.abs(o.y-b.y)<=1)};
+function planHedgeShift(m,occ,seed){const r=mulberry32(seed);const openable=closedWalls(m).filter(k=>!nearAnyone(k,occ));const opens=openable.length?openable[Math.floor(r()*openable.length)]:null;
+ const trial={width:m.width,height:m.height,open:new Set(m.open)};if(opens)trial.open.add(opens);const ps=[...trial.open].filter(k=>k!==opens&&!nearAnyone(k,occ));
+ for(let i=ps.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ps[i],ps[j]]=[ps[j],ps[i]]}
+ for(const k of ps){trial.open.delete(k);if(isConnected(trial))return{grows:k,opens};trial.open.add(k)}return{grows:null,opens}}
+function applyHedgeShift(m,sh){const open=new Set(m.open);if(sh.opens)open.add(sh.opens);if(sh.grows)open.delete(sh.grows);return{width:m.width,height:m.height,open}}
+let maze=createHedgeMaze(MZ.W,MZ.H,MZ.seed,.08);
+const cellXY=c=>[MZ.x+c.x*MZ.s+MZ.s/2,MZ.y+c.y*MZ.s+MZ.s/2];
+function hedgeRect(k){const [a,b]=cellsOf(k);const s=MZ.s;if(a.y===b.y){const x=MZ.x+(a.x+1)*s;return [x-5,MZ.y+a.y*s-5,10,s+10]}const y=MZ.y+(a.y+1)*s;return [MZ.x+a.x*s-5,y-5,s+10,10]}
+function hedges(){let h='';for(let y=0;y<MZ.H;y++)for(let x=0;x<MZ.W;x++)for(const n of [{x:x+1,y},{x,y:y+1}]){if(!inside(maze,n))continue;const k=wallKey({x,y},n);const [rx,ry,rw,rh]=hedgeRect(k);
+ h+=`<g class="hedge${maze.open.has(k)?' off':''}" data-w="${k}"><rect class="leafy" x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="5" fill="url(#leaf)" stroke="${INK}" stroke-width="1.2"/><g class="lf"><ellipse cx="${rx+rw/2-6}" cy="${ry+rh/2-4}" rx="2.6" ry="1.4" fill="#7a9a52"/><ellipse cx="${rx+rw/2+5}" cy="${ry+rh/2+3}" rx="2.6" ry="1.4" fill="#5d7d3f"/><ellipse cx="${rx+rw/2+1}" cy="${ry+rh/2-7}" rx="2.2" ry="1.2" fill="#9ab86a"/></g></g>`}return h}
+function garden(){let h='';const X=MZ.x,Y=MZ.y,W=MZ.W*MZ.s,H=MZ.H*MZ.s;
+ for(const [x0,x1] of [[183,227],[470,530],[728,772]])h+=`<rect x="${x0}" y="744" width="${x1-x0}" height="72" fill="#e8dcbc" stroke="${INK}" stroke-width="1" stroke-dasharray="3 3"/><rect x="${x0}" y="744" width="${x1-x0}" height="72" fill="url(#stip)"/>`;
+ h+=`<rect x="80" y="810" width="820" height="380" fill="#d3d6ac"/><rect x="80" y="810" width="820" height="380" fill="url(#stip)"/><rect x="92" y="822" width="796" height="24" fill="#e8dcbc"/><rect x="152" y="846" width="40" height="332" fill="#e8dcbc"/><rect x="${X+W+18}" y="846" width="36" height="332" fill="#e8dcbc"/>`;
+ h+=`<g filter="url(#rough)"><rect x="80" y="810" width="820" height="380" fill="none" stroke="url(#hatch)" stroke-width="12"/><rect x="74" y="804" width="832" height="392" fill="none" stroke="${INK}" stroke-width="1.4"/></g>`;
+ for(const [x0,x1] of [[183,227],[470,530],[728,772]])h+=`<rect x="${x0}" y="802" width="${x1-x0}" height="16" fill="#e8dcbc"/><line x1="${x0}" y1="810" x2="${x1}" y2="810" stroke="${TEAL}" stroke-width="2" stroke-dasharray="4 3"/>`;
+ h+=`<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#dfe0bb"/>`;
+ h+=`<path d="M${X+MZ.s},${Y} H${X+W-MZ.s} M${X+W},${Y} V${Y+H} H${X} V${Y}" fill="none" stroke="#3d5a2a" stroke-width="12" stroke-linecap="round"/><path d="M${X+MZ.s},${Y} H${X+W-MZ.s} M${X+W},${Y} V${Y+H} H${X} V${Y}" fill="none" stroke="url(#leaf)" stroke-width="9" stroke-linecap="round"/>`;
+ const [fx,fy]=cellXY({x:5,y:3});h+=`<circle cx="${fx-4}" cy="${fy-4}" r="14" fill="#cfe0dc" stroke="${INK}" stroke-width="1.6"/><circle cx="${fx-4}" cy="${fy-4}" r="5" fill="${CARD}" stroke="${INK}"/><circle cx="${fx-4}" cy="${fy-4}" r="8" fill="none" stroke="${TEAL}" stroke-width="1"><animate attributeName="r" values="6;13;6" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.6s" repeatCount="indefinite"/></circle>`;
+ h+=`<g id="hedges">${hedges()}</g><g id="mazeR"></g>`;
+ for(const y of [905,1000])h+=`<path d="M146,${y} Q172,${y-26} 198,${y}" fill="none" stroke="#4d6b3a" stroke-width="5"/>${[0,1,2,3,4].map(i=>`<circle cx="${150+i*11}" cy="${y-12+Math.abs(i-2)*-3+6}" r="3" fill="${RED}" stroke="${INK}" stroke-width=".6"/>`).join('')}`;
+ h+=`<rect x="206" y="950" width="12" height="40" rx="3" fill="#b86a4a" stroke="${INK}"/><rect x="${X+W+60}" y="960" width="12" height="40" rx="3" fill="#b86a4a" stroke="${INK}"/><rect x="104" y="1100" width="40" height="12" rx="3" fill="#b86a4a" stroke="${INK}"/>`;
+ for(const [x,y] of [[118,880],[118,1050],[X+W+80,880],[X+W+80,1120]])h+=`<circle cx="${x}" cy="${y}" r="11" fill="url(#leaf)" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="4" fill="none" stroke="${INK}" stroke-width=".7"/>`;
+ h+=`<g transform="translate(218 1130)"><ellipse cx="0" cy="0" rx="20" ry="11" fill="url(#leaf)" stroke="${INK}" stroke-width="1.2"/><circle cx="20" cy="-10" r="9" fill="url(#leaf)" stroke="${INK}" stroke-width="1.2"/><ellipse cx="26" cy="-4" rx="4" ry="7" fill="#47652f" stroke="${INK}" stroke-width=".8"/><circle cx="-22" cy="-8" r="5" fill="url(#leaf)" stroke="${INK}"/>${[-12,-4,6,14].map(x=>`<rect x="${x}" y="8" width="5" height="10" rx="2" fill="url(#leaf)" stroke="${INK}" stroke-width=".8"/>`).join('')}<circle cx="23" cy="-12" r="1.4" fill="${INK}"/></g><text class="sm" x="196" y="1160" font-style="italic">the Doodle</text>`;
+ h+=`<g class="zones"><rect class="zone" data-z="garden" x="80" y="810" width="${X-80}" height="380"/><rect class="zone" data-z="garden" x="${X+W}" y="810" width="${900-X-W}" height="380"/><rect class="zone" data-z="garden" x="${X}" y="810" width="${W}" height="${Y-810}"/><rect class="zone" data-z="maze" x="${X}" y="${Y}" width="${W}" height="${H}"/></g>`;
+ h+=`<text class="lbl" x="${X+W/2}" y="840" text-anchor="middle">The Hedge Garden</text><text class="sm" x="${X+W/2}" y="${Y+H+14}" text-anchor="middle" font-style="italic" font-weight="700" id="mzStat">Hedges shift every 8 s</text><text class="sm" x="172" y="882" text-anchor="middle" font-style="italic">rose arches</text><text class="sm" x="205" y="800" text-anchor="middle" font-style="italic">glass doors</text><text class="sm" x="750" y="800" text-anchor="middle" font-style="italic">glass doors</text><text class="sm" x="${X+MZ.s/2}" y="${Y-6}" text-anchor="middle" font-style="italic">way in</text><text class="sm" x="${X+W-MZ.s/2}" y="${Y-6}" text-anchor="middle" font-style="italic">way in</text>`;
+ return h}
+
+const PORT=[{n:1,col:TEAL,a:['P1a','ground',565,668,'the Grand Hall'],b:['P1b','ground',528,1028,'the fountain at the centre of the maze'],txt:'The quick way to the goal of the hedge maze, for readers who want the fountain without the walk.'},
+ {n:2,col:GOLD,a:['P2a','ground',760,490,'the Map room'],b:['P2b','ground',690,152,'the Overlook'],txt:'From the table map straight out to the view.'},
+ {n:3,col:RED,sec:1,a:['P3a','under',385,510,'the catacomb archive'],b:['P3b','ground',280,1150,'a dead end in the south-west corner of the maze'],txt:'Asleep until someone pulls the green book in the Romance corner. Then it wakes for 90 seconds.'},
+ {n:4,col:'#5e1150',a:['P4a','tower',948,192,'the Observatory'],b:['P4b','ground',172,960,'the rose arch in the garden'],txt:'Down from the top of the tower to the roses in one step.'}];
+function portalG(e,p){const [id,lv,x,y,nm]=e;return `<g class="pt mk lv-${lv}${p.sec?' dorm':''}" data-p="${id}" transform="translate(${x} ${y})"><circle r="15" fill="${p.col}" opacity=".18"><animate attributeName="r" values="12;17;12" dur="2.4s" repeatCount="indefinite"/></circle><ellipse rx="8" ry="11" fill="none" stroke="${p.col}" stroke-width="3"/><ellipse rx="4.5" ry="7" fill="${p.col}" opacity=".55"/><circle class="hl" r="10" fill="none" stroke="${p.col}" stroke-width="3" opacity="0"/><text x="11" y="-9" font-size="11" font-weight="700" style="fill:${p.col};paint-order:stroke;stroke:#f4ead3;stroke-width:3px">${p.n}</text><title>Portal ${p.n}: ${nm}</title></g>`}
+function portals(){let pub='',sec='';PORT.forEach(p=>{const [,,x0,y0]=p.a,[,,x1,y1]=p.b;const g=`<path d="M${x0},${y0} Q${(x0+x1)/2+60},${(y0+y1)/2} ${x1},${y1}" fill="none" stroke="${p.col}" stroke-width="1.6" stroke-dasharray="2 6" opacity=".6"/>${portalG(p.a,p)}${portalG(p.b,p)}`;if(p.sec)sec+=g;else pub+=g});return `<g id="portals">${pub}<g class="sec">${sec}</g></g>`}
+const portalById=Object.fromEntries(PORT.flatMap(p=>[[p.a[0],p],[p.b[0],p]]));
+
+function mezz(){let h='';
+ h+=`<rect x="321" y="191" width="408" height="358" fill="none" stroke="url(#mezz)" stroke-width="22"/><path d="M332,202 H718 V538 H332Z" fill="none" stroke="${INK}" stroke-width="1.6" stroke-dasharray="2 4"/><rect x="380" y="560" width="240" height="36" fill="url(#mezz)" stroke="${INK}" stroke-width="1.5"/><rect x="88" y="188" width="214" height="104" fill="url(#mezz)" stroke="${INK}" stroke-width="2"/>`;
+ for(const [x,y,v] of [[340,300,1],[340,440,1],[710,280,1],[710,440,1],[450,206,0],[600,532,0]]){h+=v?`<g><rect x="${x-5}" y="${y-18}" width="10" height="36" fill="none" stroke="${INK}" stroke-width="1.8"/>${[0,1,2,3].map(i=>`<line x1="${x-5}" x2="${x+5}" y1="${y-12+i*8}" y2="${y-12+i*8}" stroke="${INK}"/>`).join('')}</g>`:`<g><rect x="${x-18}" y="${y-5}" width="36" height="10" fill="none" stroke="${INK}" stroke-width="1.8"/>${[0,1,2,3].map(i=>`<line y1="${y-5}" y2="${y+5}" x1="${x-12+i*8}" x2="${x-12+i*8}" stroke="${INK}"/>`).join('')}</g>`}
+ h+=`<circle cx="${C.x}" cy="${C.y}" r="60" fill="${CARD}" fill-opacity=".85" stroke="${INK}" stroke-width="2"/>`;for(let i=0;i<12;i++){const [x,y]=pt(60,i*30);h+=`<line x1="${C.x}" y1="${C.y}" x2="${f(x)}" y2="${f(y)}" stroke="${INK}" stroke-width=".8" opacity=".5"/>`}
+ h+=`<text class="sm" x="${C.x}" y="${C.y+4}" text-anchor="middle" font-style="italic">rotunda dome</text>`;
+ h+=`<g class="sec"><circle cx="${C.x}" cy="${C.y}" r="72" fill="none" stroke="${RED}" stroke-width="10" opacity=".35"/><circle cx="${C.x}" cy="${C.y}" r="72" fill="none" stroke="${RED}" stroke-width="1.6" stroke-dasharray="6 4"/><circle class="zone" data-z="whisper" cx="${C.x}" cy="${C.y}" r="80"/><text class="lbl s" x="${C.x}" y="${C.y-82}" text-anchor="middle" font-size="15">Whispering gallery</text><path d="M893,690 C900,600 860,560 760,560 S640,470 597,${C.y+20}" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="3 5"/><text class="sm" x="772" y="584" font-style="italic" style="fill:${RED}">hidden stair</text></g>`;
+ h+=`<g class="unsec"><text class="sm" x="${C.x}" y="${C.y+84}" text-anchor="middle" font-style="italic">something hums under the dome</text></g>`;
+ h+=`<g class="zones"><path class="zone" data-z="gallery" d="M310,180 H740 V560 H620 V596 H380 V560 H310Z M332,202 V538 H718 V202Z" fill-rule="evenodd"/><rect class="zone" data-z="loft" x="88" y="188" width="214" height="104"/></g>`;
+ h+=`<text class="lbl" x="525" y="586" text-anchor="middle" style="fill:${TEAL}">Mezzanine walkway</text><text class="lbl" x="195" y="245" text-anchor="middle" style="fill:${TEAL}">Loft nooks</text><text class="sm" x="355" y="330" font-style="italic">rolling ladder</text>`;
+ h+=`<g>${reader('Iris',600,210,TEAL,'leaning on the rail')}${reader('Bo',120,272,GOLD,'reading')}</g>`;
+ return `<g id="L-mezz" class="lvl">${h}</g>`}
+
+function under(){let h=`<rect x="73" y="173" width="834" height="574" fill="${DARK}" opacity=".82"/>`;
+ h+=`<g class="unsec"><text class="lbl d" x="490" y="440" text-anchor="middle" font-size="20">Nothing is mapped down here</text><text class="sm" x="490" y="464" text-anchor="middle" style="fill:${CARD};stroke:${DARK}" font-size="13">until someone finds a trapdoor. Turn on Show secrets.</text></g>`;
+ h+=`<g class="sec">`;
+ h+=`<rect x="330" y="200" width="390" height="345" fill="#d8c59c" stroke="${CARD}" stroke-width="3"/>`;
+ for(let x=350;x<=700;x+=50)for(let y=220;y<=525;y+=50){h+=`<circle cx="${x}" cy="${y}" r="6" fill="${INK}"/>`;if(x<700&&y<525)h+=`<path d="M${x},${y} L${x+50},${y+50} M${x+50},${y} L${x},${y+50}" stroke="${INK}" stroke-width=".6" opacity=".35"/>`}
+ h+=`<circle cx="${C.x}" cy="${C.y}" r="56" fill="${DARK}" stroke="url(#hatch)" stroke-width="12"/><circle cx="${C.x}" cy="${C.y}" r="40" fill="#3a2a22" stroke="${RED}" stroke-width="2"/><circle cx="${C.x}" cy="${C.y}" r="14" fill="none" stroke="${GOLD}" stroke-width="3"/>${[0,60,120].map(a=>`<line x1="${C.x}" y1="${C.y-22}" x2="${C.x}" y2="${C.y+22}" stroke="${GOLD}" stroke-width="2.5" transform="rotate(${a} ${C.x} ${C.y})"/>`).join('')}`;
+ h+=`<rect x="95" y="470" width="205" height="255" fill="#d8c59c" stroke="${CARD}" stroke-width="3"/><rect x="120" y="560" width="70" height="20" rx="6" fill="#8a4a32" stroke="${INK}"/><rect x="200" y="640" width="70" height="20" rx="6" fill="#8a4a32" stroke="${INK}"/>`;for(const [x,y] of [[115,500],[280,500],[115,705],[280,705],[230,600]])h+=`<circle cx="${x}" cy="${y}" r="9" fill="url(#fireG)"/><circle cx="${x}" cy="${y}" r="2.5" fill="${GOLD}"/>`;
+ h+=`<path d="M108,236 V470" stroke="${CARD}" stroke-width="12" opacity=".6"/><path d="M108,236 V470" stroke="${INK}" stroke-width="1" stroke-dasharray="4 4"/><path d="M300,600 C318,600 318,545 340,545" stroke="${CARD}" stroke-width="12" fill="none" opacity=".6"/>`;
+ h+=`<g class="zones"><rect class="zone" data-z="catacombs" x="330" y="200" width="390" height="345"/><rect class="zone" data-z="cellar" x="95" y="470" width="205" height="255"/><circle class="zone" data-z="vault" cx="${C.x}" cy="${C.y}" r="58"/></g>`;
+ h+=`<text class="lbl" x="525" y="236" text-anchor="middle">Catacomb archive</text><text class="lbl" x="198" y="540" text-anchor="middle">Hidden reading</text><text class="lbl" x="198" y="558" text-anchor="middle">cellar</text><text class="lbl s" x="${C.x}" y="${C.y+78}" text-anchor="middle" font-size="15">The Burners' sealed vault</text><text class="sm" x="114" y="300" font-style="italic" style="fill:${CARD};stroke:${DARK}">stair from the pantry</text>`;
+ h+=`${reader('Moss',600,470,GOLD,'with a lantern')}</g>`;
+ return `<g id="L-under" class="lvl">${h}</g>`}
+
+function tower(){let h='';
+ h+=`<circle cx="930" cy="165" r="50" fill="${CARD}" stroke="${TEAL}" stroke-width="5"/>`;for(let i=0;i<8;i++){const a=i*45*Math.PI/180;h+=`<line x1="930" y1="165" x2="${f(930+48*Math.cos(a))}" y2="${f(165+48*Math.sin(a))}" stroke="${INK}" stroke-width=".8"/>`}
+ h+=`<rect x="918" y="150" width="34" height="9" rx="3" fill="${INK}" transform="rotate(-30 930 165)"/>`;
+ h+=`<g clip-path="url(#inset)"><rect x="70" y="16" width="160" height="160" fill="#16323c"/>`;let st='';for(let i=0;i<40;i++){const x=80+((i*37)%150),y=24+((i*53)%140);st+=`<circle cx="${x}" cy="${y}" r="${(i%3)*.5+.6}" fill="${CARD}"/>`}h+=st+`<path d="M95,140 L128,100 L168,82 L200,60" stroke="${GOLD}" stroke-width=".8" fill="none"/><rect x="120" y="96" width="60" height="14" rx="4" fill="${GOLD}" stroke="${CARD}" transform="rotate(-24 150 103)"/><path d="M150,110 L136,150 M150,110 L164,150 M150,110 L150,152" stroke="${CARD}" stroke-width="2"/><use href="#dragon" x="168" y="34" width="44" height="22" transform="rotate(20 190 45)" style="opacity:.9"/></g><circle cx="150" cy="96" r="76" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="150" cy="96" r="81" fill="none" stroke="${INK}" stroke-width="1"/>`;
+ h+=`<path d="M226,110 C450,200 760,200 882,170" fill="none" stroke="${INK}" stroke-width="1.4" stroke-dasharray="5 5"/>`;
+ h+=`<g class="zones"><circle class="zone" data-z="tower" cx="930" cy="165" r="56"/><circle class="zone" data-z="tower" cx="150" cy="96" r="78"/></g>`;
+ h+=`<text class="lbl" x="150" y="198" text-anchor="middle" font-size="15">The Observatory</text><text class="sm" x="150" y="212" text-anchor="middle" font-style="italic">top of the tower, enlarged</text>`;
+ h+=`${reader('Zoe',910,185,RED,'')}`;
+ return `<g id="L-tower" class="lvl">${h}</g>`}
+
+const SEC=[
+ {id:'L1',k:'book',lv:'ground',x:96,y:620,name:'The red book on the mantel',mode:'local',to:'T1',txt:'Pull it and the hearth rug folds open at your feet. The trapdoor stays open for 5 seconds: jump in or miss it.'},
+ {id:'T1',k:'trap',lv:'ground',x:180,y:652,name:'Trapdoor under the hearth rug',leads:'the hidden reading cellar'},
+ {id:'L2',k:'lever',lv:'ground',x:893,y:520,name:'The iron sconce in the Map room',mode:'remote',to:'T2',where:'the East Stacks',txt:'Pull it down. Nothing happens here: a toast says a trapdoor opened somewhere in the East Stacks, and a 90 second clock starts.'},
+ {id:'T2',k:'trap',lv:'ground',x:702,y:318,name:'Trapdoor in the East Stacks',leads:'the catacomb archive'},
+ {id:'L3',k:'book',lv:'ground',x:551,y:350,name:'The book in the rotunda that will not come out',mode:'remote',to:'T3',where:'the West Stacks',txt:'It tilts instead of coming off the shelf. Somewhere in the West Stacks a trapdoor opens for 90 seconds.'},
+ {id:'T3',k:'trap',lv:'ground',x:345,y:388,name:'Trapdoor in the West Stacks',leads:'the catacomb archive'},
+ {id:'L4',k:'tune',lv:'ground',x:705,y:636,name:'Five notes on the piano',mode:'local',to:'D1',txt:'Play the five notes carved over the music room door and the bookcase on the east wall swings open beside you: a hidden stair to the Whispering gallery.'},
+ {id:'D1',k:'door',lv:'ground',x:889,y:655,name:'The bookcase that swings open',leads:'a hidden stair to the Whispering gallery'},
+ {id:'L7',k:'book',lv:'ground',x:352,y:236,name:'The green book in the Romance corner',mode:'portal',to:'P3X',txt:'Pull it and, far below the stacks, portal 3 in the catacombs wakes up for 90 seconds. It leads out into a dead end of the hedge maze.'},
+ {id:'P3X',k:'none',lv:'under',x:385,y:510,name:'Portal 3, in the catacomb archive'},
+ {id:'L5',k:'book',lv:'ground',x:258,y:201,name:'The cookbook nobody can lift',mode:'local',to:'D2',txt:'Pull it and the pantry wall slides back for 5 seconds. Stairs lead down to the cellar.'},
+ {id:'D2',k:'door',lv:'ground',x:108,y:222,name:'The pantry wall',leads:'stairs down to the cellar'},
+ {id:'V1',k:'lever',lv:'under',x:690,y:500,name:'Vault lever 1: the catacomb chain',mode:'vault',to:'VT'},
+ {id:'V2',k:'lever',lv:'ground',x:612,y:108,name:'Vault lever 2: the loose stone on the Overlook',mode:'vault',to:'VT'},
+ {id:'V3',k:'lever',lv:'tower',x:952,y:140,name:'Vault lever 3: the telescope brake',mode:'vault',to:'VT'},
+ {id:'VT',k:'vault',lv:'under',x:C.x,y:C.y,name:"The Burners' sealed vault"}];
+const byId=Object.fromEntries(SEC.map(s=>[s.id,s]));
+function glyph(s){if(s.k==='none')return '';const tag=s.lv!=='ground'?`<text class="sm lt" x="11" y="-9" font-size="9" style="fill:${RED}">${{under:'below',tower:'tower',mezz:'above'}[s.lv]}</text>`:'';
+ if(s.k==='trap')return `<g class="trap" data-t="${s.id}"><circle class="ring" r="8" fill="none" stroke="${RED}" stroke-width="2" opacity="0"/><rect x="-9" y="-9" width="18" height="18" fill="#140c08"/><g class="lid"><rect x="-9" y="-9" width="18" height="18" fill="#b07a46" stroke="${INK}" stroke-width="1.4"/><path d="M-9,-3 H9 M-9,3 H9" stroke="${INK}" stroke-width=".8"/><circle r="1.6" fill="${INK}" cy="6"/></g>${tag}</g>`;
+ if(s.k==='door')return `<g class="door2" data-t="${s.id}"><rect x="-4" y="-14" width="8" height="28" fill="#140c08"/><g class="lid"><rect x="-4" y="-14" width="8" height="28" fill="url(#spines)" stroke="${RED}" stroke-width="1.6"/></g>${tag}</g>`;
+ if(s.k==='vault')return `<g><circle r="13" fill="none" stroke="${RED}" stroke-width="2.4"/><path d="M-6,-6 L6,6 M6,-6 L-6,6" stroke="${RED}" stroke-width="2"/>${tag}</g>`;
+ if(s.k==='lever')return `<g><circle r="10" fill="${CARD}" stroke="${RED}" stroke-width="2"/><path d="M-4,5 L4,-6" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="-6" r="2.6" fill="${RED}"/>${tag}</g>`;
+ if(s.k==='tune')return `<g><circle r="10" fill="${CARD}" stroke="${RED}" stroke-width="2"/><path d="M-2,5 V-6 L5,-4" stroke="${INK}" stroke-width="1.8" fill="none"/><circle cx="-4" cy="5" r="2.6" fill="${INK}"/>${tag}</g>`;
+ return `<g><rect x="-6" y="-9" width="12" height="18" fill="${RED}" stroke="${INK}" stroke-width="1.4" transform="rotate(-14)"/><path d="M-3,-6 V6" stroke="${GOLD}" stroke-width="1.2" transform="rotate(-14)"/>${tag}</g>`}
+function secrets(){let h='';
+ SEC.filter(s=>s.to).forEach(s=>{const t=byId[s.to];const mx=(s.x+t.x)/2,my=(s.y+t.y)/2-40;h+=`<path d="M${s.x},${s.y} Q${mx},${my} ${t.x},${t.y}" fill="none" stroke="${RED}" stroke-width="1.8" stroke-dasharray="6 5" opacity=".85"/>`});
+ h+=SEC.map(s=>`<g class="mk lv-${s.lv}" data-s="${s.id}" transform="translate(${s.x} ${s.y})">${glyph(s)}<title>${s.name}</title></g>`).join('');
+ return `<g id="secrets" class="sec">${h}</g>`}
+
+function frame(){let h=`<rect width="1000" height="1250" fill="url(#vig)" pointer-events="none"/>`;
+ h+=`<g transform="translate(958 690)"><circle r="32" fill="${CARD}" stroke="${INK}" stroke-width="1.5"/><circle r="26" fill="none" stroke="${INK}" stroke-width=".7"/><path d="M0,-30 L6,0 L0,30 L-6,0Z" fill="${INK}"/><path d="M-30,0 L0,-5 L30,0 L0,5Z" fill="${INK}" opacity=".55"/><path d="M0,-30 L6,0 L-6,0Z" fill="${RED}"/><text y="-36" text-anchor="middle" font-size="12" font-weight="700">N</text></g>`;
+ h+=`<g transform="translate(640 1222)"><rect width="50" height="7" fill="${INK}"/><rect x="50" width="50" height="7" fill="${CARD}" stroke="${INK}"/><rect x="100" width="100" height="7" fill="${INK}"/><text class="sm" y="-4">0</text><text class="sm" x="44" y="-4">5</text><text class="sm" x="92" y="-4">10</text><text class="sm" x="190" y="-4">20 m</text></g>`;
+ h+=`<g transform="translate(18 1200)"><rect width="250" height="38" fill="${CARD}" stroke="${INK}" stroke-width="2"/><rect x="4" y="4" width="242" height="30" fill="none" stroke="${INK}" stroke-width=".7"/><text x="125" y="18" text-anchor="middle" font-size="12" font-weight="700" style="letter-spacing:.1em">THE KEEPERS' LIBRARY</text><text id="cartLv" x="125" y="30" text-anchor="middle" font-size="10.5" font-style="italic">Ground floor</text></g>`;
+ h+=`<g transform="translate(250 106)"><rect width="180" height="24" rx="4" fill="${CARD}" stroke="${INK}" stroke-width="1.5"/><text x="90" y="16" text-anchor="middle" font-size="12" font-weight="700">Every book pulls out</text></g><path d="M340,130 C350,170 380,190 410,226" fill="none" stroke="${INK}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+  return h}
+
+svg.innerHTML=defs()+valley()+ground()+mezz()+under()+tower()+dragons()+portals()+secrets()+frame();
+
+const LEG=[[`<rect x="2" y="6" width="26" height="10" fill="url(#hatch)" stroke="${INK}"/>`,'Outer wall'],[`<path d="M2,16 H12 M22,16 H28 M12,16 A10,10 0 0 1 22,6" stroke="${INK}" fill="none" stroke-width="2"/>`,'Door'],[`<line x1="2" y1="11" x2="28" y2="11" stroke="${INK}" stroke-width="9"/><line x1="3" y1="11" x2="27" y2="11" stroke="url(#spines)" stroke-width="4"/>`,'Shelf: tap for the genre'],[`<circle cx="15" cy="11" r="8" fill="${TEAL}" stroke="${INK}" stroke-width="1.5"/>`,'A reader (sample of 13)'],[`<rect x="9" y="2" width="12" height="18" fill="${RED}" stroke="${INK}" transform="rotate(-14 15 11)"/>`,'Lever-book (secrets)'],[`<circle cx="15" cy="11" r="9" fill="${CARD}" stroke="${RED}" stroke-width="2"/><path d="M11,16 L19,5" stroke="${INK}" stroke-width="2.4"/>`,'Pull-lever (secrets)'],[`<rect x="6" y="2" width="18" height="18" fill="#b07a46" stroke="${INK}"/>`,'Trapdoor (secrets)'],[`<path d="M2,16 Q15,0 28,16" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="5 4"/>`,'What a trigger opens'],[`<rect x="2" y="5" width="26" height="12" fill="url(#mezz)" stroke="${INK}"/>`,'Mezzanine floor'],[`<use href="#dragon" x="2" y="1" width="26" height="20"/>`,'Dragon, slowly crossing'],[`<ellipse cx="15" cy="11" rx="6" ry="9" fill="none" stroke="${TEAL}" stroke-width="2.6"/><ellipse cx="15" cy="11" rx="3" ry="5.5" fill="${TEAL}" opacity=".55"/>`,'Portal: pairs share a colour and number'],[`<rect x="2" y="6" width="26" height="10" rx="5" fill="url(#leaf)" stroke="${INK}"/>`,'Hedge: grows and ungrows']];
+$('#legend').innerHTML=LEG.map(([g,t])=>`<div><svg width="30" height="22" viewBox="0 0 30 22">${g}</svg>${t}</div>`).join('');
+
+const Z={
+ hall:{n:'Grand Hall',lv:'ground',img:'gen/castle-library-1.jpg',d:'Where you arrive. The rooms board lists every open copy of the library, who is in it and what is on.',h:'You appear on the gold star. Walk to the board and press E to jump to a friend. Stairs on both sides lead up to the Mezzanine; the arch north opens into the stacks.',o:'New arrivals fade in on the star with their name over their head for two seconds, so the room notices who came in.'},
+ fire:{n:'Fireplace lounge',lv:'ground',img:'gen/castle-library-2.jpg',d:'Sit in an armchair by a big stone hearth, warm your hands, read with people close by.',h:'Walk up to a chair and "Sit" appears. Press E: the camera lowers to seated height. Hold your hands to the fire and they glow orange. Move or press E again to stand.',o:'Four armchairs and a long sofa: seats are taken and seen as taken. Others see you seated with the cover of your book. Fire crackle is loud at the hearth and gone by the door.',x:'fire'},
+ music:{n:'Music room',lv:'ground',img:'gen/night-castle.jpg',d:'A grand piano anyone can play.',h:'Walk up and press E to sit at the keys. Tap keys to play notes, or use one-key mode: each tap plays the next note of a tune, so a reader who cannot play still sounds good.',o:'Everyone hears it, louder the closer they are; the piano carries further than voices. One player at a time, the next waits on the bench. Audience benches face the piano.',x:'piano'},
+ kitchen:{n:'Kitchen and feasting hall',lv:'ground',img:'gen/castle-library-2.jpg',d:'A long table full of food: bread, apples, soup, roast, and a whole cake.',h:'Look at food and press E to pick it up, E again to eat: a crunch for an apple, a slurp for soup, a bite out of a pie. Eaten food comes back on the table after a minute.',o:'The cake has eight slices. Cut one and hand it to another reader. Eating sounds carry a few metres, and the table shows who took the last slice.',x:'food'},
+ nooks:{n:'Reading nooks',lv:'ground',img:'gen/castle-library-1.jpg',d:'Window bays with one or two seats and a lamp, looking out over the cliff.',h:'Sit in a nook with a book you pulled and press E to read: the book fills the screen in the app\'s reading view and the room fades to a hum.',o:'A nook holds two. Others see "reading" over your head and are asked not to disturb; voice is muted inside a nook.'},
+ curators:{n:"Curators' Gallery",lv:'ground',img:'gen/wall-big-1.jpg',d:'A wing of framed portraits, each with a name plaque and a shelf of the books that person has recommended in public.',h:'Walk along the gallery. Each alcove has the portrait, the plaque and a short shelf: pull any book. Each title carries a small note saying where the person recommended it.',o:'Readers gather at a shelf and compare picks. The spiral stair to the tower starts at the north end.',x:'curators'},
+ maproom:{n:'Map room',lv:'ground',img:'gen/view-castle.jpg',d:'A big table map of the library that fills in as you explore. Rooms you have found glow.',h:'Walk up and press E to open your map. Secret rooms appear on it only after you, or a friend in your copy, found them.',o:'Pin a spot on the table and everyone in the room sees the pin for a minute: "come here".'},
+ overlook:{n:'The Overlook',lv:'ground',img:'gen/view-mountains.jpg',d:'A stone ledge built out from the north wall, over a valley 300 metres down: mountains, waterfalls, wind, and dragons slowly crossing the sky.',h:'Walk through the north door. The wind rises as you reach the rail. Press E to lean on it and look out. A dragon passes every two or three minutes, high and slow, never close enough to land.',o:'The quiet place to stand with friends. The rail is a wall you cannot fall over. Wind masks sound a little, so it feels like a private spot.'},
+ garden:{n:'The Hedge Garden',lv:'ground',img:'gen/view-village.jpg',d:'A walled garden behind the library, through glass doors from the Fireplace lounge, the Grand Hall and the Music room: rose arches, benches, topiary, and a hedge labyrinth with a fountain at its heart.',h:'Step out onto the gravel terrace. Sit on a bench with E. One topiary is clipped in the shape of a Doodle, a nod to the dog park. Portal 4 under the rose arch goes up to the Observatory.',o:'Outdoor sound: birds, the fountain, wind in the leaves. A good place to meet before a race through the maze.'},
+ maze:{n:'The shifting hedge maze',lv:'ground',img:'gen/view-village.jpg',d:'A hedge labyrinth with the fountain as its goal. The hedges are alive: every 8 seconds one wall grows in and another grows away, so the maze is never quite the same twice.',h:'Two ways in from the terrace. Find the fountain. Watch for a hedge that rustles: it moves 3 seconds later.',o:'Race friends to the fountain. A hedge that grows behind you grows for everyone, because every reader sees the same shifting. Portal 1 brings you from the Grand Hall straight to the centre.',x:'maze'},
+ selfhelp:{n:'Self-help rotunda',lv:'ground',img:'gen/castle-library-1.jpg',d:'The featured wing at the heart of the labyrinth: Habits & Discipline and Mind & Psychology, in a round room under a glass dome.',h:'Every corridor of the stacks eventually curves in here. The shelves run all the way round. Pull any book.',o:'The busiest room in the stacks: a natural meeting point when someone says "meet in the middle".',x:'selfhelp'},
+ tower:{n:'The Observatory',lv:'tower',img:'gen/view-glacier.jpg',d:'The top of the tower: a brass telescope, a star chart painted on the dome, and the best view of the dragons.',h:'Climb the spiral stair from the Curators\' Gallery. Press E at the telescope to follow a dragon across the sky.',o:'Up to four on the platform at once. The telescope brake is one of the three vault levers.'},
+ gallery:{n:'Mezzanine walkway',lv:'mezz',img:'gen/castle-library-1.jpg',d:'A balcony running round the stacks and over the Grand Hall, with rolling ladders down to the shelves.',h:'Take the hall stairs, or climb a rolling ladder (E, then up). Push a ladder along its rail to reach a high shelf.',o:'Lean on the rail and readers below see you. Drop a book down to a friend: it lands in their hands. Good for hide and seek.'},
+ loft:{n:'Loft nooks',lv:'mezz',img:'gen/castle-library-2.jpg',d:'Cushions under a low roof over the kitchen, with a round window. You can smell the kitchen.',h:'Climb the ladder in the kitchen corner. Sit on a cushion with E.',o:'Two or three readers at most: a small hideout.'},
+ whisper:{n:'Whispering gallery',lv:'mezz',s:1,img:'gen/night-castle.jpg',d:'A narrow ring under the rotunda dome. Whisper at the wall and a reader on the far side hears you clearly; nobody else does.',h:'Reached only by the hidden stair behind the music room bookcase (play the five notes).',o:'The one place built for two readers to pass a message. When voice exists it follows the adult-only rule; until then the wall carries preset phrases.'},
+ catacombs:{n:'Catacomb archive',lv:'under',s:1,img:'gen/night-mountains.jpg',d:'Vaulted aisles under the stacks holding the rarest books, and the lost catalogue fragments from the story.',h:'Reached only through trapdoors in the stacks. It is dark: take a lantern from the hook at the bottom of the shaft, or stay close to someone who has one.',o:'A lantern lights the readers behind you. One of the three vault levers is a chain at the far end.'},
+ cellar:{n:'Hidden reading cellar',lv:'under',s:1,img:'gen/night-village.jpg',d:'A candlelit room under the fireplace with two old sofas. The quietest place in the library.',h:'Drop in through the hearth rug trapdoor, or walk down the pantry stairs. A ladder takes you back up.',o:'Room sound stops at the cellar door. A good place to read with a friend.'},
+ vault:{n:"The Burners' sealed vault",lv:'under',s:1,img:'gen/night-fleet.jpg',d:'A round iron door under the rotunda. Inside: a burned shelf that refills as readers read.',h:'It opens only when its three levers are pulled within one minute: the loose stone on the Overlook, the chain in the catacombs and the telescope brake in the Observatory. Three readers, three places, one minute.',o:'The one secret that cannot be done alone. Proposal: each book a reader finishes in the app puts a book back on the burned shelf, tying the room to the story.'}};
+
+const CURATORS=[
+ {n:'David',slug:null,books:[],note:'His shelf is a placeholder until David picks the books. His photo is not in the bucket yet.'},
+ {n:'Alex Hormozi',slug:'alex-hormozi',books:[['How to Win Friends and Influence People','his Instagram posts, as collected by mostrecommendedbooks.com; the original post to be linked'],['Influence','same: Cialdini titles appear several times in his lists'],['Wooden on Leadership','same']]},
+ {n:'Tony Robbins',slug:'tony-robbins',books:[["Man's Search for Meaning",'"Tony\'s top 6 books right now", tonyrobbins.com; CNBC, May 2017'],['As a Man Thinketh','his reading list on tim.blog']]},
+ {n:'Warren Buffett',slug:'warren-buffett',books:[['The Intelligent Investor','his preface to the fourth edition'],['Business Adventures','Bill Gates, gatesnotes.com 2014, on the copy Buffett lent him']]},
+ {n:'Elon Musk',slug:'elon-musk',books:[['Foundation','several interviews; one to be linked'],["The Hitchhiker's Guide to the Galaxy",'several interviews; one to be linked'],['Superintelligence','his 2014 post recommending it']]}];
+
+function cover(t,w){const b=BOOKS[t];if(!b||!b[1])return `<span title="${t}" style="display:inline-flex;width:${w}px;height:${w*1.5}px;border:1.5px solid ${INK};background:#2b3f44;color:${CARD};font:700 ${Math.max(7,w/6)}px Georgia,serif;align-items:center;justify-content:center;text-align:center;padding:2px;line-height:1.1;cursor:pointer;vertical-align:top" data-b="${t}">${t}</span>`;
+ return `<img data-b="${t}" alt="${t}" src="${thumb(b[1])}" style="width:${w}px;height:${w*1.5}px;object-fit:cover;border:1.5px solid ${INK};cursor:pointer;background:#2b3f44;vertical-align:top" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:this.alt}))">`}
+
+function extra(x){
+ if(x==='maze')return `<h4>The rules of the shifting</h4><ul style="margin:4px 0;padding-left:18px;font-size:13.5px"><li>The maze is a grid of cells.</li><li>Each shift opens one closed wall and closes one open passage.</li><li>A passage only closes if every cell can still reach the centre and both ways in: no one is ever sealed in.</li><li>A hedge never moves next to a cell where a reader is standing.</li><li>A hedge rustles for 3 seconds before it moves.</li><li>In multiplayer every reader shares the same shifting, from one seed and one clock.</li></ul><p class="note">These mirror the tested rules in packages/core/src/hedge-maze.ts.</p><div class="btns"><button class="btn" data-a="shift">Shift now</button></div>`;
+ if(x==='fire')return `<div class="btns"><button class="btn" data-a="sit">Sit in the armchair</button><button class="btn g" data-a="crackle">Warm your hands</button></div><p class="note" id="sitN" style="margin-top:6px"></p>`;
+ if(x==='piano')return `<div class="btns"><button class="btn" data-a="piano">Press E: play</button></div><p class="note" style="margin-top:6px">Plays a short tune here. In the room, a reader 20 metres away hears it at a fifth of the volume.</p>`;
+ if(x==='food')return `<div class="btns"><button class="btn" data-a="apple">Eat an apple</button><button class="btn" data-a="soup">Sip the soup</button><button class="btn g" data-a="cake">Cut the cake</button></div><p class="note" id="cakeN" style="margin-top:6px">8 of 8 slices left.</p>`;
+ if(x==='selfhelp')return `<h4>On the shelves</h4><div class="chips"><button class="chip f" data-g="Habits & Discipline">Habits & Discipline</button><button class="chip f" data-g="Mind & Psychology">Mind & Psychology</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[...GENRE_BOOKS['Habits & Discipline'],...GENRE_BOOKS['Mind & Psychology']].map(t=>cover(t,40)).join('')}</div>`;
+ if(x==='curators')return `<h4>The wings</h4>${CURATORS.map(c=>`<div class="cur"><div class="frame" style="${c.slug?`background-image:url(${B}quote-portraits-2/${c.slug}.jpg)`:''}">${c.slug?'':'D'}</div><div><b>${c.n}</b>${c.books.length?`<ul>${c.books.map(([t,s])=>`<li><a href="#" data-b="${t}" style="color:inherit">${t}</a>${BOOKS[t]&&BOOKS[t][2]?'':' <small>(not in the catalogue yet)</small>'}<br><small>Source: ${s}</small></li>`).join('')}</ul>`:`<div class="note">${c.note}</div>`}</div></div>`).join('')}<div class="cur"><div class="frame" style="background-image:url(${B}quote-portraits-2/charlie-munger.jpg);opacity:.6"></div><div><b>Later wings</b><div class="note">Charlie Munger and Naval Ravikant: their portraits are already in the bucket.</div></div></div><div class="disc">These are books each person has named in public. They are not endorsements of ReadMaxxing, and none of these people is involved with the app. Before launch: a link to every source, and a check on using each name and photo.</div>`;
+ return ''}
+
+function showZone(id){const z=Z[id];document.querySelectorAll('#map .zone').forEach(e=>e.classList.toggle('on',e.dataset.z===id));document.querySelectorAll('#map .shelf').forEach(e=>e.classList.remove('on'));
+ $('#card').innerHTML=`<div class="hero" style="background-image:url(${z.img})"><span>${LV[z.lv]}</span></div><div class="in"><div class="lv ${z.s?'s':''}">${z.s?'Secret room':'Room'}</div><h2>${z.n}</h2><h4>What you do</h4><p>${z.d}</p><h4>How it works</h4><p>${z.h}</p><h4>With others</h4><p>${z.o}</p>${extra(z.x)}</div>`;reveal()}
+function showGenre(g){document.querySelectorAll('#map .zone').forEach(e=>e.classList.remove('on'));document.querySelectorAll('#map .shelf').forEach(e=>e.classList.toggle('on',e.dataset.g===g));
+ const bs=GENRE_BOOKS[g]||[];const all=[...RINGS.flatMap(r=>r[1]),...CORNERS.map(c=>c[0])];
+ $('#card').innerHTML=`<div class="in"><div class="lv">Genre shelf, ground floor</div><h2>${g}</h2><p style="margin-top:6px">One run of the labyrinth. Its corridor curves on to the next shelf; two dead ends in the stacks hide trapdoors.</p><h4>Pull a book</h4>${bs.length?`<div style="display:flex;gap:6px;flex-wrap:wrap">${bs.map(t=>cover(t,46)).join('')}</div>`:`<p>Shelved with the catalogue books in this genre.</p>`}<h4>All 23 genre shelves</h4><div class="chips">${['Habits & Discipline','Mind & Psychology',...all].map(x=>`<button class="chip ${x===g?'f':''}" data-g="${x}">${x}</button>`).join('')}</div><p class="note" style="margin-top:8px">The first two are shelved in the Self-help rotunda at the centre.</p></div>`;reveal()}
+function showSecret(s){const t=s.to?byId[s.to]:null;
+ const how=s.mode==='local'?'Local: it opens right where you stand.':s.mode==='remote'?`Remote: a toast says "A trapdoor opened somewhere in ${s.where}" and a clock starts. You have to find it.`:s.mode==='vault'?'Part of the vault puzzle: three levers, three readers, one minute.':s.mode==='portal'?'Remote: it wakes portal 3, far away under the stacks, for 90 seconds. A toast tells everyone.':'';
+ $('#card').innerHTML=`<div class="in"><div class="lv s">Secret, ${LV[s.lv]}</div><h2>${s.name}</h2>${s.txt?`<p style="margin-top:6px">${s.txt}</p>`:''}${s.leads?`<p style="margin-top:6px">Leads to ${s.leads}.</p>`:''}${how?`<h4>Trigger</h4><p>${how}</p>`:''}${t?`<h4>Opens</h4><p>${t.name}${t.leads?`, down to ${t.leads}`:''}.</p>`:''}<h4>With others</h4><p>${s.mode==='portal'?'Everyone in the copy gets the toast. Whoever reaches the catacombs in time comes out in a corner of the hedge maze.':s.mode==='remote'?'Everyone in the copy gets the toast, so a pull starts a race to the spot.':s.mode==='vault'?'No one can open the vault alone.':'Whoever is standing on it falls through too.'}</p>${s.to?`<div class="btns"><button class="btn" data-run="${s.id}">${s.mode==='vault'?'Pull this lever':'Trigger it'}</button></div>`:''}</div>`;reveal()}
+function showPortal(id){const p=portalById[id];const me=p.a[0]===id?p.a:p.b,other=p.a[0]===id?p.b:p.a;document.querySelectorAll('#map .pt').forEach(e=>e.classList.toggle('on',e.dataset.p===other[0]));
+ $('#card').innerHTML=`<div class="in"><div class="lv ${p.sec?'s':''}">${p.sec?'Secret portal':'Portal'} ${p.n}, ${LV[me[1]]}</div><h2>From ${me[4]} to ${other[4]}</h2><p style="margin-top:6px">${p.txt}</p><h4>How it works</h4><p>Walk into the glow: a flash, and you step out beside its partner, ${other[4]} (${LV[other[1]]}). Both ends share a colour and a number. Its partner is pulsing on the map now.</p><h4>With others</h4><p>Readers at both ends see the flash and hear a chime. One reader at a time, with a second to cool down, so a crowd forms a short queue.</p></div>`;reveal()}
+function reveal(){if(innerWidth<980)$('#card').scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+let timers={},vaultPulls={};
+function toast(html,ms){const t=$('#toast');t.innerHTML=html;t.classList.add('on');clearTimeout(timers.toast);if(ms)timers.toast=setTimeout(()=>t.classList.remove('on'),ms)}
+function run(id){const s=byId[id];const t=byId[s.to];
+ if(s.mode==='portal'){const ps=document.querySelectorAll('[data-p="P3a"],[data-p="P3b"]');ps.forEach(e=>e.classList.add('live'));chime();let n=90;const msg=()=>`A portal woke up somewhere <b>under the stacks</b>. It leads into the hedges. ${n} s.`;toast(msg());clearInterval(timers.p3);timers.p3=setInterval(()=>{n--;if(n<=0){clearInterval(timers.p3);ps.forEach(e=>e.classList.remove('live'));toast('The portal went back to sleep.',2000)}else toast(msg())},1000);return}
+ if(s.mode==='vault'){vaultPulls[id]=Date.now();document.querySelector(`[data-s="${id}"]`).classList.add('pulled');const live=['V1','V2','V3'].filter(k=>vaultPulls[k]&&Date.now()-vaultPulls[k]<60000);
+  if(live.length===3){vaultPulls={};document.querySelectorAll('.pulled').forEach(e=>e.classList.remove('pulled'));toast('<b>The Burners\' vault is open.</b> 30 seconds. Under the rotunda.',6000);chime()}else{toast(`<b>Lever ${live.length} of 3.</b> The other two must be pulled within a minute.`,4000);clearTimeout(timers.v);timers.v=setTimeout(()=>{vaultPulls={};document.querySelectorAll('.pulled').forEach(e=>e.classList.remove('pulled'))},60000)}return}
+ const el=document.querySelector(`[data-t="${t.id}"]`);clearInterval(timers[t.id]);
+ if(s.mode==='local'){el.classList.add('open');thunk();let n=5;toast(`<b>${t.name}</b> is open at your feet: ${n} s`);timers[t.id]=setInterval(()=>{n--;if(n<=0){clearInterval(timers[t.id]);el.classList.remove('open');toast('It closed again.',1800)}else toast(`<b>${t.name}</b> is open at your feet: ${n} s`)},1000);return}
+ el.classList.add('open','ping');chime();let n=90;const msg=()=>`A trapdoor opened somewhere in <b>${s.where}</b>. ${n} s to find it.`;toast(msg());
+ timers[t.id]=setInterval(()=>{n--;if(n<=0){clearInterval(timers[t.id]);el.classList.remove('open','ping');toast('The trapdoor closed.',2000)}else toast(msg())},1000)}
+
+let AC=null;const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+function note(fq,t0,d){const a=ac(),o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain();o.type='triangle';o2.type='sine';o.frequency.value=fq;o2.frequency.value=fq*2;o.connect(g);o2.connect(g);g.connect(a.destination);const t=a.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d)}
+function noise(t0,d,f0,f1,v){const a=ac(),n=a.sampleRate*d,buf=a.createBuffer(1,n,a.sampleRate),c=buf.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=buf;const bp=a.createBiquadFilter();bp.type='bandpass';const t=a.currentTime+t0;bp.frequency.setValueAtTime(f0,t);bp.frequency.linearRampToValueAtTime(f1,t+d);bp.Q.value=2;const g=a.createGain();g.gain.value=v;s.connect(bp);bp.connect(g);g.connect(a.destination);s.start(t)}
+function chime(){try{[784,1047,1319].forEach((fq,i)=>note(fq,i*.09,.9))}catch(e){}}
+function thunk(){try{noise(0,.25,180,90,1.4)}catch(e){}}
+const ACT={piano:()=>{[[392,0],[440,.28],[494,.56],[587,.84],[523,1.2],[494,1.5],[440,1.8],[392,2.2]].forEach(([fq,t])=>note(fq,t,1.4));[196,247,294].forEach(fq=>note(fq,0,2.4))},
+ apple:()=>{[0,.18,.36].forEach(t=>noise(t,.09,2600,1800,1.6))},soup:()=>noise(0,.6,400,1600,1.2),
+ cake:()=>{const n=$('#cakeN');let k=+(n.dataset.k||8);if(k>0){k--;n.dataset.k=k;n.textContent=k?`${k} of 8 slices left. In the room you would now hold a slice to eat or hand to someone.`:'The cake is gone. A new one comes out of the oven in a minute.';noise(0,.12,900,600,1)}},
+ shift:()=>{if(!rustling)cycle()},
+ crackle:()=>{for(let i=0;i<10;i++)noise(Math.random()*1.2,.03,3000,2000,1.4)},
+ sit:()=>{const n=$('#sitN'),b=document.querySelector('[data-a=sit]');const on=b.textContent.startsWith('Sit');b.textContent=on?'Stand up':'Sit in the armchair';n.textContent=on?'Seated. The camera drops to chair height; others see you seated, with the cover of your book.':'Standing.'}};
+
+function openBook(t){const b=BOOKS[t]||['',0,0];const cat=!!b[2];let p=0;
+ const pages=[()=>b[1]?`<div class="page" style="background-image:url(${thumb(b[1])})"></div>`:`<div class="page" style="background:#2b3f44"><div class="pg" style="color:${CARD};font:700 14px Georgia,serif">${t}</div></div>`,()=>`<div class="page"><div class="pg"><b>Contents</b>${'<div class="ln"></div>'.repeat(9)}</div></div>`,()=>`<div class="page"><div class="pg"><b>Chapter one</b>${'<div class="ln"></div>'.repeat(12)}</div></div>`];
+ const draw=()=>{$('#bookIn').innerHTML=`<div class="lv">Pulled from the shelf</div><h2>${t}</h2><p class="note">${b[0]}${cat?'':'. Not in the catalogue yet: flip through only.'}</p><div class="bk" style="margin-top:10px">${pages[p]()}<div><ol class="steps"><li class="${p<3?'now':''}">Flip through: cover, contents, first pages.</li>${cat?`<li>Read the catalogue passage, about 550 words, against a quiet clock.</li><li>One question from its recall rubric. Then your speed and how much you understood.</li>`:''}</ol><p class="note" style="margin-top:6px">${cat?'Open question: whether this result counts toward Reading IQ.':''}</p></div></div><div class="btns"><button class="btn g" data-flip="1">Flip a page</button>${cat?'<button class="btn" data-read="1">Start the timed read</button>':''}<button class="btn g" data-close="1">Put it back</button></div><p class="note" id="readN" style="margin-top:6px"></p>`;};
+ draw();$('#book').classList.add('on');
+ $('#bookIn').onclick=e=>{if(e.target.closest('[data-flip]')){p=(p+1)%3;draw();const pg=$('#bookIn .page');pg.classList.add('flip');setTimeout(()=>pg.classList.remove('flip'),350)}if(e.target.closest('[data-read]'))$('#readN').textContent='In the room, the book fills the screen in the app\'s reading view and the clock starts on your first tap. This page stops here.';if(e.target.closest('[data-close]'))$('#book').classList.remove('on')}}
+$('#book').addEventListener('click',e=>{if(e.target.id==='book')$('#book').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#book').classList.remove('on')});
+
+svg.addEventListener('click',e=>{const pp=e.target.closest('[data-p]');if(pp){showPortal(pp.dataset.p);return}const s=e.target.closest('[data-s]');if(s&&document.body.classList.contains('secrets')){showSecret(byId[s.dataset.s]);return}const g=e.target.closest('[data-g]');if(g){showGenre(g.dataset.g);return}const z=e.target.closest('[data-z]');if(z)showZone(z.dataset.z)});
+document.addEventListener('click',e=>{if(e.target.closest('#map'))return;const r=e.target.closest('[data-run]');if(r){run(r.dataset.run);return}const a=e.target.closest('[data-a]');if(a){try{ACT[a.dataset.a]()}catch(err){}return}const g=e.target.closest('.chip[data-g]');if(g){showGenre(g.dataset.g);return}const bk=e.target.closest('[data-b]');if(bk){e.preventDefault();openBook(bk.dataset.b)}});
+
+const DEF={ground:null,mezz:'gallery',under:'catacombs',tower:'tower'};
+function setLevel(l){svg.dataset.level=l;document.querySelectorAll('.tab[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));$('#cartLv').textContent=LV[l];
+ if(l==='under'&&!document.body.classList.contains('secrets'))intro('Under the stacks','Nothing down here is on the map until a trapdoor is found. Turn on "Show secrets" to see the cellar, the catacomb archive and the Burners\' vault.');else if(DEF[l]&&(!Z[DEF[l]].s||document.body.classList.contains('secrets')))showZone(DEF[l]);else intro()}
+function intro(t,p){document.querySelectorAll('#map .zone.on,#map .shelf.on').forEach(e=>e.classList.remove('on'));$('#card').innerHTML=`<div class="hero" style="background-image:url(gen/castle-library-1.jpg)"><span>${LV[svg.dataset.level]}</span></div><div class="in"><h2>${t||'A library to get lost in'}</h2><p style="margin-top:6px">${p||'A labyrinth of 23 genre shelves curls around a Self-help rotunda. Around it: a fireplace, a piano, a kitchen, a gallery of curators, a stone ledge over a valley where dragons pass, and a walled garden whose hedge maze changes shape as you play. Glowing portals link far corners. Under the stacks, rooms that are only reached by trapdoor.'}</p><h4>Try</h4><p>Tap any room or shelf. Switch floors with the tabs. Tap a portal to light up its partner. Turn on "Show secrets", then tap a red lever or book to set off a trapdoor.</p></div>`}
+document.querySelectorAll('.tab[data-l]').forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
+$('#secB').onclick=()=>{const on=!document.body.classList.contains('secrets');document.body.classList.toggle('secrets',on);$('#secB').setAttribute('aria-pressed',on);$('#secB').textContent=on?'Hide secrets':'Show secrets';if(svg.dataset.level==='under'||svg.dataset.level==='mezz')setLevel(svg.dataset.level)};
+$('#zoomB').onclick=()=>{const on=$('#frame').classList.toggle('zoom');$('#zoomB').setAttribute('aria-pressed',on);$('#zoomB').textContent=on?'Fit the map':'Zoom in'};
+const MR=[{n:'Ivy',c:{x:2,y:5},col:TEAL},{n:'Rex',c:{x:8,y:1},col:GOLD}];
+$('#mazeR').innerHTML=MR.map((m,i)=>{const [x,y]=cellXY(m.c);return `<g class="mr" data-i="${i}" style="transform:translate(${x}px,${y}px)">${reader(m.n,0,0,m.col,'~in the maze')}</g>`}).join('');
+let shiftN=0,rustling=false,hedgeTimer=null;
+function stepReaders(){MR.forEach((m,i)=>{const opts=nbrs(maze,m.c).filter(n=>maze.open.has(wallKey(m.c,n)));if(opts.length&&Math.random()<.8){m.c=opts[Math.floor(Math.random()*opts.length)];const [x,y]=cellXY(m.c);document.querySelector(`.mr[data-i="${i}"]`).style.transform=`translate(${x}px,${y}px)`}})}
+const hedgeEl=k=>document.querySelector(`.hedge[data-w="${k}"]`);
+function cycle(){stepReaders();shiftN++;const sh=planHedgeShift(maze,MR.map(m=>m.c),MZ.seed+shiftN*7919);if(!sh.opens&&!sh.grows)return;rustling=true;
+ const o=sh.opens&&hedgeEl(sh.opens),g=sh.grows&&hedgeEl(sh.grows);if(o)o.classList.add('rus');if(g)g.classList.add('rus','sprout');$('#mzStat').textContent='A hedge is rustling: it moves in 3 s';try{if(AC)noise(0,.5,3000,1500,.25)}catch(e){}
+ setTimeout(()=>{maze=applyHedgeShift(maze,sh);if(o){o.classList.remove('rus');o.classList.add('off')}if(g)g.classList.remove('rus','sprout','off');rustling=false;$('#mzStat').textContent='Hedges shift every 8 s'+(isConnected(maze)?'':' (sealed)')},MZ.warn)}
+function hedgesOn(on){clearInterval(hedgeTimer);if(on)hedgeTimer=setInterval(()=>{if(!rustling)cycle()},MZ.every);$('#hedgeB').setAttribute('aria-pressed',on);$('#hedgeB').textContent=on?'Pause hedges':'Play hedges'}
+$('#hedgeB').onclick=()=>hedgesOn($('#hedgeB').getAttribute('aria-pressed')!=='true');
+hedgesOn(true);setTimeout(()=>{if(!rustling&&hedgeTimer)cycle()},1500);
+$('#stPlaces').textContent=Object.values(Z).filter(z=>!z.s).length;$('#stSec').textContent=SEC.filter(s=>['book','lever','tune'].includes(s.k)).length;
+$('#pullCovers').innerHTML=['Dune','Atomic Habits','The Hobbit','Zero to One','Thinking, Fast and Slow'].map(t=>cover(t,38)).join('');
+intro();
+</script>
+</body>
+</html>

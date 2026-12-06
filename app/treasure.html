@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Your treasures</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0f2a33;font:15px/1.35 Inter,system-ui,sans-serif;color:#0f2a33;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block;cursor:grab}
+#grain{position:fixed;inset:0;background:url(https://uwdekpormcfwsvcbkews.supabase.co/storage/v1/object/public/app-assets/film-grain.png);mix-blend-mode:multiply;opacity:.3;pointer-events:none}
+.card{position:fixed;left:12px;right:12px;background:#efe2c4;border:2px solid #0f2a33;border-radius:12px;box-shadow:3px 3px 0 #0f2a33;padding:10px 14px}
+#top{top:12px;pointer-events:none}
+#top .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#top b{font:700 19px Georgia,serif}
+#cnt{font:700 14px Georgia,serif;color:#a63a2a;white-space:nowrap}
+#hint{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#where{display:flex;align-items:center;gap:10px;margin-top:6px}
+#grp{font:700 12px Georgia,serif;white-space:nowrap;min-width:118px}
+#bar{position:relative;flex:1;height:6px;border:1.5px solid #0f2a33;border-radius:5px;background:#d8c9a6;overflow:hidden}
+#bar i{position:absolute;top:0;bottom:0;width:1.5px;background:#0f2a33;opacity:.55}
+#thumb{position:absolute;top:0;bottom:0;background:#a63a2a;border-radius:4px}
+#info{bottom:12px;transition:transform .25s,opacity .25s;pointer-events:none}
+#info.off{transform:translateY(20px);opacity:0}
+#info b{font:700 18px Georgia,serif;display:block}
+small{color:#4f6168}
+</style>
+</head>
+<body>
+<div id="grain"></div>
+<div class="card" id="top"><div class="row"><b>Your treasures</b><span id="cnt"></span></div><small id="hint">Tap one to pick it up. Drag the table to see more.</small><div id="where"><span id="grp"></span><div id="bar"><div id="thumb"></div></div></div></div>
+<div class="card off" id="info"><b id="iN"></b><span id="iW"></span><br><small id="iH">Tap the table to put it back.</small></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="engrave.js"></script>
+<script src="treasures.js"></script>
+<script>
+const T=THREE,E=ENG,$=s=>document.querySelector(s),PI=Math.PI,TAU=PI*2,A=E.at,INK=E.INK;
+const GOLD='#d9a441',IV='#efe2c4',TEAL='#1f5a66',RED='#a63a2a',WOOD='#7a5233',STEEL='#aebbbd',PLUM='#5e1150',DARK='#5c3b22',BRONZE='#a8743a',IRON='#5d6f76',JADE='#5fa37f',RUBY='#c4283c',SAPH='#2f6fd0',EMER='#2f9a62',AMET='#8a4fc0',DIAM='#d8eef0',GLASS='#bfe0d8',FLAME='#f0a030',SAND='#e6c27a',CORK='#b98a55',CLAY='#c9794a',SEALC='#24424c',SEALR='#3f6f7a',W='#ffffff';
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setClearColor('#12313c');document.body.prepend(renderer.domElement);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,80);
+const K=TREASURE_KIT,M=(g,c,o)=>E.mesh(g,c,o),box=(...a)=>new T.BoxGeometry(...a),sph=(...a)=>new T.SphereGeometry(...a);
+const GROUPS=[{t:'islands',n:'Islands',c:4},{t:'ranks',n:'Ranks',c:2},{t:'streaks',n:'Streaks',c:3},{t:'books',n:'Books',c:3}];
+const DX=1.3,DZ=1.2,GAP=.9,RISE=.3,Z0=2.4,ZB=-3.25,ZF=3.95,ROWS=5;
+{let x=0;for(const g of GROUPS){g.x0=x;x+=g.c*DX;g.x1=x;x+=GAP}const w=x-GAP;for(const g of GROUPS){g.x0-=w/2;g.x1-=w/2;g.k=0;g.f=0}GROUPS.w=w}
+const TL=GROUPS.w+2.8;
+const items=K.catalogue.map((d,i)=>{const grp=GROUPS.find(g=>g.t===d.group),k=grp.k++,row=Math.floor(k/grp.c),col=k%grp.c;if(d.found)grp.f++;
+ const obj=K.build(i,{table:true}),z=obj.userData.size,s=d.size*Math.min(1/Math.max(z[0],z[2]),1.35/z[1]),g=new T.Group(),h=new T.Group();obj.scale.setScalar(s);g.add(obj);h.add(g);
+ const home=new T.Vector3(grp.x0+(col+.5)*DX,row*RISE+.024+z[1]*s/2,Z0-row*DZ);h.position.copy(home);scene.add(h);
+ return{n:d.name,w:d.found?d.how:d.sealed,found:d.found,h,g,home,up:Math.min(2.6,1.1/s),hop:0,spin:0,nd:obj.getObjectByName('needle')}});
+window.TREASURES={found:K.found,total:K.total};$('#cnt').textContent=K.found+' of '+K.total+' found';
+function plaque(g){const c=document.createElement('canvas');c.width=512;c.height=120;const k=c.getContext('2d');k.fillStyle='#d9a441';k.fillRect(0,0,512,120);k.strokeStyle='rgba(15,42,51,.13)';k.lineWidth=1;for(let i=-120;i<512;i+=7){k.beginPath();k.moveTo(i,120);k.lineTo(i+120,0);k.stroke()}k.strokeStyle='#0f2a33';k.lineWidth=5;k.strokeRect(8,8,496,104);k.lineWidth=1.5;k.strokeRect(17,17,478,86);k.fillStyle='#0f2a33';k.textAlign='center';k.textBaseline='middle';k.font='700 46px Georgia,serif';k.fillText(g.n.toUpperCase(),256,48);k.font='italic 700 25px Georgia,serif';k.fillText(g.f+' of '+g.k+' found',256,88);
+ const tx=new T.CanvasTexture(c);tx.anisotropy=renderer.capabilities.getMaxAnisotropy();const p=new T.Group(),f=new T.Mesh(new T.PlaneGeometry(2.1,.49),new T.MeshBasicMaterial({map:tx}));f.rotation.x=-PI/2;f.position.y=.052;p.add(M(box(2.24,.1,.6),GOLD),f);for(const x of[-1.06,1.06])p.add(A(M(sph(.035,6,5),DARK,{line:false}),x,.05,0));p.position.set((g.x0+g.x1)/2,.13,3.45);p.rotation.x=.3;scene.add(p)}
+{const add=(m,x,y,z)=>{m.position.set(x,y,z);scene.add(m);return m},o={line:false};
+ add(M(box(TL,.3,ZF-ZB),WOOD,{th:.8}),0,-.15,(ZF+ZB)/2);
+ for(const z of[3.05,3.82])add(M(box(TL-.06,.012,.028),DARK,o),0,.004,z);
+ for(let i=0;i<14;i++)add(M(box(.028,.012,.75),DARK,o),-TL/2+.9+i*(TL-1.8)/13,.004,3.44+(i%2?.02:-.02));
+ for(let r=0;r<ROWS;r++){const z=Z0-r*DZ;if(r){const zf=z+.6;add(M(box(TL-.9,RISE,zf-ZB),DARK),0,RISE*(r-.5),(zf+ZB)/2);add(M(box(TL-.9,.035,.035),GOLD,o),0,RISE*r-.01,zf)}
+  add(M(box(TL-1.5,.02,1.02),PLUM,o),0,r*RISE+.011,z);for(const s of[-1,1])add(M(box(TL-1.5,.024,.035),GOLD,o),0,r*RISE+.012,z+s*.46)}
+ add(M(box(TL-.9,.5,.16),DARK),0,(ROWS-1)*RISE+.25,ZB+.08);add(M(box(TL-.9,.04,.2),GOLD,o),0,(ROWS-1)*RISE+.5,ZB+.08);
+ for(let i=0;i<3;i++){const g=GROUPS[i],x=g.x1+GAP/2;for(let r=0;r<ROWS;r++)add(M(sph(.07,8,6),GOLD),x,r*RISE+.07,Z0-r*DZ)}
+ const fl=M(new T.PlaneGeometry(90,50),'#163843',o);fl.rotation.x=-PI/2;add(fl,0,-3.2,-4);
+ GROUPS.forEach(plaque);
+ for(const g of GROUPS.slice(1)){const i=document.createElement('i');i.style.left=((g.x0-GAP/2+TL/2)/TL*100)+'%';$('#bar').appendChild(i)}}
+const tmp=new T.Vector3();let sel=null,zoom=1,pan=0,panT=0,panV=0,panMin=0,panMax=0,upp=.01,half=2;const DIST=9.6,EL=.9;
+const clampP=v=>Math.max(panMin,Math.min(panMax,v));
+const ray=new T.Raycaster(),mouse=new T.Vector2();
+function pick(x,y){mouse.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(mouse,cam);let best=null,bd=1e9;for(const it of items){if(!it.h.visible)continue;const hit=ray.intersectObject(it.h,true).filter(h=>!h.object.userData.line)[0];if(hit&&hit.distance<bd){bd=hit.distance;best=it}}if(!best){let m=34;for(const it of items){if(!it.h.visible)continue;tmp.copy(it.h.position).project(cam);const d=Math.hypot((tmp.x+1)/2*innerWidth-x,(1-tmp.y)/2*innerHeight-y);if(d<m){m=d;best=it}}}return best}
+function card(it){$('#iN').textContent=it.found?it.n:'Sealed';$('#iW').textContent=it.w;$('#iH').textContent=it.found?'Tap the table to put it back.':'Keep reading to unseal it.';$('#info').classList.remove('off')}
+function show(it){sel=it;zoom=1;panV=0;clearTimeout(show.t);if(it)card(it);else $('#info').classList.add('off');$('#hint').textContent=it?'Drag to turn it. Pinch or scroll to zoom.':'Tap one to pick it up. Drag the table to see more.'}
+let down=null,moved=false,pinch=0;const cv=renderer.domElement,ptr=new Map();
+const pd=()=>{const a=[...ptr.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}if(ptr.size===1){down={x:e.clientX,y:e.clientY,t:performance.now()};moved=false;panV=0}else{moved=true;pinch=pd()}});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size>1){const d=pd();if(sel&&pinch>0)zoom=Math.max(.65,Math.min(1.5,zoom*d/pinch));pinch=d;return}if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,now=performance.now();if(Math.abs(dx)+Math.abs(dy)>4)moved=true;
+ if(moved){if(sel)sel.g.quaternion.premultiply(new T.Quaternion().setFromEuler(new T.Euler(dy*.012,dx*.012,0)));else{panT=clampP(panT-dx*upp);panV=.5*panV+.5*(-dx*upp/Math.max(.004,(now-down.t)/1000))}down={x:e.clientX,y:e.clientY,t:now}}});
+function up(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size){const p=[...ptr.values()][0];down={x:p.x,y:p.y,t:performance.now()};return}
+ if(!moved&&e.type==='pointerup'){const it=pick(e.clientX,e.clientY);if(sel){if(it===sel)sel.spin=TAU;else show(null)}else if(it){if(it.found)show(it);else{it.hop=1;card(it);clearTimeout(show.t);show.t=setTimeout(()=>{if(!sel)$('#info').classList.add('off')},2200)}}}
+ if(sel||!moved||!down||performance.now()-down.t>90)panV=0;panV=Math.max(-30,Math.min(30,panV));down=null}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();if(sel)zoom=Math.max(.65,Math.min(1.5,zoom*Math.exp(-e.deltaY*.0015)));else{panV=0;panT=clampP(panT+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*upp)}},{passive:false});
+function size(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?52:38;cam.updateProjectionMatrix();upp=2*DIST*Math.tan(cam.fov*PI/360)/innerHeight;half=upp*innerWidth/2;panMin=-TL/2+half-.5;panMax=TL/2-half+.5;if(panMin>panMax)panMin=panMax=0;panT=clampP(panT)}
+addEventListener('resize',size);size();pan=panT=panMin;
+let last=performance.now(),tt=0,lastBar='';const fwd=new T.Vector3(),tgt=new T.Vector3();
+function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;
+ if(!down&&!sel&&panV){const n=clampP(panT+panV*dt);if(n===panT)panV=0;panT=n;panV*=Math.exp(-dt*3.2);if(Math.abs(panV)<.03)panV=0}
+ pan+=(panT-pan)*Math.min(1,dt*16);
+ cam.position.set(pan,.55+DIST*Math.sin(EL),.1+DIST*Math.cos(EL));cam.lookAt(pan,.55,.1);cam.getWorldDirection(fwd);tgt.copy(cam.position).addScaledVector(fwd,3.6);
+ for(const it of items){const on=it===sel;it.h.visible=on||Math.abs(it.home.x-pan)<half+1.6||it.h.position.distanceToSquared(it.home)>.01;if(!it.h.visible)continue;
+  it.h.position.lerp(on?tgt:it.home,Math.min(1,dt*7));const s=on?it.up*zoom:1;it.h.scale.lerp(tmp.set(s,s,s),Math.min(1,dt*7));
+  if(!on){it.g.quaternion.slerp(it.h.quaternion.identity(),Math.min(1,dt*5));if(it.hop>0){it.hop-=dt*2.2;it.h.position.y=it.home.y+Math.sin(Math.max(0,it.hop)*PI)*.3;it.h.rotation.y=Math.sin(it.hop*18)*.2*it.hop}else it.h.rotation.y=0}
+  else{it.h.rotation.y=0;if(it.spin>0){const d=Math.min(it.spin,dt*9);it.spin-=d;it.g.rotateY(d)}else if(!down)it.g.rotateOnWorldAxis(T.Object3D.DefaultUp,dt*.5)}
+  if(it.nd)it.nd.rotation.y=Math.sin(tt*1.3)*.5}
+ const a=Math.max(0,(pan-half+TL/2)/TL*100),b=Math.min(100,(pan+half+TL/2)/TL*100),gr=GROUPS.reduce((m,g)=>Math.abs((g.x0+g.x1)/2-pan)<Math.abs((m.x0+m.x1)/2-pan)?g:m),key=a.toFixed(1)+b.toFixed(1)+gr.n;
+ if(key!==lastBar){lastBar=key;$('#thumb').style.left=a+'%';$('#thumb').style.width=(b-a)+'%';$('#grp').textContent=gr.n+', '+gr.f+' of '+gr.k+' found'}
+ renderer.render(scene,cam);requestAnimationFrame(step)}
+requestAnimationFrame(step);
+</script>
+</body>
+</html>

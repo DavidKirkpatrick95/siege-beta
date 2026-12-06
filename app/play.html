@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The castle library</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f2a33;color:#efe2c4;font:16px/1.45 Inter,system-ui,sans-serif}
+main{max-width:740px;width:100%;padding:24px;box-sizing:border-box}
+.lv{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d9a441}
+h1{font:700 34px/1.15 Georgia,serif;margin:4px 0 6px}
+p.lead{margin:0 0 20px;opacity:.9}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.opt{display:block;width:100%;box-sizing:border-box;text-align:left;text-decoration:none;color:#0f2a33;background:#efe2c4;border:3px solid #0f2a33;border-radius:16px;padding:18px 18px 16px;box-shadow:0 0 0 3px #efe2c4;cursor:pointer;font:inherit}
+.opt.best{background:#d9a441;box-shadow:0 0 0 3px #d9a441}
+.opt b{display:block;font:700 22px Georgia,serif;margin-bottom:6px}
+.opt span{display:block;font-size:14px}
+.opt em{display:inline-block;margin-top:10px;font-style:normal;font:700 13px Inter,system-ui,sans-serif;background:#0f2a33;color:#efe2c4;border-radius:999px;padding:4px 10px}
+ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.foot{margin-top:18px;font-size:13px;opacity:.75}
+.back{background:none;border:0;color:#d9a441;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;padding:0;margin:0 0 10px}
+[hidden]{display:none!important}
+</style></head>
+<body><main>
+<section id="s1">
+<div class="lv">Beta</div><h1>The castle library</h1>
+<p class="lead">A castle full of books to explore, and a battle where reading makes you stronger. Pick how you want to play.</p>
+<div class="opts">
+<button class="opt" data-mode="explore"><b>Explore the castle</b><span>Wander the library at your own pace. No enemies.</span><ul><li>Every room of the Siege castle is open</li><li>Read at the power shelves and the Box</li><li>Try every weapon, with no Burners chasing you</li></ul></button>
+<button class="opt" data-mode="waves"><b>Wave battles</b><span>Doom scrollers hunt you through the castle.</span><ul><li>Hit them with books to turn them into readers</li><li>Rebuild the book stacks they tear down</li><li>Read between waves to get stronger</li></ul></button>
+</div>
+<p class="foot">The first load takes a few seconds while the castle is built.</p>
+</section>
+<section id="s2" hidden>
+<button class="back" id="back">Back</button>
+<div class="lv" id="mLabel"></div><h1>How are you playing?</h1>
+<p class="lead">Pick your device. You can come back here any time.</p>
+<div class="opts">
+<a class="opt" id="pc" href="#"><b>Play on a computer</b><span>Keyboard and mouse. Best experience.</span><ul><li>WASD to move, mouse to look</li><li id="pcAct"></li><li>Shift to run, Space to jump</li></ul><em id="pcTag" hidden>Recommended here</em></a>
+<a class="opt" id="ph" href="#"><b>Play on a phone</b><span>Touch controls. Turn your phone sideways.</span><ul><li>Left stick to move, drag on the right to look</li><li id="phAct"></li><li>No sound? Turn off silent mode and turn the volume up</li></ul><em id="phTag" hidden>Recommended here</em></a>
+</div>
+<p class="foot">Works in Chrome, Safari, Edge and Firefox.</p>
+</section>
+</main>
+<script>(function(){var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0,small=Math.min(screen.width,screen.height)<=820,phone=touch&&small,extra=location.search?'&'+location.search.slice(1):'';
+var M={explore:{label:'Explore the castle',url:'hangout3d.html?mode=siege&explore=1&bots=0',pc:'Click to shoot, E to read',ph:'Fire and Jump; Read appears in the middle at a shelf'},waves:{label:'Wave battles',url:'hangout3d.html?mode=siege&bots=0',pc:'Click to shoot, E to read and rebuild',ph:'Fire and Jump; Read and Rebuild appear in the middle when you need them'}};
+function show(mode){var m=M[mode];document.getElementById('s1').hidden=true;document.getElementById('s2').hidden=false;document.getElementById('mLabel').textContent=m.label;document.getElementById('pc').href=m.url+extra;document.getElementById('ph').href=m.url+'&phone=1'+extra;document.getElementById('pcAct').textContent=m.pc;document.getElementById('phAct').textContent=m.ph;['pc','ph'].forEach(function(id){document.getElementById(id).classList.remove('best');document.getElementById(id+'Tag').hidden=true});document.getElementById(phone?'ph':'pc').classList.add('best');document.getElementById(phone?'phTag':'pcTag').hidden=false;if(location.hash!=='#'+mode)history.pushState(null,'','#'+mode)}
+function home(){document.getElementById('s1').hidden=false;document.getElementById('s2').hidden=true}
+Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'),function(b){b.addEventListener('click',function(){show(b.getAttribute('data-mode'))})});
+document.getElementById('back').addEventListener('click',function(){history.pushState(null,'',location.pathname+location.search);home()});
+function route(){var h=location.hash.slice(1);if(M[h])show(h);else home()}addEventListener('popstate',route);route()})()</script>
+</body></html>

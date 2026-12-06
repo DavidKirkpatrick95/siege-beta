@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story and hangout rooms</title>
+<style>
+:root{--bg:#f3ece1;--ink:#0f2a33;--muted:#4f6168;--card:#efe2c4;--gold:#d9a441;--red:#a63a2a;--teal:#1f5a66}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif}
+h1,h2,h3,.serif{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:700;margin:0}
+header{padding:18px 22px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+header a{color:var(--ink);font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:10px 22px 60px}
+section{margin-top:34px}
+section>h2{font-size:26px}
+section>p{max-width:760px;margin:6px 0 14px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.unit{width:268px}
+.ph{position:relative;width:268px;aspect-ratio:390/844;border:5px solid #17121c;border-radius:26px;overflow:hidden;background:#0f2a33;container-type:inline-size;box-shadow:0 12px 26px rgba(0,0,0,.25);user-select:none}
+.ph>.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.ph .dim{position:absolute;inset:0;background:#0b1c24;pointer-events:none;transition:opacity .6s}
+.cap{font-size:13.5px;margin-top:8px}.cap b{display:block}
+.why{font-size:13px;color:var(--muted);margin-top:4px;border-left:3px solid var(--gold);padding-left:8px}
+.c{position:absolute;left:5cqw;right:5cqw;background:var(--card);border:.6cqw solid var(--ink);border-radius:4cqw;box-shadow:1cqw 1cqw 0 var(--ink);padding:3.4cqw 4cqw;font-size:3.9cqw;line-height:1.35}
+.c b.t{font:700 5.2cqw Georgia,serif;display:block;margin-bottom:1cqw}
+.c small{color:var(--muted);font-size:3.2cqw}
+.btn{display:inline-block;background:var(--gold);border:.6cqw solid var(--ink);border-radius:3.4cqw;padding:2.4cqw 4.4cqw;font-weight:700;font-size:3.8cqw;box-shadow:.8cqw .8cqw 0 var(--ink);cursor:pointer;color:var(--ink);font-family:inherit}
+.btn.g{background:#fff8e6;font-weight:600}
+.tag{position:absolute;background:var(--card);border:.5cqw solid var(--ink);border-radius:99cqw;padding:1cqw 3cqw;font-size:3.1cqw;font-weight:700;box-shadow:.6cqw .6cqw 0 var(--ink)}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff3c4 0,#f1cf7a 28%,rgba(241,207,122,0) 68%);mix-blend-mode:screen;pointer-events:none;transition:all .6s}
+.beam{position:absolute;height:0;border-style:solid;border-color:transparent rgba(241,207,122,.55) transparent transparent;mix-blend-mode:screen;transform-origin:100% 50%;animation:sweep 6s ease-in-out infinite;transition:opacity .6s}
+@keyframes sweep{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.fog{position:absolute;inset:0;background:linear-gradient(180deg,rgba(220,225,225,0) 20%,rgba(214,222,222,.92) 55%,rgba(214,222,222,.96));transition:opacity .8s;pointer-events:none}
+input[type=range]{width:100%}
+.rooms{position:absolute;left:4cqw;right:4cqw;top:22cqw;bottom:4cqw;display:grid;grid-template-columns:1fr 1fr;gap:3cqw;overflow:auto}
+.room{position:relative;border:.6cqw solid var(--ink);border-radius:3.4cqw;overflow:hidden;background-size:cover;background-position:center;min-height:36cqw;box-shadow:.8cqw .8cqw 0 var(--ink);cursor:pointer}
+.room div{position:absolute;left:0;right:0;bottom:0;background:rgba(239,226,196,.95);padding:1.6cqw 2.2cqw;font-size:3cqw;line-height:1.25;border-top:.5cqw solid var(--ink)}
+.room b{display:block;font:700 3.6cqw Georgia,serif}
+.room i{position:absolute;top:1.6cqw;right:1.6cqw;font-style:normal;background:var(--red);color:#fff;border-radius:99cqw;padding:.4cqw 2cqw;font-size:2.7cqw;font-weight:700}
+.wheel{position:absolute;left:50%;top:50%;width:64cqw;height:64cqw;margin:-32cqw;border-radius:50%;background:rgba(15,42,51,.6);border:.6cqw solid var(--card)}
+.wheel span{position:absolute;width:21cqw;margin-left:-10.5cqw;text-align:center;background:var(--card);border:.5cqw solid var(--ink);border-radius:3cqw;padding:1.6cqw 0;font-size:3.1cqw;font-weight:700;box-shadow:.6cqw .6cqw 0 var(--ink)}
+.rec{display:flex;gap:2.4cqw;align-items:center;border-top:.4cqw solid rgba(15,42,51,.25);padding:1.8cqw 0;font-size:3.3cqw}
+.rec img{width:9cqw;height:13.5cqw;object-fit:cover;border:.4cqw solid var(--ink)}
+.rec .btn{padding:1.2cqw 2.4cqw;font-size:3cqw;margin-left:auto;white-space:nowrap}
+table{border-collapse:collapse;width:100%;max-width:980px;font-size:14px}td,th{border-bottom:1px solid #cdbfa8;padding:7px 8px;text-align:left;vertical-align:top}th{font-size:12px;color:var(--muted)}
+ul{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<header><div><h1>The story, applied, and the hangout as rooms</h1><div style="color:var(--muted);font-size:13px">Mockups with sample text and numbers. Tap the gold buttons and the slider.</div></div><a href="index.html">Back to the main mockups</a></header>
+<main>
+
+<section><h2>1. The opening: twenty seconds, three screens</h2><p>Shown once, after sign-up. Tap through it.</p>
+<div class="row" id="open"></div></section>
+
+<section><h2>2. The lamp in your window</h2><p>The lighthouse is your lamp. It burns brighter the longer your streak and dims when you miss a day. Drag the slider, then tap "Miss a day".</p>
+<div class="row"><div class="unit"><div class="ph" id="lampPh"><div class="bg" style="background-image:url(gen/night-lighthouse-sea.jpg);background-position:16% 50%"></div><div class="dim" id="lampDim"></div><div class="glow" id="lampGlow"></div><div class="beam" id="lampBeam"></div><div class="fog" id="lampFog" style="opacity:0"></div>
+<div class="c" style="bottom:5cqw"><b class="t" id="lampT"></b><span id="lampS"></span><div style="margin-top:2cqw"><input type="range" min="0" max="30" value="12" id="lampR"></div><div style="display:flex;gap:2cqw;margin-top:2cqw"><span class="btn g" id="lampMiss">Miss a day</span><span class="btn" id="lampRead">Read tonight</span></div></div></div>
+<div class="cap"><b>Your streak is a light, not a number</b>The same lamp shows in your house window and on the Path's horizon.</div><div class="why">Why it helps: the first thing you see each day answers "did I read?" without a red badge. A dimmer lamp and fog are a loss you can see and undo in one evening.</div></div>
+<div class="unit" style="width:420px;align-self:center"><h3>How the story is told, in short</h3><ul><li><b>Once, up front:</b> the three screens above.</li><li><b>Every day, without words:</b> the lamp, the books returning to your shelf, the hall's shelves filling.</li><li><b>Every fifth level:</b> one line from that island's keeper before the speed test.</li><li><b>Every hundred levels:</b> a short chapter as you sail to farther seas.</li><li><b>Now and then:</b> a message bottle with a fragment of the lost catalogue, and a line from the old Keeper in your house.</li></ul><p style="font-size:13px;color:var(--muted)">Rule of thumb: never more than two sentences at a time, and never between a reader and the Log pages button.</p></div></div></section>
+
+<section><h2>3. On the Path and at home</h2><div class="row" id="path"></div></section>
+
+<section><h2>4. The hangout as rooms you can browse</h2><p>You asked for a chat room with shared book recommendations, where people run around and mess with each other, and for what makes lobbies in games like Fortnite fun. What those lobbies have: a list of places to drop into, friends you can follow, a quick emote and phrase wheel, small games anyone can start, things to show off, and events at set times.</p>
+<div class="row" id="rooms"></div></section>
+
+<section><h2>5. What this should do for satisfaction and retention</h2><p>These are the effects I would expect and how to measure each. None of them is proven for this app yet.</p>
+<table><tr><th>Piece</th><th>What the reader feels</th><th>Which return it should lift</th><th>How to check it</th></tr>
+<tr><td>Opening and first relic</td><td>"I know what this is, and I already own something"</td><td>Day 1 to day 2</td><td>Share of new readers who log pages on day 2, with and without the opening</td></tr>
+<tr><td>The lamp</td><td>A reason to read tonight that is not a nagging number</td><td>Daily logging, weeks 1 to 4</td><td>Days logged per week; share who return after their first missed day</td></tr>
+<tr><td>Keeper lines and sealed chests</td><td>Curiosity about the next island</td><td>Path levels per week</td><td>Share who finish the level after seeing an island on the horizon</td></tr>
+<tr><td>Message bottles</td><td>A small surprise on an ordinary day</td><td>Opens on days with nothing due</td><td>Opens per week among readers who have found one</td></tr>
+<tr><td>Fog on a missed day</td><td>A loss that can be undone</td><td>Coming back after a break</td><td>Return within 3 days of a broken streak, against today's rate</td></tr>
+<tr><td>Rooms, recommendations, small games</td><td>My friends are here, and I leave with a book to read</td><td>Month 2 and later; books added to To read</td><td>Share of sessions that visit a room; recommendations accepted; reading logged the day after a visit</td></tr></table>
+<p style="max-width:760px;margin-top:12px"><b>The risk to watch:</b> rooms that are fun enough to replace reading. Two guards are built into the mockups: the hall's shelves only fill from pages readers log, and the best seats, games and titles in a room open for readers whose lamp is lit that day.</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const B='https://uwdekpormcfwsvcbkews.supabase.co/storage/v1/object/public/app-assets/';
+const unit=(inner,cap,why)=>`<div class="unit"><div class="ph">${inner}</div><div class="cap">${cap}</div><div class="why">${why}</div></div>`;
+const bg=(u,pos='center')=>`<div class="bg" style="background-image:url(${u});background-position:${pos}"></div>`;
+
+const OPEN=[['gen/castle-library-1.jpg','People once read deeply here. Then the Stream arrived, and with it a promise: you never need to read a whole book again.','Next'],['gen/night-fleet.jpg','Nobody banned the books. The Burners simply said they were not needed, and shipped them to the islands to be burned.','Next'],['gen/night-lighthouse-sea.jpg','You are a Keeper. A book you have truly read cannot be burned. Read, and take the islands back.','Light your lamp']];
+let oi=0;
+function drawOpen(){$('#open').innerHTML=OPEN.map((o,i)=>unit(`${bg(o[0],i===2?'16% 50%':'center')}<div class="dim" style="opacity:${i===2&&!drawOpen.lit?.45:i<=oi?0:.75}"></div>${i===2&&drawOpen.lit?'<div class="glow" style="left:2cqw;top:74cqw;width:60cqw;height:60cqw"></div>':''}<div class="c" style="bottom:6cqw"><span class="serif" style="font-size:4.6cqw">${o[1]}</span><div style="margin-top:3cqw;text-align:right">${i===oi?`<span class="btn" data-next="${i}">${o[2]}</span>`:''}</div></div>${i===2&&drawOpen.lit?'<div class="c" style="top:8cqw"><b class="t">Your first relic</b>A brass key to the Keeper\'s lodge. Choose an outfit to start.</div>':''}`,`<b>Screen ${i+1}</b>${['What was lost, and how quietly.','Who did it, and why it worked.','Your role, and the one rule of the world.'][i]}`,['Why it helps: gives every later screen a reason to exist.','Why it helps: the ships on the Path now mean something.','Why it helps: a first win and a first owned thing inside the first minute.'][i])).join('')}
+$('#open').addEventListener('click',e=>{const b=e.target.closest('[data-next]');if(!b)return;if(oi<2)oi++;else{drawOpen.lit=true;oi=3}drawOpen()});drawOpen();
+
+let days=12,missed=false;
+function lamp(){const k=missed?.18:Math.min(1,.25+days/30*.75);$('#lampGlow').style.cssText=`left:${10-28*k}cqw;top:${98-28*k}cqw;width:${20+56*k}cqw;height:${20+56*k}cqw;opacity:${.35+.65*k}`;
+ $('#lampBeam').style.cssText=`right:86cqw;top:${116-9*k}cqw;border-width:${9*k}cqw ${70*k+10}cqw ${9*k}cqw 0;left:auto;opacity:${missed?0:.25+.6*k};transform-origin:100% 50%;right:auto;left:18cqw;border-color:transparent transparent transparent rgba(241,207,122,.5);border-width:${9*k}cqw 0 ${9*k}cqw ${70*k+10}cqw;transform-origin:0 50%`;
+ $('#lampDim').style.opacity=missed?.55:.35-.35*k;$('#lampFog').style.opacity=missed?1:0;
+ $('#lampT').textContent=missed?'The lamp is low':days===0?'The lamp is unlit':`${days} nights bright`;$('#lampS').textContent=missed?'Fog has rolled over the Path. Read tonight to clear it. Best so far: '+days+' nights.':days>=30?'Seen from the farthest islands.':days>=14?'Ships can see it from three islands out.':'Read tonight to keep it burning.'}
+$('#lampR').addEventListener('input',e=>{days=+e.target.value;missed=false;lamp()});$('#lampMiss').onclick=()=>{missed=true;lamp()};$('#lampRead').onclick=()=>{missed=false;days=Math.min(30,days+1);$('#lampR').value=days;lamp()};lamp();
+
+let chest=false,bottle=false;
+function drawPath(){$('#path').innerHTML=[
+ unit(`${bg('gen/night-lighthouse-sea.jpg','12% 50%')}<div class="tag" style="left:5cqw;top:6cqw">Level 15 · Speed test</div><div class="c" style="bottom:6cqw"><b class="t">The Lamp Keeper</b>"The Burners hold this island. Show me you can read at a Keeper's pace and I will row you ashore."<div style="margin-top:3cqw;display:flex;gap:2cqw;justify-content:flex-end"><span class="btn g">Later</span><span class="btn">Take the test</span></div></div>`,'<b>The speed test is the way in</b>Each island asks for a minimum reading speed. Pass it and you may land for the raid.','Why it helps: the test becomes a gate to something you want, not a chore, and each island has a face.'),
+ unit(`${bg('gen/view-lighthouse-sea.jpg','12% 50%')}<div class="c" style="top:8cqw"><b class="t">Walden is kept</b>You read it and understood it. They cannot burn it now.<br><small>312 words a minute, 80% understood</small></div><div class="c" style="bottom:6cqw;text-align:center">${chest?'<b class="t">Brass lantern</b>Rare. The keeper\'s own. It hangs on your wall now.':'<b class="t">A sealed chest</b>The keeper left something for you.<div style="margin-top:3cqw"><span class="btn" data-chest="1">Open it</span></div>'}</div>`,'<b>The return, and a sealed chest</b>The result, the book returning, then a relic you could not see in advance.','Why it helps: the strongest moment in the app gains a surprise. Three relics per island, drawn at random.'),
+ unit(`${bg('gen/shore-2.jpg','30% 50%')}<div class="tag" style="left:5cqw;top:6cqw">The shore</div>${bottle?'<div class="c" style="bottom:6cqw"><b class="t">Catalogue fragment 14 of 100</b>"Order 9: where a long book exists, a summary shall be preferred. Where a summary exists, a headline."<br><small>Burner orders and Keeper notes tell the story. Ten of them open a room in the hall.</small></div>':'<div class="c" style="bottom:6cqw;text-align:center">Something has washed up between the arches.<div style="margin-top:3cqw"><span class="btn" data-bottle="1">Pick up the bottle</span></div></div>'}`,'<b>Message bottles</b>On some days, not every day, a bottle is waiting on the Games shore or beside a ship.','Why it helps: a reason to open the app on a day with nothing due, and the story told in small pieces.'),
+ unit(`<div class="bg" style="background-image:url(gen/wall-big-1.jpg);background-size:300% auto;background-position:42% 0;background-repeat:no-repeat;background-color:#b9925a"></div><div class="c" style="top:38cqw"><b class="t">The old Keeper</b>"Twelve nights. They told people the Stream had every answer. It only had the short ones."</div><div class="tag" style="left:5cqw;bottom:8cqw">Shown at most once a day, never over a button</div>`,'<b>A voice in the house</b>One line when you come home, reacting to what you actually did: a streak, a book finished, a long break.','Why it helps: the world notices you. It also carries hints, like what the next unlock is.')].join('')}
+$('#path').addEventListener('click',e=>{if(e.target.closest('[data-chest]'))chest=true;if(e.target.closest('[data-bottle]'))bottle=true;drawPath()});drawPath();
+
+const ROOMS=[['The Great Hall','gen/castle-library-1.jpg','Chat, browse, show off','128 readers','Maya, Jon'],['Fireside','gen/night-village.jpg','Quiet talk, book recommendations','41 readers','Ana'],['Reading hour','gen/night-fjord.jpg','Read together on a shared timer','starts in 6 min',''],['Book toss arena','gen/view-shipyard.jpg','Throw books at targets and each other','22 readers',''],['Hide and seek','gen/view-castle.jpg','One seeker, ten minutes','9 readers','Tobi'],['Ladder race','gen/view-glacier.jpg','First to the top shelf','14 readers',''],['Dance floor','gen/night-port.jpg','Emotes and music','37 readers',''],['Author night','gen/night-skerries.jpg','Friday 7 pm: a live reading','event','']];
+const RECS=[['10021591','Outliers','Maya threw this at you'],['10096454','Range','Pinned by 14 readers this week'],['10129368','The Rosie Project','Jon is reading it now']];
+let pinned={};
+function drawRooms(){$('#rooms').innerHTML=[
+ unit(`<div class="bg" style="background:#16323c"></div><div class="c" style="top:4cqw;padding:2.4cqw 4cqw"><b class="t" style="margin:0">Rooms</b><small>Your crew: 2 friends online. Tap one to follow them in.</small></div><div class="rooms">${ROOMS.map(r=>`<div class="room" style="background-image:url(${r[1]})">${r[4]?`<i>${r[4]}</i>`:''}<div><b>${r[0]}</b>${r[2]}<br><small>${r[3]}</small></div></div>`).join('')}</div>`,'<b>A list of places to drop into</b>Each room has one clear thing to do, a live count, and your friends shown on the card.','Why it helps: "where is everyone?" has an answer in one glance, and a friend\'s name on a card is the strongest reason to tap.'),
+ unit(`${bg('gen/castle-library-1.jpg')}<div class="wheel">${[['Wave',50,6],['Dance',86,24],['Laugh',86,62],['Cheer',50,80],['Good book?',14,62],['What page?',14,24]].map(([t,x,y])=>`<span style="left:${x}%;top:${y}%">${t}</span>`).join('')}<span style="left:50%;top:43%;background:#d9a441">Hold</span></div><div class="tag" style="left:5cqw;top:6cqw">The Great Hall · 128 here</div><div class="c" style="bottom:5cqw;padding:2.4cqw 3cqw;font-size:3.3cqw">Type a message <small>(filtered before anyone sees it)</small></div>`,'<b>One-thumb wheel for emotes and phrases</b>Hold, slide, release. Typed chat stays available and filtered.','Why it helps: most lobby talk is three or four gestures. A wheel makes them instant, and it is safe by design.'),
+ unit(`${bg('gen/castle-library-1.jpg')}<div class="dim" style="opacity:.5"></div><div class="c" style="top:8cqw;bottom:8cqw;overflow:auto"><b class="t">The recommendation shelf</b><small>Books readers here have pinned or thrown your way.</small>${RECS.map((r,i)=>`<div class="rec"><img src="${B}book-thumbs-1/${r[0]}.jpg"><div><b>${r[1]}</b><br><small>${r[2]}</small></div><span class="btn ${pinned[i]?'g':''}" data-pin="${i}">${pinned[i]?'On your shelf':'Add to To read'}</span></div>`).join('')}<div class="rec"><div><b>Pin a book of your own</b><br><small>From your Have read shelf. One a week.</small></div><span class="btn g">Pin</span></div></div>`,'<b>Shared book recommendations</b>A shelf in every room. Throwing a book at someone offers it to them; pinning one shows it to the room.','Why it helps: people leave the hangout with something to read, which is the point of the app.'),
+ unit(`${bg('gen/view-shipyard.jpg')}<div class="tag" style="left:5cqw;top:6cqw">Book toss arena · round 2 of 3</div><div class="c" style="top:18cqw"><b class="t">Mess with each other</b><ul style="margin:1cqw 0;padding-left:5cqw"><li>Book toss: hit the targets, or your friends</li><li>Tag: the reader holding the cursed book is "it"</li><li>Hide and seek among the shelves</li><li>Ladder race to the top gallery</li><li>Dance-off, judged by the room</li></ul><small>Anyone can start one. Rounds last two to five minutes.</small></div><div class="c" style="bottom:6cqw;display:flex;gap:2cqw;align-items:center"><span>Maya started Tag</span><span class="btn" style="margin-left:auto">Join</span></div>`,'<b>Small games anyone can start</b>Short, silly, and built from things already in the room: books, ladders, shelves.','Why it helps: a room needs something to do in the first ten seconds, or people look around and leave.')].join('')}
+$('#rooms').addEventListener('click',e=>{const b=e.target.closest('[data-pin]');if(b){pinned[b.dataset.pin]=true;drawRooms()}});drawRooms();
+</script>
+</body>
+</html>

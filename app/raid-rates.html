@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Island Raid Rates</title>
+<style>
+:root{--bg:#f3ece1;--ink:#0f2a33;--muted:#4f6168;--card:#efe2c4;--line:#0f2a3333;--plum:#5e1150;--brass:#8a6a2a;--ok:#1f6b4f;--warn:#8a6100;--fire:#b4501f;--chip:#e6d6b2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1c24;--ink:#efe2c4;--muted:#a9b6b5;--card:#13303a;--line:#efe2c433;--plum:#d6a3c9;--brass:#e0b85c;--ok:#6fc59c;--warn:#e6b450;--fire:#f08a55;--chip:#1c3c47}}
+:root[data-theme="dark"]{--bg:#0b1c24;--ink:#efe2c4;--muted:#a9b6b5;--card:#13303a;--line:#efe2c433;--plum:#d6a3c9;--brass:#e0b85c;--ok:#6fc59c;--warn:#e6b450;--fire:#f08a55;--chip:#1c3c47}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Iowan Old Style",Palatino,Georgia,serif;line-height:1.2;margin:0 0 .4em}
+h1{font-size:34px}h2{font-size:24px;margin-top:8px}h3{font-size:18px}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 64px}
+.lead{color:var(--muted);max-width:720px;margin:0 0 22px}
+section{margin:34px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;counter-reset:s;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;position:relative;padding-top:38px}
+.steps li::before{content:counter(s);position:absolute;top:12px;left:18px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 13px/24px sans-serif;text-align:center}
+.steps p{margin:.2em 0 0;color:var(--muted);font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+ul.plain{margin:.3em 0 0;padding-left:1.1em}ul.plain li{margin:.25em 0}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--chip);margin-right:4px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);position:sticky;top:0;background:var(--card)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--card)}
+tr.step td{border-top:2px solid var(--brass)}
+tr.capped td{color:var(--muted)}
+td.up{color:var(--fire);font-weight:600}
+a{color:var(--plum)}
+a.play{font-weight:600;text-decoration:none;border:1px solid var(--plum);border-radius:99px;padding:2px 10px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+svg text{fill:var(--muted);font-size:11px}
+.note{font-size:14px;color:var(--muted)}
+.decide{border-left:4px solid var(--brass)}
+.toggle{float:right;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<button class="toggle" id="theme" type="button">Light or dark</button>
+<h1>Island raids: how they play and how hard they get</h1>
+<p class="lead">Every fifth Path level is an island held by the Burners. You land, save books from the fire, knock Burners out, read the key book, and leave with a relic. The numbers below come straight from the rules in <code>packages/core/src/island-raid.ts</code>, and a test fails if the game or this page drifts from them.</p>
+
+<section>
+<h2>One raid, start to finish</h2>
+<ol class="steps">
+<li class="card"><h3>Speed gate</h3><p>Before landing, read one short passage at your normal pace and press Done, then answer two questions without it. You land at the island's speed or 90% of your own best speed, whichever is lower, never under 150 words a minute, with at least <b id="gc">70</b>% right. Your first reading sets your best, so no island asks for a speed you have never reached.</p></li>
+<li class="card"><h3>Three goals</h3><p>Save the books (8 at level 5, 20 from level 50), knock out Burners (2 at level 5, 5 from level 45), and keep the key book. Pick your favourite topics on the start card; the key book is chosen from them and glows gold on the island.</p></li>
+<li class="card"><h3>Pull and carry</h3><p>Pull books from the pyres and pick up loose ones, up to three in your arms at once. E only picks up; G drops a book (on a phone, hold the round button). Carry them to your ship or the reading nook, the safe ground where you read. A Burner who catches you snatches the book in your hand and your armful spills.</p></li>
+<li class="card"><h3>Knock them out</h3><p>A thrown book stuns a Burner. Hit it again while it is dazed and it is knocked out, drops what it carries and leaves by boat. Wardens take one more hit. A Burner who has just shaken off a stun cannot be stunned again for 1.5 seconds. New Burners land by boat so the knockouts stay possible.</p></li>
+<li class="card"><h3>Read to keep</h3><p>At safe ground one quick question keeps your whole armful of ordinary books; a wrong answer puts one of them back on a pyre and you try again with the rest. The key book is a real reading test: a longer passage, then three questions without it, two right to keep it. Its speed counts towards your best.</p></li>
+<li class="card"><h3>Win or lose</h3><p>Win with all three goals done. If so many books burn that the rest cannot reach the goal, or the key book burns, the raid ends: "Nothing is lost for good: the island is still there, and so are you." From level 75 each island also brings fog, night, high wind or a high tide.</p></li>
+</ol>
+</section>
+
+<section class="grid2">
+<div class="card">
+<h3>What the Burners do</h3>
+<ul class="plain">
+<li>They guard, then chase you once they notice you carrying a book (after about a second, within about 14 to 17 m).</li>
+<li>If one stays within 1.5 m of you for two thirds of a second, it snatches your book and carries it to a pyre. You are pushed back.</li>
+<li>Each lit pyre burns one book every <b>burn time</b> seconds. A key book on a pyre burns only when it is the last one left there.</li>
+<li>A doused pyre is relit once a Burner stands at it for the <b>relight</b> time.</li>
+<li>From level 30, chasing Burners throw books back at you from 5 to 13 m away.</li>
+<li>The island never holds more than <b>most at once</b> Burners and Wardens, counting those leaving.</li>
+</ul>
+</div>
+<div class="card">
+<h3>Stars and relics</h3>
+<ul class="plain">
+<li><span class="tag">3 stars</span> no wrong answers, never caught, and at most half the books to save lost to the fire (10 of 20).</li>
+<li><span class="tag">2 stars</span> at most one wrong answer and at most two catches.</li>
+<li><span class="tag">1 star</span> anything else that wins.</li>
+<li>Each island holds three relics. A win opens a chest with one you do not have yet. The rarest one is only given for three stars, while plain ones remain.</li>
+<li>All three of an island's relics complete the set and unlock that island's item in the dressing room (a spyglass for Lighthouse Rock, a broadsword for Ember Peak, a goldendoodle for Doodle Park; the list is <code>RELIC_SET_ITEMS</code>).</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>How it rises</h2>
+<p class="note">Island levels 5 to 200. Difficulty stops rising at level 200, so endless voyages stay winnable.</p>
+<div class="card"><svg id="chart" viewBox="0 0 900 260" width="100%" role="img" aria-label="Gate speed, books to save and knockouts by level"></svg>
+<div class="legend"><span><i style="background:var(--plum)"></i>Speed to land for a reader with no best yet (words a minute, left scale)</span><span><i style="background:var(--fire)"></i>Books to save (right scale)</span><span><i style="background:var(--ok)"></i>Knockouts (right scale)</span></div></div>
+</section>
+
+<section>
+<h2>Every island, level by level</h2>
+<p class="note">Orange numbers went up at that island. A gold line marks a step in books needed. Play opens that island at that level (add <code>&amp;auto=1</code> to watch the automatic player).</p>
+<div class="tablewrap"><table id="rates"><thead><tr>
+<th>Level</th><th>Island</th><th>Speed to land</th><th>Books to save</th><th>Knockouts</th><th>Late island</th><th>Books in crates</th><th>Burners</th><th>Wardens</th><th>Most at once</th><th>Pyres</th><th>Burn time</th><th>Relight</th><th>Burner speed</th><th>Throw back</th><th>Hard passages</th><th></th>
+</tr></thead><tbody></tbody></table></div>
+<p class="note">Burn time: seconds for a lit pyre to destroy one book. Relight: seconds a Burner needs at a doused pyre. Burner speed: metres a second; you walk at 7.5. Hard passages: the share of passages drawn from the harder set. Speed to land is the island's own rule; a reader whose best is lower is asked 90% of that best instead, never under 150. Late island: fog (you see a short way), night (lanterns on the paths, a pool of light around you), wind (thrown books drift) or tide (one path floods and everyone wades). Books in crates: across the island's crates.</p>
+</section>
+
+<section class="card decide">
+<h2>Yours to decide</h2>
+<p class="note">Everything on this page was chosen for you on 2 December 2026, from your words ("save like 20 books ... knock out at least 5 ... 1 book that is the most important ... their most favorite topics ... good comprehension score"), so you could play it today. Each choice can be reversed by changing one rule in <code>island-raid.ts</code>.</p>
+<ul class="plain">
+<li><b>Books to save:</b> 8 at level 5, one more about every four levels, 20 from level 50.</li>
+<li><b>Knockouts:</b> 2 at level 5 rising to 5 by level 45; a knockout is a second hit on a dazed Burner (a third on a Warden). The other choice was three hits within one stun, which felt like button mashing.</li>
+<li><b>The key book:</b> one per island, from your topics, a longer passage and three questions, two right to keep it. Ordinary books stay one quick question.</li>
+<li><b>Carrying three books at once, read together:</b> added so 20 books do not mean 20 round trips, so one question keeps a whole armful, and so a second book is in your hand for the knockout throw. A level 50 raid takes the automatic player about 9 to 11 minutes.</li>
+<li><b>Three stars:</b> no wrong answers, never caught, and at most half the goal burned.</li>
+<li><b>Speed to land:</b> the lower of the island's speed (150 at level 5, 1.5 more a level, 450 at most) and 90% of your best, never under 150, with 70% right.</li>
+<li><b>Late islands:</b> from level 75, one of fog, night, wind or tide, picked by the level so everyone meets the same island.</li>
+<li><b>Relic set items:</b> one item per island, listed in <code>RELIC_SET_ITEMS</code>. Swap any of them.</li>
+</ul>
+</section>
+</main>
+<script>
+const NAMES={'lighthouse':'Lighthouse Rock','volcano':'Ember Peak','temple-ruins':'The Sunken Temple','stone-fort':'Fort Vellum','jungle-waterfall':'Mistfall Isle','rock-arch':'The Needle Eye','doodle-park':'Doodle Park','shipwreck':'Wreck Reef','twin-peaks':'The Two Sisters','observatory':'Stargazer Hill','windmill':"Miller's Rest",'pagoda':'Crane Crag','giant-tree':'The Elder Tree','skull-rock':'Skull Rock','ice':'Frostglass Isle','library-tower':'The Last Library','colossus':'The Reader of Bronze','market-harbour':'Lantern Harbour','stone-circle':'The Standing Pages','treasure':'Treasure Island'};
+const root=document.documentElement;
+document.getElementById('theme').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark'};
+const pct=x=>Math.round(x*100)+'%';
+fetch('raid-rates.json',{cache:'no-store'}).then(r=>r.json()).then(({gateMinComprehension,rows})=>{
+ document.getElementById('gc').textContent=gateMinComprehension;
+ const tb=document.querySelector('#rates tbody');
+ const MODN={fog:'Fog',night:'Night',wind:'Wind',tide:'Tide'};
+ const cols=[['gateWpm',v=>v],['booksToSave',v=>v],['knockouts',v=>v],['modifier',v=>v?MODN[v]:'none'],['crateStock',v=>v],['burners',v=>v],['wardens',v=>v],['maxOnIsland',v=>v],['pyres',v=>v],['burnSeconds',v=>v.toFixed(1)+' s'],['relightSeconds',v=>v.toFixed(1)+' s'],['burnerSpeed',v=>v.toFixed(2)],['throwback',v=>v?'yes':'no'],['hardPassageShare',pct]];
+ let prev=null;
+ for(const r of rows){
+  const tr=document.createElement('tr');
+  if(prev&&r.booksToSave!==prev.booksToSave&&r.level<=50)tr.className='step';
+  if(r.level>r.raidLevel)tr.classList.add('capped');
+  const cell=(t,cls)=>{const td=document.createElement('td');td.textContent=t;if(cls)td.className=cls;tr.appendChild(td)};
+  cell(r.level>r.raidLevel?r.level+' (as 200)':String(r.level));
+  cell(r.kind?NAMES[r.kind]||r.kind:'At sea');
+  for(const[k,f]of cols){const changed=prev&&r[k]!==prev[k]&&k!=='burnSeconds'&&k!=='relightSeconds'&&k!=='burnerSpeed'&&k!=='modifier';cell(String(f(r[k])),changed?'up':'')}
+  const td=document.createElement('td');
+  if(r.kind){const a=document.createElement('a');a.className='play';a.href='raid3d.html?kind='+encodeURIComponent(r.kind)+'&level='+r.level;a.textContent='Play';td.appendChild(a)}
+  tr.appendChild(td);tb.appendChild(tr);prev=r;
+ }
+ const pts=rows.filter(r=>r.level<=200);
+ const W=900,H=260,L=48,R=40,T=14,B=30,x=l=>L+(l-5)/(195)*(W-L-R),yw=v=>T+(1-(v-100)/(350))*(H-T-B),yb=v=>T+(1-v/20)*(H-T-B);
+ const svg=document.getElementById('chart');let s='';
+ for(const v of[150,250,350,450])s+=`<line x1="${L}" x2="${W-R}" y1="${yw(v)}" y2="${yw(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${yw(v)+4}" text-anchor="end">${v}</text>`;
+ for(const v of[0,5,10,15,20])s+=`<text x="${W-R+6}" y="${yb(v)+4}">${v}</text>`;
+ for(const l of[5,50,100,150,200])s+=`<text x="${x(l)}" y="${H-8}" text-anchor="middle">level ${l}</text>`;
+ const line=(f,col,step)=>{let d='';pts.forEach((r,i)=>{const X=x(r.level),Y=f(r);if(i===0)d+=`M${X},${Y}`;else if(step){d+=`H${X}V${Y}`}else d+=`L${X},${Y}`});return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`};
+ s+=line(r=>yw(r.gateWpm),'var(--plum)');
+ s+=line(r=>yb(r.booksToSave),'var(--fire)',true);
+ s+=line(r=>yb(r.knockouts),'var(--ok)',true);
+ svg.innerHTML=s;
+}).catch(()=>{document.querySelector('#rates tbody').innerHTML='<tr><td colspan="17">The rates file could not be read. Open this page from the local server.</td></tr>'});
+</script>
+</body>
+</html>
