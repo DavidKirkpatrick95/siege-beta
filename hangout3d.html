@@ -766,7 +766,7 @@ addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyQ')wheelClose(tr
 function jump(rep){if(P.sit)return standUp();LIB.jump(!!rep)}
 function togglePip(){pipPin=!pipPin;$('#meB').classList.toggle('on',pipPin);$('#meB').textContent=pipPin?'Hide me':'Look at me'}
 $('#meB').onclick=togglePip;
-$('#leave').onclick=()=>{try{window.parent.postMessage({type:'hangout-leave'},'*')}catch(e){}toast('Leaving the library')};
+$('#leave').onclick=()=>{if(window.parent===window){location.href='play.html';return}try{window.parent.postMessage({type:'hangout-leave'},'*')}catch(e){}toast('Leaving the library')};
 function nearBook(){let best=null,bd=2.6;for(const b of books){if(b.held||b.by||!b.rest)continue;const d=Math.hypot(b.m.position.x-P.x,b.m.position.z-P.z);if(d<bd&&Math.abs(b.m.position.y-P.y)<2.2){bd=d;best=b}}return best}
 let recBook=null;
 function recAnswer(yes){if(!recBook)return;const b=recBook;recBook=null;$('#rec').hidden=true;if(yes){{const q=RECS.findIndex(r=>r.t===b.title);if(q>=0)RECS.splice(q,1);RECS.unshift({t:b.title,who:b.rec&&b.rec.name?b.rec.name:'A reader',why:'Thrown your way'})}if(!P.shelf.includes(b.title))P.shelf.push(b.title);toast(b.title+' is on your To read shelf');log('You','added '+b.title+' to To read')}b.rec=null}
