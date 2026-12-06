@@ -731,7 +731,7 @@ window.AVATAR_KIT = (function () {
     if (id === 'curtain') { helmet(2.0, .09); nape(); fall(.46, true); fall(.28, true, 1.07); fringe(.22, 1.0, .42); }
     if (id === 'lob') { helmet(2.05, .09); nape(); fall(.24, false, 1.05); }
     if (id === 'half-up') { helmet(1.95, .06); nape(); fall(.4, false); fall(.26, false, 1.07); top(P(sph(.04, col), 0, cy + .1, cz - .1)); top(P(tor(.024, .007, C.red, TAU, { th: .5 }), 0, cy + .08, cz - .078, 1)); }
-    if (id === 'high-pony') { capm(.93, 1.5, 1.95); tail(0, cy + ry * .62, cz - rz * .86, .3, .5); }
+    if (id === 'high-pony') { capm(.93, 1.5, 1.95); if (hatted) tail(0, cy + .01, cz - rz * 1.14, .28, .5); else tail(0, cy + ry * .62, cz - rz * .86, .3, .5); }
     if (id === 'pony-bangs') { capm(.9, 1.5, 1.95); tail(0, cy + .01, cz - rz * 1.14, .26, .5); fringe(.24, 1.0, 0); }
     if (id === 'pigtails') { capm(.92, 1.5, 1.95); for (const sd of [1, -1]) tail(sd * rx * 1.04, cy - .045, cz - rz * .3, .2, .12, sd * .32); }
     if (id === 'space-buns') { capm(.93, 1.5, 2); for (const sd of [1, -1]) { top(P(sph(.044, col), sd * rx * .62, cy + ry * .98, cz - .01)); top(P(tor(.026, .007, C.red, TAU, { th: .5 }), sd * rx * .54, cy + ry * .78, cz - .01, PI / 2, 0, sd * .5)); } }
