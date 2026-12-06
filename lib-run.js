@@ -294,7 +294,7 @@ function derive(){RN.pts=R.boonPoints(RN.boons);const before=RN.pairs;RN.pairs=R
 const lt0=L.ltoast;L.ltoast=function(m,ms){if(/soot|relight|dark wing|reading test to/i.test(String(m)))return;return lt0.apply(this,arguments)};const s0=L.speed;L.speed=function(){const s=s0();return RN.ph==='wave'||RN.ph==='break'||RN.ph==='prep'?s*R.speedMultiplier(RN.pts.speed):s};
 function startRun(){L.qClose();Object.assign(RN,{ph:'prep',wave:0,clock:0,t:8,burned:0,burnedLast:0,quiet:0,press:0,hitsNow:0,dousing:null,douse:0});addShelves('start');for(const s of RN.shelves)showShelf(s);
  L.tp(0,0,25,Math.PI,RN.hunt?'They are coming for you.':'Hold the doors.');PAD.classList.add('on');HUD.hidden=false;RX.classList.add('on');AMM.style.display='block';hud();
- snd(()=>{for(let i=0;i<3;i++){L.note(587.3,i*.45,1.4,.4);L.note(880,i*.45+.02,1.1,.22)}});log('Siege','The endless siege began')}
+ snd(()=>{for(let i=0;i<3;i++){L.note(587.3,i*.45,1.4,.4);L.note(880,i*.45+.02,1.1,.22)}});log('Siege','The endless siege began');setTimeout(()=>{const a=L.ac&&L.ac();if(!a||a.state!=='running')toast('Tap the screen once to turn the sound on.')},1500)}
 function startWave(){RN.wave++;const plan=R.runWave(RN.wave,RN.extra);RN.extra=0;RN.queue=plan.raiders.map(r=>Object.assign({},r));RN.gap=plan.spawnGapSeconds;RN.wspeed=plan.speedMultiplier;RN.spawnT=.3;RN.ph='wave';RN.reads=0;RN.clean=true;
  if(L.qKind()==='runread'||L.qKind()==='runtitle')L.qClose();pop('Wave '+RN.wave);if(RN.wave===4||RN.wave===8)pop('They are harder to reach now',true);snd(()=>{L.note(392,0,.5,.4);L.note(311.1,.25,.8,.4)});hud()}
 function hostileN(){let n=0;for(const r of RN.raiders)if(hostile(r))n++;return n}
@@ -399,7 +399,7 @@ function shoot(){if(!_d){_d=new T.Vector3();_v=new T.Vector3();_r=new T.Vector3(
  const base=best?new T.Vector3(best.x-o.x,1.05+best.y-o.y,best.z-o.z).normalize():_d.clone(),n=Wp.spread,up=new T.Vector3(0,1,0),lift=Wp.gravity>0?.5*Wp.gravity*bdist/Wp.speed:0;
  for(let i=0;i<n;i++){const a=n>1?(i-(n-1)/2)*.11:0,v=base.clone().applyAxisAngle(up,a).multiplyScalar(Wp.speed);v.y+=lift;if(RN.proj.length>=64)RN.proj.shift();RN.proj.push({p:o.clone().addScaledVector(_d,.35),o:o.clone(),v,t:0,spin:Math.random()*6,w:RN.weapon,hit:new Set(),boom,out:true,trail:0})}
  if(launcher)launcher.kick=Math.min(.2,.05+Wp.knock*.014);RN.shake=Math.max(RN.shake,Wp.blast?.1:Wp.knock>6?.09:.025);
- snd(()=>{if(RN.weapon==='rocket'){L.noise(0,.3,400,120,.6);L.note(110,0,.2,.2)}else if(RN.weapon==='minigun')L.noise(0,.04,2600,1200,.22);else{L.noise(0,.07,900,260,.35);L.note(170,0,.07,.16)}});if(!boom&&!RN.ammo)startReload();hud()}
+ snd(()=>{if(RN.weapon==='rocket'){L.noise(0,.3,400,120,.6);L.note(110,0,.2,.2)}else if(RN.weapon==='minigun'){L.noise(0,.05,2600,1200,.45);L.note(140,0,.04,.35)}else{L.noise(0,.09,900,200,.9,1.1);L.note(98,0,.12,.7);L.noise(0,.03,3200,2200,.35)}});if(!boom&&!RN.ammo)startReload();hud()}
 function startReload(){if(RN.reload>0||RN.hopper<=0||RN.ammo>=RN.hopper)return;RN.reload=R.reloadSeconds(RN.pts.reach,WS().reload);snd(()=>L.noise(0,.1,1200,500,.25))}
 function explode(x,y,z,Wp,skip){L.dust(x,Math.max(.4,y),z,26,'#ffb060');L.dust(x,Math.max(.4,y)+.4,z,18,'#f4ecd8');L.dust(x,.6,z,12,'#d9a441');RN.shake=Math.max(RN.shake,.28);RN.stop=Math.max(RN.stop,.08);snd(()=>{L.noise(0,.5,500,90,.8);L.note(98,0,.4,.3)});
  for(const r of RN.raiders){if(!hostile(r)||r===skip)continue;const d=Math.hypot(r.x-x,r.z-z);if(d<Wp.blast)hitR(r,{x:(r.x-x)/(d||1),z:(r.z-z)/(d||1)},{breaks:Wp.breaks,knock:Wp.knock*(1-d/Wp.blast*.5)})}}

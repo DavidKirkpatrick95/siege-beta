@@ -3,7 +3,7 @@ const L=window.LIB;
 L.PTS=[];L.found=new Set();
 L.pt=o=>{L.PTS.push(Object.assign({lv:'g',reach:1.9,on:()=>true},o));return o};
 let AC=null,MG=null,WIND=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.8;MG.connect(AC.destination)}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=5;const cp=AC.createDynamicsCompressor();cp.threshold.value=-14;cp.knee.value=8;cp.ratio.value=5;cp.attack.value=.003;cp.release.value=.15;const lm=AC.createDynamicsCompressor();lm.threshold.value=-2;lm.knee.value=0;lm.ratio.value=20;lm.attack.value=.001;lm.release.value=.08;MG.connect(cp);cp.connect(lm);lm.connect(AC.destination)}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 addEventListener('pointerdown',()=>ac(),{passive:true});addEventListener('keydown',()=>ac());try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function unlockAudio(){const a=ac();if(!a)return;if(a.state!=='running'){try{a.resume()}catch(e){}}if(!unlockAudio.done){try{const b=a.createBuffer(1,1,22050),q=a.createBufferSource();q.buffer=b;q.connect(a.destination);q.start(0);unlockAudio.done=a.state==='running'}catch(e){}}}
 addEventListener('touchend',unlockAudio,{passive:true});addEventListener('click',unlockAudio,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}});
