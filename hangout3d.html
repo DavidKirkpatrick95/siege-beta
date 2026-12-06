@@ -61,7 +61,7 @@ p{margin:0 0 10px}
 #pad,#joy,#look,#bDash{display:none}
 body.phone #bDash{display:block;position:fixed;left:calc(max(30px,env(safe-area-inset-left)) + 26px);bottom:calc(146px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;padding:0;font-size:12px;background:#d9a441}
 body.phone #keys,body.phone .dk{display:none}
-body.phone #tip{bottom:14px}
+body.phone #tip{bottom:14px} body.phone #tip.act{pointer-events:auto;cursor:pointer;background:#d9a441;color:#0f2a33;border:2px solid #0f2a33;box-shadow:3px 3px 0 #0f2a33;padding:9px 18px;font-size:15px;max-width:60vw} body.phone #tip.act::first-letter{text-transform:uppercase} body.phone #tip.act:active{transform:translateX(-50%) translate(2px,2px);box-shadow:1px 1px 0 #0f2a33}
 body.phone #emo{bottom:auto;top:10px;width:372px;max-width:372px}
 body.phone #emo:not(.open){display:none}
 body.phone.chatting #emo{top:98px}
@@ -808,7 +808,7 @@ const tEnd=e=>{for(const t of e.changedTouches){if(t.identifier===tj.id)jUp();if
 if(phoneQ){addEventListener('mousedown',e=>{if(touch||e.target.closest(UI))return;if(e.clientX<innerWidth/2)jDown('m',e.clientX,e.clientY);else lDown('m',e.clientX,e.clientY)});
  addEventListener('mousemove',e=>{if(tj.id==='m')jMove(e.clientX,e.clientY);if(tl.id==='m')lMove(e.clientX,e.clientY)});
  addEventListener('mouseup',()=>{if(tj.id==='m')jUp();if(tl.id==='m')tl.id=null})}
-$('#bJump').onclick=()=>jump(false);$('#bDash').addEventListener('pointerdown',e=>{e.preventDefault();LIB.dash()});$('#bUse').onclick=()=>{if(LIB.food||LIB.modal()||hud.lib||!P.held)use();else throwBook()};$('#bJump').textContent='Jump';$('#bDance').onclick=()=>dance();
+$('#bJump').onclick=()=>jump(false);$('#bDash').addEventListener('pointerdown',e=>{e.preventDefault();LIB.dash()});$('#bUse').onclick=()=>{if(LIB.food||LIB.modal()||hud.lib||!P.held)use();else throwBook()};{const te=$('#tip');te.addEventListener('click',e=>{if(!te.classList.contains('act'))return;e.preventDefault();e.stopPropagation();$('#bUse').onclick()})}$('#bJump').textContent='Jump';$('#bDance').onclick=()=>dance();
 $('#eB').onclick=()=>$('#emo').classList.toggle('open');
 {const be=$('#bEmo');let sx=0,sy=0,tm=0,dn=false;be.addEventListener('pointerdown',e=>{dn=true;sx=e.clientX;sy=e.clientY;try{be.setPointerCapture(e.pointerId)}catch(q){}tm=setTimeout(()=>{if(dn)wheelOpen()},230)});
  be.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!wheelOn&&Math.hypot(dx,dy)>14){clearTimeout(tm);wheelOpen()}if(wheelOn)wheelMove(dx*1.4,dy*1.4)});
@@ -1045,7 +1045,7 @@ function step(now){const ts=performance.now(),dt=Math.max(0,Math.min(.05,(now-la
  if(mq&&frames%2===1&&FRU.intersectsObject(mirrorM)){if(!selfAv.group.visible){selfAv.update(selfAv.acc);selfAv.acc=0}renderMirror()}
  if(frames%3===0){pickUse();if(panelK&&!nearInter())closePanel()}const n=hud.near,ph=isPhone(),tip=!P.on?'':LIB.tip(ph)?LIB.tip(ph).trim():P.sit?(ph?'Stand to leave your seat':'E: stand up'):P.held&&hud.seat?(ph?'Sit down with ':'E: sit down with ')+P.held.title:P.held?(ph?'Throw '+P.held.title+', or carry it around':'Click: throw '+P.held.title+'. E: put it down'):n?(ph?'Grab ':'E: grab ')+n.title:hud.it&&!panelK?(ph?'Open ':'E: open ')+hud.it.label:P.sit?(ph?'Stand to leave your seat':'E: stand up'):hud.seat?(ph?'Sit down here':'E: sit down'):md<3.2&&P.x<mirrorW.x&&LIB.mirOn?'That is you in the mirror':'';
  if(tip!==hud.tip){hud.tip=tip;tipE.textContent=tip}
- const ul=LIB.useLabel()||(P.sit&&!P.held?'Stand':P.held?'Throw':n?'Grab':hud.it?'Open':P.sit?'Stand':hud.seat?'Sit':'Grab'),hot=!!(P.held||n||hud.it||hud.seat||P.sit||hud.lib||LIB.food);if(ul!==hud.use){hud.use=ul;bUse.textContent=ul}if(hot!==hud.hot){hud.hot=hot;bUse.classList.toggle('hot',hot)}
+ const ul=LIB.useLabel()||(P.sit&&!P.held?'Stand':P.held?'Throw':n?'Grab':hud.it?'Open':P.sit?'Stand':hud.seat?'Sit':'Grab'),hot=!!(P.held||n||hud.it||hud.seat||P.sit||hud.lib||LIB.food);if(ul!==hud.use){hud.use=ul;bUse.textContent=ul}if(hot!==hud.hot){hud.hot=hot;bUse.classList.toggle('hot',hot)}tipE.classList.toggle('act',hot&&!!tip);
  layoutTags();const tr=performance.now();if(P.on||!HANG.shown){if(!HANG.shown){warm();HANG.shown=1;setTimeout(()=>{$('#go').disabled=false},0)}renderer.render(scene,cam)}const te=performance.now();HANG.renMs+=(te-tr-HANG.renMs)*.05;HANG.simMs+=(tr-ts-HANG.simMs)*.05}
 function warm(){const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});try{renderer.compile(scene,cam);pipR.compile(pipS,pipCam)}catch(e){console.warn('Shader warm-up skipped')}for(const o of hid)o.visible=false}
 HANG.renMs=0;HANG.simMs=0;HANG.step=step;Object.assign(HANG,{game:G,gameStart,gameEnd,openPanel,closePanel,recs:RECS,inter:INTER,wheelOpen,wheelMove,wheelClose,gl2:GL2});Object.assign(HANG,{acts:ACTS,floorH,findPath,self:selfAv,pet,canGo});
@@ -1062,6 +1062,6 @@ $('#go').disabled=true;
 function loop(now){if(Q.prev&&P.on)quality(now-Q.prev);Q.prev=now;step(now);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script>
 <script>document.getElementById('rotHint').addEventListener('click',()=>document.body.classList.add('rotok'))</script>
-<script>(function(){const keep=t=>t&&t.closest&&t.closest('button,input,textarea,a,[data-q],#qm');for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});document.addEventListener('touchstart',e=>{if(e.touches.length>1&&!keep(e.target))e.preventDefault()},{passive:false});document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});let lastEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastEnd<350&&!keep(e.target))e.preventDefault();lastEnd=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false})})()</script>
+<script>(function(){const keep=t=>t&&t.closest&&t.closest('button,input,textarea,a,[data-q],#qm,#tip,#rbuild');for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});document.addEventListener('touchstart',e=>{if(e.touches.length>1&&!keep(e.target))e.preventDefault()},{passive:false});document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});let lastEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastEnd<350&&!keep(e.target))e.preventDefault();lastEnd=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false})})()</script>
 </body>
 </html>
