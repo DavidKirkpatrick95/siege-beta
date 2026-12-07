@@ -416,7 +416,7 @@ function reform(r){const dropped=r.carry;r.st='turn';r.t=R.RUN_TURN_SECONDS;r.fx
  if(r.kind==='captain')pop('The Captain is reading');hud()}
 let _d=null,_v=null,_r=null;
 function bonkTarget(){let best=null,bd=R.RUN_BONK_RANGE_M;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);for(const r of RN.raiders){if(!hostile(r))continue;const dx=r.x-P.x,dz=r.z-P.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/(d||1)>.4){bd=d;best=r}}return best}
-function shoot(){if(!_d){_d=new T.Vector3();_v=new T.Vector3();_r=new T.Vector3()}RN.idle=0;const Wp=WS();
+function shoot(){if(L.riding)return;if(!_d){_d=new T.Vector3();_v=new T.Vector3();_r=new T.Vector3()}RN.idle=0;const Wp=WS();
  const b=bonkTarget();if(b){RN.fireCd=.45;const d=Math.hypot(b.x-P.x,b.z-P.z)||1;hitR(b,{x:(b.x-P.x)/d,z:(b.z-P.z)/d},{bonk:true});if(launcher)launcher.swing=.32;snd(()=>L.noise(0,.12,500,180,.6));pop('Bonk',true);return}
  const boom=Wp.returnAt>0;if(boom){if(RN.proj.some(q=>q.boom))return}else{if(RN.reload>0)return;if(RN.ammo<=0){startReload();return}}
  if(Wp.spinUp>0&&RN.spin<Wp.spinUp)return;
@@ -736,7 +736,7 @@ function fogSetup(){if(QS.get('fog')==='0'){FC.off=true;return}_lk2=new T.Vector
   if(o.isInstancedMesh){const n=o.count;if(!n)return;const lo=new T.Vector3(1e9,1e9,1e9),hi=new T.Vector3(-1e9,-1e9,-1e9);for(let i=0;i<n;i++){o.getMatrixAt(i,m4);pv.setFromMatrixPosition(m4);lo.min(pv);hi.max(pv)}const c=lo.clone().add(hi).multiplyScalar(.5);const r=(lo.distanceTo(hi)/2+gr)*o.matrixWorld.getMaxScaleOnAxis();if(!(r<40))return;FC.list.push({o,r,c,hid:false});return}
   const r=gr*o.matrixWorld.getMaxScaleOnAxis();if(!(r<15))return;FC.list.push({o,r,c:g.boundingSphere.center,hid:false})})}
 function fogLevel(){const ph=phone();U.uFD.value.set(ph?10:16,ph?48:80,ph?1:.92);FC.far=(ph?48:80)+6}
-function fogCull(dt){if(FC.off||!FC.list.length)return;FC.t-=dt;if(FC.t>0)return;FC.t=.2;fogLevel();const cp=cam.getWorldPosition(_lk2),v=_fcv;for(const it of FC.list){v.copy(it.c).applyMatrix4(it.o.matrixWorld);const hide=v.distanceTo(cp)-it.r>FC.far;if(hide!==it.hid){it.hid=hide;if(hide)it.o.layers.set(5);else it.o.layers.set(0)}}}
+function fogCull(dt){if(FC.off||!FC.list.length)return;if(L.riding){if(!FC.rd){FC.rd=1;for(const it of FC.list)if(it.hid){it.hid=false;it.o.layers.set(0)}}return}if(FC.rd){FC.rd=0;FC.t=0}FC.t-=dt;if(FC.t>0)return;FC.t=.2;fogLevel();const cp=cam.getWorldPosition(_lk2),v=_fcv;for(const it of FC.list){v.copy(it.c).applyMatrix4(it.o.matrixWorld);const hide=v.distanceTo(cp)-it.r>FC.far;if(hide!==it.hid){it.hid=hide;if(hide)it.o.layers.set(5);else it.o.layers.set(0)}}}
 let _lk2=null,_fcv=null;
 function init(){_pv=new T.Vector3();_dv=new T.Vector3();cA=new T.Color();cB=new T.Color();_lk=new T.Vector3();AREAS=AR();buildRaiders();buildGates();buildBars();buildShelves();buildBox();buildHatches();buildLauncher();try{buildProps()}catch(e){console.warn(e)}regrid();try{grid()}catch(e){}try{fogSetup()}catch(e){FC.off=true}
  for(const p of L.PTS||[]){try{const s=String(p.label&&p.label());if(/alarm bell|siege is on/.test(s))p.on=()=>false}catch(e){}}
@@ -773,7 +773,7 @@ const u0=L.update;L.update=function(dt){u0(dt);if(!titled&&P.on&&!L.modal()){tit
  if(launcher){const Wp=WS();launcher.kick=Math.max(0,launcher.kick-d*.9);launcher.swing=Math.max(0,launcher.swing-d);launcher.swap=Math.max(0,launcher.swap-d);const rl=RN.reload>0?Math.sin(Math.min(1,1-RN.reload/Math.max(.01,R.reloadSeconds(RN.pts.reach,Wp.reload)))*Math.PI):0,sw=launcher.swing>0?Math.sin((1-launcher.swing/.32)*Math.PI):0;
   launcher.g.position.set(.32-sw*.18,-.27-launcher.swap*.5,-.62+launcher.kick-sw*.15);launcher.g.rotation.set(launcher.kick*1.4+rl*.5-sw*.9,sw*.6,rl*.3+sw*.8);
   if(Wp.spinUp>0){const a=launcher.acc.minigun;if(a)a.rotation.z+=d*RN.spin*40}
-  const f=RN.reload>0||Wp.hopper<=0?0:RN.ammo/Math.max(1,RN.hopper);launcher.hb.forEach((m,i)=>m.visible=Wp.hopper<=0?false:i<Math.ceil(f*6));launcher.g.visible=RN.ph!=='down'}
+  const f=RN.reload>0||Wp.hopper<=0?0:RN.ammo/Math.max(1,RN.hopper);launcher.hb.forEach((m,i)=>m.visible=Wp.hopper<=0?false:i<Math.ceil(f*6));launcher.g.visible=RN.ph!=='down'&&!L.riding}
  if(RN.shake>0){RN.shake=Math.max(0,RN.shake-dt*1.6);const a=RN.shake*.12;cam.position.x+=(Math.random()-.5)*a;cam.position.y+=(Math.random()-.5)*a;cam.position.z+=(Math.random()-.5)*a}
  hudT-=dt;if(hudT<=0){hudT=.2;hud()}};
 })();
