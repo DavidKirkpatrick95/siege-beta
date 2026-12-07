@@ -37,7 +37,7 @@ L.buildTower=function(){
  L.circ('t',CX,CZ,5.6,'towerT');
  const ta=5.55,tx=CX+Math.cos(ta)*2.9,tz=CZ+Math.sin(ta)*2.9;L.TELE={x:tx,z:tz};L.TCOL.push({x:tx,z:tz,r:.55});
  into(TT.inner,()=>at(tx,0,tz,0,()=>{for(let i=0;i<3;i++){const a=i*2.09;box(.07,1.3,.07,Math.sin(a)*.4,22.6,Math.cos(a)*.4,C.woodD,0,a,.3)}cyl(.12,.17,2.4,0,23.6,-.5,C.gold,0,10,-1.1,0,0);cyl(.19,.19,.3,0,24.05,-1.45,C.ink,0,10,-1.1,0,0)}));
- const pa=4.45;L.TPORT={x:CX+Math.cos(pa)*4.05,z:CZ+Math.sin(pa)*4.05,yaw:Math.atan2(-Math.cos(pa),-Math.sin(pa))};
+ const pa=6.1;L.TPORT={x:CX+Math.cos(pa)*4.05,z:CZ+Math.sin(pa)*4.05,yaw:Math.atan2(-Math.cos(pa),-Math.sin(pa))};
  {const x=L.TPORT.x,z=L.TPORT.z,yw=L.TPORT.yaw;for(const sd of[-1,1])L.TCOL.push({x:x+Math.cos(yw)*.85*sd,z:z-Math.sin(yw)*.85*sd,r:.22})}
  into(L.R.overlook.shell,()=>{for(const s of STEPS)box(.9,.55,.9,s[0],.27,s[1],C.stoneL,1)});into(L.R.curators.inner,()=>{box(1.4,.03,25,35.4,.016,-64.5,C.red);box(1.5,.02,25.1,35.4,.008,-64.5,C.gold)});
  L.label(L.plaque('The Tower','climb the spiral stair to the top'),35.95,4.5,-77.95,0,1,2.6,.5);
