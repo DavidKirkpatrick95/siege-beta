@@ -12,7 +12,7 @@ const PATH=[[PERCH.x,PERCH.y,PERCH.z],[30,27,-122],[62,36,-140],[118,46,-118],[1
 function rand(seed){let s=seed%2147483646+1;return()=>(s=s*16807%2147483647)/2147483647}
 const ROCK=['#6b6f6a','#5a605d','#7a7d74','#4d5452','#85827a','#636a66'],MOSS=['#6f7d5c','#7c8a63','#65734f'];
 function rock(rnd,x,y,z,r,top){const g=new T.DodecahedronGeometry(1,0);g.scale(r*(.8+rnd()*.5),r*(.75+rnd()*.9),r*(.8+rnd()*.5));
- put(CUR,g,top&&rnd()<.35?MOSS[Math.floor(rnd()*MOSS.length)]:ROCK[Math.floor(rnd()*ROCK.length)],0,x,y,z,rnd()*3,rnd()*6.3,rnd()*3,0)}
+ const col=top&&rnd()<.35?MOSS[Math.floor(rnd()*MOSS.length)]:ROCK[Math.floor(rnd()*ROCK.length)],rx=rnd()*3,ry=rnd()*6.3,rz=rnd()*3;if(L.rockOK&&!L.rockOK(x,y,z,r))return;put(CUR,g,col,0,x,y,z,rx,ry,rz,0)}
 const KEEP=[[12,-86,10.5],[39,-83,8.5]];
 function crag(low){const rnd=rand(41);const pts=[[-62,-81],[60,-81],[60,-36],[22,-36],[22,12],[60,12],[60,112],[-62,112],[-62,-30],[-50,-30],[-50,-62],[-62,-62],[-62,-81]];
  const lv=low?[[-3,1.5,5.5],[-22,7,9.5],[-46,15,13],[-70,24,16]]:[[-2,1.2,4.6],[-11,4,7],[-23,8,9],[-37,13,11],[-53,19,13],[-71,26,15],[-90,34,17]];
@@ -21,7 +21,7 @@ function crag(low){const rnd=rand(41);const pts=[[-62,-81],[60,-81],[60,-36],[22
    if(y>-12&&KEEP.some(k=>Math.hypot(x-k[0],z-k[1])<k[2]))continue;if(y>-8&&Math.abs(x)<5&&z>108)continue;rock(rnd,x,y+(rnd()-.5)*3,z,r,y>-14)}}}
  for(let k=0;k<(low?6:10);k++){const y=-2-k*9.5,r=5.5+k*1.7,n=low?5:7;for(let j=0;j<n;j++){const a=j/n*6.283+rnd()*.6,o=r*.55+rnd()*2;rock(rnd,Math.cos(a)*o,y,BRIDGE.pz+Math.sin(a)*o,r*.75,k<2)}}}
 function bridge(){const st='#b9ab8a',stL=C.stoneL,len=BRIDGE.z1-BRIDGE.z0,mz=(BRIDGE.z0+BRIDGE.z1)/2;
- box(6.4,1.2,len,0,-.6,mz,st,1);for(const sx of[-3.05,3.05]){box(.5,1.1,len,sx,.55,mz,st,1);box(.66,.16,len,sx,1.18,mz,stL)}
+ box(6.4,1.2,len,0,-.6,mz,st,1);const GP=L.bridgeGap;for(const sx of[-3.05,3.05])for(const [za,zb] of(GP&&sx<0?[[BRIDGE.z0,GP[0]],[GP[1],BRIDGE.z1]]:[[BRIDGE.z0,BRIDGE.z1]])){box(.5,1.1,zb-za,sx,.55,(za+zb)/2,st,1);box(.66,.16,zb-za,sx,1.18,(za+zb)/2,stL)}
  for(const z of[BRIDGE.p1,BRIDGE.p2]){box(5.6,80,5.6,0,-41,z,st,1);box(6.4,1,6.4,0,-1.7,z,stL)}
  const arch=(z0,z1)=>{const R=(z1-z0)/2,cz=(z0+z1)/2;for(const sx of[-2.6,2.6])put(CUR,new T.TorusGeometry(R,1.15,4,24,Math.PI),stL,1,sx,-1.3-R,cz,0,Math.PI/2,0,0)};
  arch(BRIDGE.p1+2.8,BRIDGE.p2-2.8);arch(BRIDGE.z0+1,BRIDGE.p1-2.8);arch(BRIDGE.p2+2.8,BRIDGE.z1);
