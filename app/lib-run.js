@@ -617,7 +617,7 @@ function endWave(){RN.burnedLast=RN.burned;RN.burned=0;RN.press=0;RN.dousing=nul
  if(!RN.hunt&&R.runOver(RN.hearts,RN.winds,t.kept,t.start)==='library'){endRun('library');return}hud()}
 let RD=null;
 let PK=null;
-const coverOf=id=>{const c=window.SIEGE_COVERS&&window.SIEGE_COVERS[id];return typeof c==='string'&&/^https:\/\/(covers\.openlibrary\.org|books\.google\.com)\//.test(c)?c:null};
+const coverOf=id=>{const c=window.SIEGE_COVERS&&window.SIEGE_COVERS[id];return typeof c==='string'?c:null};
 function pickerCards(){const allow=new Set(PK.ids),ids=R.searchBooks(BK.filter(b=>allow.has(b.id)),PK.q,PK.t);if(!ids.length)return `<p class="runk">No book matches "${esc(PK.q)}". Try a title, an author or a topic.</p>`;
  return ids.map(id=>{const b=bookOf(id),n=Math.max(0,Math.floor(+(ST.seen&&ST.seen[id])||0)),i=BK.findIndex(q=>q.id===id),run=RN.readRun.includes(id);
   return `<button class="bkc" data-q="b:${esc(id)}"><i style="background:${BOOKCOL[(i*3+1)%BOOKCOL.length]}"><u>${esc(b.title)}</u>${coverOf(id)?`<img src="${esc(coverOf(id))}" alt="" loading="lazy" onerror="this.remove()">`:''}</i><b>${esc(b.title)}</b><span>${esc(b.author)}</span><em>${esc(R.topicOf(id)||'')}${run?' · read this run':n?' · read '+n+(n>1?' times':' time'):''}</em></button>`}).join('')}
