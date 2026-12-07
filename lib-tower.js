@@ -22,11 +22,7 @@ L.buildTower=function(){
   for(let k=0;k<24;k++){const m=(k+.5)/24*TWO,off=((m-L.TH0)%TWO+TWO)%TWO;if(off>TWO-L.TGAP-.08)continue;at(CX,0,CZ,-m,()=>box(4.95,.4,2*4.95*Math.sin(Math.PI/24)+.1,2.47,21.8,0,'#e3d6b4',2))}
   for(let k=0;k<28;k++){const a0=k/28*TWO,m=a0+Math.PI/28,x=CX+Math.cos(m)*5.25,z=CZ+Math.sin(m)*5.25,l=2*5.65*Math.sin(Math.PI/28)+.06,door=Math.abs(Math.atan2(Math.sin(m-2.25),Math.cos(m-2.25)))<.36;
    at(x,0,z,-m+Math.PI/2,()=>{if(door){box(l,19.3,.8,0,3.6+9.65,0,'#c2b391',1)}else box(l,22.9,.8,0,11.45,0,'#c2b391',1);box(l+.02,.12,.95,0,22.9,0,C.stoneL);if(k%2===0)box(l*.92,.55,.8,0,23.18,0,'#c2b391',1);box(l+.04,.4,.9,0,8,0,C.stoneL);box(l+.04,.4,.9,0,15.5,0,C.stoneL)})}
-  const o=new T.Object3D();for(let k=0;k<6;k++){const a=k*Math.PI/6;for(let i=0;i<8;i++){for(const sg of[1,-1]){const b0=i*Math.PI/16,b1=(i+1)*Math.PI/16,p0=new T.Vector3(CX+sg*Math.cos(a)*5*Math.cos(b0),23+4.6*Math.sin(b0),CZ+sg*Math.sin(a)*5*Math.cos(b0)),p1=new T.Vector3(CX+sg*Math.cos(a)*5*Math.cos(b1),23+4.6*Math.sin(b1),CZ+sg*Math.sin(a)*5*Math.cos(b1));
-   o.position.copy(p0).add(p1).multiplyScalar(.5);o.lookAt(p1);o.updateMatrix();putM(CUR,new T.BoxGeometry(.14,.14,p0.distanceTo(p1)+.04),C.gold,0,o.matrix,1)}}}
-  tor(5,.12,CX,23,CZ,C.gold,Math.PI/2);cyl(1.3,1.3,2.4,CX,28.7,CZ,C.gold,0,10);for(let k=0;k<8;k++){const a=k*Math.PI/4;box(.12,2.4,.12,CX+Math.cos(a)*1.32,28.7,CZ+Math.sin(a)*1.32,C.ink)}
-  cyl(1.8,1.8,.3,CX,30,CZ,C.ink,0,10);put(CUR,new T.ConeGeometry(1.9,15,10),C.red,0,CX,37.6,CZ,0,0,0,1);sph(.55,CX,45.4,CZ,C.gold);box(.12,4.6,.12,CX,47.6,CZ,C.ink);box(4,1.9,.08,CX+2.02,48.7,CZ,C.red);box(4,.3,.09,CX+2.02,48.1,CZ,C.gold);box(.5,.5,.1,CX+3.6,48.7,CZ,C.gold)});
- glow(CX,28.7,CZ,9,.75);
+  });
  {const p=[],c=[];for(let lv=0;lv<5;lv++)for(let k=0;k<4;k++){const a=k*Math.PI/2+lv*.6+.3,y=4+lv*3.6,r=5.67,cx=CX+Math.cos(a)*r,cz=CZ+Math.sin(a)*r,tx=-Math.sin(a)*.35,tz=Math.cos(a)*.35;
    const q=[[cx-tx,y,cz-tz],[cx+tx,y,cz+tz],[cx+tx,y+1.3,cz+tz],[cx-tx,y+1.3,cz-tz]];for(const i of[0,1,2,0,2,3])p.push(...q[i])}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));const m=new T.Mesh(g,new T.MeshBasicMaterial({color:'#ffd27a',side:T.DoubleSide}));L.addS(W,m)}
