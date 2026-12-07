@@ -58,6 +58,7 @@ L.rideProgress=progress;
 function showWorld(on){if(on){L.vis=new Set(['EXT','PAN']);L.ext=true;L.cur='ride';for(const id in L.R){const q=L.R[id];if(id==='world'){q.sm.forEach(m=>m.visible=true);continue}q.sm.forEach(m=>m.visible=q.lv==='g');q.im.forEach(m=>m.visible=false)}(L.hallShell||[]).forEach(m=>m.visible=true);(L.hallInner||[]).forEach(m=>m.visible=false);L.PANO.forEach(m=>m.visible=true);L.pd=true}
  RD.only.forEach(m=>m.visible=on)}
 
+L.showWorld=showWorld;
 function startRide(){if(RD.on)return;RD.fade.classList.add('on');L.busy=true;setTimeout(()=>{RD.save={x:P.x,y:P.y,z:P.z,ey:P.ey,yaw:P.yaw,pitch:P.pitch};RD.on=true;RD.ending=false;RD.t=0;RD.bank=0;L.riding=true;document.body.classList.add('riding');
   RD.hid=cam.children.filter(o=>o.visible);RD.lk.yaw=0;RD.lk.pitch=0;RD.lk.idle=9;RD.lk.ly=P.yaw;P.pitch=0;if(RD.riderMesh)RD.riderMesh.visible=true;RD.hid.forEach(o=>o.visible=false);RD.far0=cam.far;cam.far=Math.max(cam.far,3200);cam.updateProjectionMatrix();showWorld(true);
   RD.curve.getTangentAt(0,RD.prev);setTimeout(()=>{RD.fade.classList.remove('on');L.busy=false},120)},360)}

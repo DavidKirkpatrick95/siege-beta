@@ -7,7 +7,7 @@ main{max-width:900px;width:100%;padding:24px;box-sizing:border-box}
 .lv{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d9a441}
 h1{font:700 34px/1.15 Georgia,serif;margin:4px 0 6px}
 p.lead{margin:0 0 20px;opacity:.9}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
 .opt{display:flex;flex-direction:column;width:100%;box-sizing:border-box;text-align:left;text-decoration:none;color:#0f2a33;background:#efe2c4;border:3px solid #0f2a33;border-radius:18px;padding:0;overflow:hidden;box-shadow:0 0 0 3px #efe2c4;cursor:pointer;font:inherit;transition:transform .18s ease,box-shadow .18s ease}
 .opt:hover,.opt:focus-visible{transform:translateY(-3px);box-shadow:0 0 0 3px #d9a441,0 14px 30px rgba(0,0,0,.35);outline:none}
 .pic{position:relative;aspect-ratio:16/9;overflow:hidden;border-bottom:3px solid #0f2a33;background:#0f2a33}
@@ -30,10 +30,11 @@ ul{margin:8px 0 0;padding-left:18px;font-size:14px}
 <body><main>
 <section id="s1">
 <div class="lv">Beta</div><h1>The castle library</h1>
-<p class="lead">Two ways to play. Pick one.</p>
+<p class="lead">Three ways in. Pick one.</p>
 <div class="opts">
 <button class="opt" data-mode="explore"><div class="pic"><img src="https://davidkirkpatrick95.github.io/siege-beta/chooser/explore.jpg" alt="Riding the dragon over the castle and the valley below" style="--o:30% 70%;--dx:-2%;--dy:1%"><div class="tag">Calm</div></div><div class="body"><b>Explore the castle</b><span>Walk the library at your own pace with no enemies. Pass a short reading test to open each room, climb the tower, and wake the dragon.</span><div class="go">Explore</div></div></button>
 <button class="opt" data-mode="waves"><div class="pic"><img src="https://davidkirkpatrick95.github.io/siege-beta/chooser/waves.jpg" alt="A doom scroller staring at its phone in the library" style="--o:50% 45%;--dx:1%;--dy:1%"><div class="tag">Action</div></div><div class="body"><b>Wave battles</b><span>Doom scrollers are coming for the books. Hit them with books to turn them into readers, and read between waves to get stronger.</span><div class="go">Fight</div></div></button>
+<button class="opt" data-mode="fly"><div class="pic"><img src="https://davidkirkpatrick95.github.io/siege-beta/chooser/fly.jpg" alt="The castle on its cliff from high above, the city in three walled steps" style="--o:45% 40%;--dx:-1%;--dy:1%"><div class="tag">Look</div></div><div class="body"><b>Fly over the map</b><span>No game, no reading. Fly a free camera anywhere: the castle, the city on the cliff, the valley and the port.</span><div class="go">Fly</div></div></button>
 </div>
 <p class="foot">The first load takes a few seconds while the castle is built.</p>
 </section>
@@ -58,7 +59,7 @@ function track(ev,props){var p={visit:visit,device_guess:phone?'phone':'computer
  try{if(!(navigator.sendBeacon&&navigator.sendBeacon(PH_HOST+'/capture/',new Blob([body],{type:'text/plain'}))))fetch(PH_HOST+'/capture/',{method:'POST',body:body,keepalive:true,headers:{'Content-Type':'text/plain'}})}catch(e){}}
 function click(target,props){if(first){first=false;var f={first_click:target};for(var k in props)f[k]=props[k];track('chooser_first_click',f)}track('chooser_click',Object.assign({target:target},props||{}))}
 track('chooser_view',{hash:location.hash.slice(1)});
-var M={explore:{label:'Explore the castle',url:'hangout3d.html?mode=siege&explore=1&bots=0',pc:'E to read at a gate or the tower door',ph:'Read appears in the middle at a gate or a shelf'},waves:{label:'Wave battles',url:'hangout3d.html?mode=siege&bots=0',pc:'Click to shoot, E to read and rebuild',ph:'Fire and Jump; Read and Rebuild appear in the middle when you need them'}},cur=null;
+var M={explore:{label:'Explore the castle',url:'hangout3d.html?mode=siege&explore=1&bots=0',pc:'E to read at a gate or the tower door',ph:'Read appears in the middle at a gate or a shelf'},waves:{label:'Wave battles',url:'hangout3d.html?mode=siege&bots=0',pc:'Click to shoot, E to read and rebuild',ph:'Fire and Jump; Read and Rebuild appear in the middle when you need them'},fly:{label:'Fly over the map',url:'hangout3d.html?mode=siege&explore=1&bots=0&tier=1&fly=1',pc:'Space to rise, C to sink, Shift to go fast',ph:'Up and Down buttons on the right'}},cur=null;
 function show(mode){var m=M[mode];cur=mode;document.getElementById('s1').hidden=true;document.getElementById('s2').hidden=false;document.getElementById('mLabel').textContent=m.label;document.getElementById('pc').href=m.url+extra;document.getElementById('ph').href=m.url+'&phone=1'+extra;document.getElementById('pcAct').textContent=m.pc;document.getElementById('phAct').textContent=m.ph;['pc','ph'].forEach(function(id){document.getElementById(id).classList.remove('best');document.getElementById(id+'Tag').hidden=true});document.getElementById(phone?'ph':'pc').classList.add('best');document.getElementById(phone?'phTag':'pcTag').hidden=false;if(location.hash!=='#'+mode)history.pushState(null,'','#'+mode)}
 function home(){cur=null;document.getElementById('s1').hidden=false;document.getElementById('s2').hidden=true}
 Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'),function(b){b.addEventListener('click',function(){var m=b.getAttribute('data-mode');click('mode:'+m,{mode:m});show(m)})});
