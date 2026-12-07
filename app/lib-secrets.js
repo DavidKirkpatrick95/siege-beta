@@ -80,7 +80,7 @@ L.updateSecrets=function(dt){if(L.cool>0)L.cool-=dt;if(L.wake3>0)L.wake3-=dt;if(
  if(vaultT>0){if(!(L.vaultHold&&L.vaultHold()))vaultT-=dt;S.vop.want=1;if(vaultT<=0){L.vaultDoorSeg.off=false;L.ltoast('The vault rolls shut.',2500)}}else if(S.vop)S.vop.want=0;
  for(const p of PORT){if(p.o){p.o.tick(tt);const sw=p.o.group.children[2];const awake=!p.sec||L.wake3>0;if(sw)sw.visible=awake}
   const plv=p.y<-3?'u':p.y>15?'t':'g';if(plv!==lv||L.busy||L.cool>0)continue;if(Math.abs(P.y-p.y)>1.2||Math.hypot(P.x-p.x,P.z-p.z)>.6)continue;
-  if(p.sec&&!(L.wake3>0)){L.cool=1.5;toast('The portal is asleep. Something in the stacks wakes it.');continue}if(!p.to){L.cool=1.5;toast('The garden opens soon.');continue}
+  if(p.sec&&!(L.wake3>0)){L.cool=1.5;toast('The portal is asleep. Something in the stacks wakes it.');continue}if(!p.to){L.cool=1.5;toast('The garden opens soon.');continue}if(L.portalBlocked&&L.portalBlocked(p.to)){L.cool=1.5;toast('The Observatory portal stays dark until you read at the tower door.');continue}
   const q=p.to,[ex,ez,yw]=exitOf(q);L.cool=1.8;L.ac();L.note(660,0,.6,.35);L.note(990,.1,.6,.3);L.tp(ex,q.y,ez,yw,'Through the portal to '+q.name+'.');log('You','stepped through portal '+p.n)}
  for(const b of BEAC){const d=Math.hypot(b.x-P.x,b.z-P.z),vis=b.lv===lv&&d<16&&!L.modal();b.g.visible=vis;b.s.visible=vis&&d<9;if(vis)b.g.material.opacity=Math.max(b.g.material.opacity*.0,.45+.25*Math.sin(tt*3+b.x))}};
 })();
