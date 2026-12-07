@@ -728,17 +728,10 @@ function buildProps(){const ph=phone(),set=ph?PROP_SET.slice(0,4):PROP_SET,keep=
  for(const [k,room,want] of set){const [w,d,r]=PROP_FIT[k];const sp=findWallSpot(room,want,w,d)||findSpot(room,want,w,d);if(!sp)continue;
   const g=new T.Group();g.position.set(sp.x,0,sp.z);g.rotation.y=sp.yaw;PROP_MAKE[k](g);g.scale.setScalar(PROP_SCALE[k]||1);scene.add(g);g.updateMatrixWorld(true);PROPS.push({x:sp.x,z:sp.z,r,k,yaw:sp.yaw})}}
 function hauntTick(dt){if(!HAUNT.length)return;HT.t-=dt;if(HT.t>0)return;HT.t=.25;const cp=cam.getWorldPosition(_lk2||new T.Vector3()),cd=cam.getWorldDirection(_fcv||new T.Vector3());
- for(const h of HAUNT){const g=h.g,hx=g.position.x,hz=g.position.z,vx=hx-cp.x,vy=h.y-cp.y,vz=hz-cp.z,dl=Math.hypot(vx,vy,vz)||1;if((vx*cd.x+vy*cd.y+vz*cd.z)/dl>.45&&dl<FC.far)continue;
+ for(const h of HAUNT){const g=h.g,hx=g.position.x,hz=g.position.z,vx=hx-cp.x,vy=h.y-cp.y,vz=hz-cp.z,dl=Math.hypot(vx,vy,vz)||1;if((vx*cd.x+vy*cd.y+vz*cd.z)/dl>.45&&dl<90)continue;
   const pd=Math.hypot(P.x-hx,P.z-hz);let a=0;if(pd<16){a=Math.atan2(P.x-hx,P.z-hz)-g.rotation.y-h.hf;a=Math.atan2(Math.sin(a),Math.cos(a));a=Math.max(-1.3,Math.min(1.3,a))}h.pv.rotation.y=a}}
-const FC={list:[],t:0,far:0};
-function fogSetup(){if(QS.get('fog')==='0'){FC.off=true;return}_lk2=new T.Vector3();_fcv=new T.Vector3();fogLevel();scene.updateMatrixWorld(true);
- const m4=new T.Matrix4(),pv=new T.Vector3();scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.geometry||o.layers.mask!==1)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingSphere)return;const gr=g.boundingSphere.radius;
-  if(o.isInstancedMesh){const n=o.count;if(!n)return;const lo=new T.Vector3(1e9,1e9,1e9),hi=new T.Vector3(-1e9,-1e9,-1e9);for(let i=0;i<n;i++){o.getMatrixAt(i,m4);pv.setFromMatrixPosition(m4);lo.min(pv);hi.max(pv)}const c=lo.clone().add(hi).multiplyScalar(.5);const r=(lo.distanceTo(hi)/2+gr)*o.matrixWorld.getMaxScaleOnAxis();if(!(r<40))return;FC.list.push({o,r,c,hid:false});return}
-  const r=gr*o.matrixWorld.getMaxScaleOnAxis();if(!(r<15))return;FC.list.push({o,r,c:g.boundingSphere.center,hid:false})})}
-function fogLevel(){const ph=phone();U.uFD.value.set(ph?10:16,ph?48:80,ph?1:.92);FC.far=(ph?48:80)+6}
-function fogCull(dt){if(FC.off||!FC.list.length)return;if(L.riding){if(!FC.rd){FC.rd=1;for(const it of FC.list)if(it.hid){it.hid=false;it.o.layers.set(0)}}return}if(FC.rd){FC.rd=0;FC.t=0}FC.t-=dt;if(FC.t>0)return;FC.t=.2;fogLevel();const cp=cam.getWorldPosition(_lk2),v=_fcv;for(const it of FC.list){v.copy(it.c).applyMatrix4(it.o.matrixWorld);const hide=v.distanceTo(cp)-it.r>FC.far;if(hide!==it.hid){it.hid=hide;if(hide)it.o.layers.set(5);else it.o.layers.set(0)}}}
 let _lk2=null,_fcv=null;
-function init(){_pv=new T.Vector3();_dv=new T.Vector3();cA=new T.Color();cB=new T.Color();_lk=new T.Vector3();AREAS=AR();buildRaiders();buildGates();buildBars();buildShelves();buildBox();buildHatches();buildLauncher();try{buildProps()}catch(e){console.warn(e)}regrid();try{grid()}catch(e){}try{fogSetup()}catch(e){FC.off=true}
+function init(){_pv=new T.Vector3();_dv=new T.Vector3();cA=new T.Color();cB=new T.Color();_lk=new T.Vector3();AREAS=AR();buildRaiders();buildGates();buildBars();buildShelves();buildBox();buildHatches();buildLauncher();try{buildProps()}catch(e){console.warn(e)}regrid();try{grid()}catch(e){}_lk2=new T.Vector3();_fcv=new T.Vector3();
  for(const p of L.PTS||[]){try{const s=String(p.label&&p.label());if(/alarm bell|siege is on/.test(s))p.on=()=>false}catch(e){}}
  L.pt({x:3.8,z:-23.2,reach:2.4,prio:true,label:()=>'ring the bell for the next wave',btn:'Ring',on:()=>RN.ph==='break'&&!RN.explore,use:()=>nextWave()});
  for(const g of GATES)L.pt({prio:true,x:g.ax,z:g.az,reach:2.6,label:()=>(RN.ph==='wave'?'between waves: ':'')+'read to open '+REGN[g.to],btn:'Read',on:()=>(RN.ph==='break'||RN.ph==='wave')&&!g.open&&R.gatesOpenable(RN.open).includes(g.id),use:()=>askRead({gate:g})});
@@ -769,7 +762,7 @@ const u0=L.update;L.update=function(dt){u0(dt);if(!titled&&P.on&&!L.modal()){tit
   if(!RN.queue.length&&!RN.raiders.some(hostile)){endWave();return}
   if(!RN.hunt){const t=tally();if(R.runOver(RN.hearts,RN.winds,t.kept,t.start)==='library'){endRun('library');return}}}
  if(RN.ph!=='down'&&!(RN.ph==='wave'&&L.modal())){stepHunt(d);RN.raiders=RN.raiders.filter(r=>stepRaider(r,d));stepProj(d);stepFires(d);stepPlayer(d);stepBars(d);unstick()}stepDrops(d);
- render();lookWorld(d);guide(d);fogCull(d);hauntTick(d);
+ render();lookWorld(d);guide(d);hauntTick(d);
  if(launcher){const Wp=WS();launcher.kick=Math.max(0,launcher.kick-d*.9);launcher.swing=Math.max(0,launcher.swing-d);launcher.swap=Math.max(0,launcher.swap-d);const rl=RN.reload>0?Math.sin(Math.min(1,1-RN.reload/Math.max(.01,R.reloadSeconds(RN.pts.reach,Wp.reload)))*Math.PI):0,sw=launcher.swing>0?Math.sin((1-launcher.swing/.32)*Math.PI):0;
   launcher.g.position.set(.32-sw*.18,-.27-launcher.swap*.5,-.62+launcher.kick-sw*.15);launcher.g.rotation.set(launcher.kick*1.4+rl*.5-sw*.9,sw*.6,rl*.3+sw*.8);
   if(Wp.spinUp>0){const a=launcher.acc.minigun;if(a)a.rotation.z+=d*RN.spin*40}

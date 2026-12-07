@@ -27,14 +27,6 @@ function bridge(){const st='#b9ab8a',stL=C.stoneL,len=BRIDGE.z1-BRIDGE.z0,mz=(BR
  arch(BRIDGE.p1+2.8,BRIDGE.p2-2.8);arch(BRIDGE.z0+1,BRIDGE.p1-2.8);arch(BRIDGE.p2+2.8,BRIDGE.z1);
  const z=BRIDGE.pz;cyl(4.2,4.6,17,0,7.5,z,'#c2b391',1,14);cyl(4.9,4.9,.7,0,16.2,z,stL,0,14);for(let k=0;k<12;k++){const a=k*Math.PI/6;box(1,1.2,.7,Math.cos(a)*4.6,17.1,z+Math.sin(a)*4.6,stL,0,0,-a+Math.PI/2,0)}
  put(CUR,new T.ConeGeometry(5,10,14),C.red,0,0,22,z,0,0,0,1);box(.12,3,.12,0,28.4,z,C.ink);box(1.8,1,.06,.9,29.3,z,C.gold);box(2.6,4.6,.4,0,2.3,z-4.35,'#3a2a1a');for(const a of[1.2,2.4,3.6,4.8])box(.5,1.5,.12,Math.cos(a)*4.25,10,z+Math.sin(a)*4.25,C.ink,0,-a+Math.PI/2,0)}
-function cloudSea(){const m=new T.Mesh(new T.PlaneGeometry(5200,5200,1,1),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:U.uT,a:{value:new T.Color(NIGHT?'#2a3b52':'#f4ead6')},b:{value:new T.Color(NIGHT?'#16233a':'#a9b9bd')}},
-  vertexShader:'varying vec2 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:'uniform float uT;uniform vec3 a;uniform vec3 b;varying vec2 vW;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}float fb(vec2 p){float v=0.,k=.5;for(int i=0;i<5;i++){v+=k*n(p);p*=2.03;k*=.5;}return v;}void main(){vec2 p=vW*.0055+vec2(uT*.012,uT*.005);float c=fb(p);vec3 col=mix(b,a,smoothstep(.3,.72,c));float d=length(vW);gl_FragColor=vec4(col,smoothstep(2500.,1300.,d));}'}));
- m.rotation.x=-Math.PI/2;m.position.y=-64;m.renderOrder=1;m.visible=false;scene.add(m);RD.only.push(m);
- const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d'),gr=c.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(255,250,240,.95)');gr.addColorStop(.55,'rgba(245,240,228,.55)');gr.addColorStop(1,'rgba(240,236,226,0)');c.fillStyle=gr;c.fillRect(0,0,128,128);
- const tex=new T.CanvasTexture(cv),rnd=rand(77),spots=[];for(let i=0;i<34;i++){const a=i/34*6.283,rx=i%2?118:96,rz=i%3?128:112;spots.push([Math.cos(a)*rx,-44+rnd()*26,16+Math.sin(a)*rz,70+rnd()*70])}for(let i=0;i<6;i++)spots.push([(rnd()-.5)*40,-40+rnd()*20,BRIDGE.pz+(rnd()-.5)*40,50+rnd()*40]);
- for(const [x,y,z,s] of spots){const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:NIGHT?.35:.6,color:NIGHT?'#7a8aa8':'#ffffff'}));sp.position.set(x,y,z);sp.scale.set(s,s*.55,1);sp.visible=false;scene.add(sp);RD.only.push(sp)}}
-
 function saddle(grp){const b=new Batch();into(b,()=>{box(1.5,.32,1.7,0,.98,.5,C.plum);box(1.6,.08,1.8,0,.82,.5,C.gold);box(1.2,.5,.25,0,1.28,1.32,C.plum);box(.2,.7,.2,0,1.5,1.45,C.gold);for(const sx of[-.85,.85])box(.08,.9,.3,sx,.45,.5,C.woodD)});RD.rider=new Batch();into(RD.rider,()=>{box(.72,.95,.46,0,1.72,.35,C.teal);sph(.3,0,2.45,.4,'#e6b98f');sph(.31,0,2.55,.34,C.woodD);for(const sx of[-.46,.46]){cyl(.1,.09,.75,sx,1.62,.72,C.teal,0,6,1.1,0,0);box(.2,.55,.6,sx*.9,1.15,.5,C.ink)}});
  const m=new T.Mesh(geoOf(b,true),toon({batch:1,out:1}));grp.add(m);const rm=new T.Mesh(geoOf(RD.rider,true),toon({batch:1,out:1}));rm.visible=false;grp.add(rm);RD.riderMesh=rm;return m}
 
@@ -53,7 +45,6 @@ function roost(){const ry=Math.atan2(Math.cos(PA),Math.sin(PA)),st=C.stoneL;at(3
  for(const sx of[-3.6,3.6]){cyl(.07,.09,1.4,sx,22.4,6.2,C.iron,0,6);sph(.2,sx,23.2,6.2,C.gold)}})}
 function build(){const low=L.tier==='low',rb=new Batch();into(rb,()=>{crag(low);bridge();roost()});
  const m=new T.Mesh(geoOf(rb,true),toon({batch:1,out:1,haze:.05}));scene.add(m);L.PANO.push(m);if(!low){const ink=new T.Mesh(m.geometry,inkMat({batch:1,haze:.05}));scene.add(ink);L.PANO.push(ink)}
- cloudSea();
  const d=L.dragon('#a63a2a','#6b2a1a',SC);RD.d=d;RD.saddle=saddle(d.grp);d.grp.position.set(PERCH.x,PERCH.y,PERCH.z);d.grp.rotation.set(0,PERCH.yaw,0);
  RD.curve=new T.CatmullRomCurve3(PATH.map(q=>new T.Vector3(q[0],q[1],q[2])),false,'centripetal');RD.len=RD.curve.getLength();RD.tan=new T.Vector3();RD.prev=new T.Vector3();RD.look=new T.Vector3();RD.q=new T.Quaternion();RD.qy=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);RD.qx=new T.Quaternion();RD.seat=new T.Vector3();
  ui();
@@ -67,7 +58,7 @@ function showWorld(on){if(on){L.vis=new Set(['EXT','PAN']);L.ext=true;L.cur='rid
  RD.only.forEach(m=>m.visible=on)}
 
 function startRide(){if(RD.on)return;RD.fade.classList.add('on');L.busy=true;setTimeout(()=>{RD.save={x:P.x,y:P.y,z:P.z,ey:P.ey,yaw:P.yaw,pitch:P.pitch};RD.on=true;RD.ending=false;RD.t=0;RD.bank=0;L.riding=true;document.body.classList.add('riding');
-  RD.hid=cam.children.filter(o=>o.visible);RD.lk.yaw=0;RD.lk.pitch=0;RD.lk.idle=9;RD.lk.ly=P.yaw;P.pitch=0;if(RD.riderMesh)RD.riderMesh.visible=true;RD.hid.forEach(o=>o.visible=false);RD.far0=cam.far;cam.far=Math.max(cam.far,3200);cam.updateProjectionMatrix();if(U.uFD&&U.uFDo)U.uFD.value.copy(U.uFDo.value);showWorld(true);
+  RD.hid=cam.children.filter(o=>o.visible);RD.lk.yaw=0;RD.lk.pitch=0;RD.lk.idle=9;RD.lk.ly=P.yaw;P.pitch=0;if(RD.riderMesh)RD.riderMesh.visible=true;RD.hid.forEach(o=>o.visible=false);RD.far0=cam.far;cam.far=Math.max(cam.far,3200);cam.updateProjectionMatrix();showWorld(true);
   RD.curve.getTangentAt(0,RD.prev);setTimeout(()=>{RD.fade.classList.remove('on');L.busy=false},120)},360)}
 function endRide(){RD.ending=true;RD.fade.classList.add('on');setTimeout(()=>{RD.on=false;L.riding=false;document.body.classList.remove('riding');if(RD.riderMesh)RD.riderMesh.visible=false;showWorld(false);RD.hid.forEach(o=>o.visible=true);RD.hid=[];cam.far=RD.far0||cam.far;cam.updateProjectionMatrix();
   P.x=MOUNT.x;P.z=MOUNT.z+.6;P.y=22;P.ey=22;P.vy=0;P.yaw=0;P.pitch=-.05;L.cur='';L.applyVis(true);perch(0);setTimeout(()=>{RD.fade.classList.remove('on');toast('The dragon sets you down on the tower. Ride again any time.')},140)},380)}

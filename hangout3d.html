@@ -187,6 +187,7 @@ body.chatting #score,body.chatting #ring{display:none}
 <script src="lib-social.js"></script>
 <script src="lib-main.js"></script>
 <script src="lib-ride.js"></script>
+<script src="lib-land.js"></script>
 <script src="lib-quest.js"></script>
 <script src="lib-siege.js"></script>
 <script src="lib-map.js"></script>
@@ -213,7 +214,7 @@ const cam=new T.PerspectiveCamera(72,1,.1,1600);scene.add(cam);
 const gv=h=>{const c=new T.Color(h);return`vec3(${c.r.toFixed(3)},${c.g.toFixed(3)},${c.b.toFixed(3)})`};
 const AMB=new T.Vector3(),SUN=new T.Vector3(),OAMB=new T.Vector3(),OSUN=new T.Vector3();
 if(NIGHT){AMB.set(.1,.13,.2);SUN.set(.04,.06,.11);OAMB.set(.2,.27,.38);OSUN.set(.12,.16,.26)}else{AMB.set(.5,.49,.46);SUN.set(.46,.44,.38);OAMB.set(.52,.54,.5);OSUN.set(.56,.53,.43)}
-const U={uT:{value:0},uFD:{value:new T.Vector3(18,150,.55)},uFDo:{value:new T.Vector3(18,150,.55)},uL:{value:new T.Vector3(.55,.62,-.3).normalize()},uFog:{value:new T.Color(NIGHT?'#0d2030':'#dccda6')},uPR:{value:1},uOW:{value:.004},
+const U={uT:{value:0},uFD:{value:new T.Vector3(18,150,0)},uFDo:{value:new T.Vector3(18,150,0)},uL:{value:new T.Vector3(.55,.62,-.3).normalize()},uFog:{value:new T.Color(NIGHT?'#0d2030':'#dccda6')},uPR:{value:1},uOW:{value:.004},
  uLP:{value:Array.from({length:NL},()=>new T.Vector4(0,-99,0,0))},uLC:{value:Array.from({length:NL},()=>new T.Vector3(1,.74,.42))}};
 const VS=`uniform float uT;uniform float uSway;
 #ifdef TEX
