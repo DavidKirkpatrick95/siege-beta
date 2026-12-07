@@ -1,69 +1,77 @@
 (function(){
 const L=window.LIB;if(new URLSearchParams(location.search).get('tier')!=='1')return;
-const TY=-38,FOOT=-102,OX0=-100,OX1=98,OZ0=-110,OZ1=222,CR=34,HX0=-74,HX1=72,HZ0=-93,HZ1=124,WH=8,GRADE=.12;
+const F=[-38,-50,-62],TY=F[0],FOOT=-112,STEP=20,WH=8,EDGE=12;
+const OUTS=[0,1,2].map(k=>({x0:-100-STEP*k,x1:98+STEP*k,z0:-110-STEP*k,z1:222+STEP*k,r:34+STEP*k}));
+const HX0=-62-EDGE,HX1=60+EDGE,HZ0=-81-EDGE,HZ1=112+EDGE,FRONT=OUTS[2].z1;
+const SPIRE={x:0,z:188,r:13};
 const rand=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-function ring(x0,x1,z0,z1,r,n){const pts=[],cs=[[x1-r,z1-r,0],[x0+r,z1-r,Math.PI/2],[x0+r,z0+r,Math.PI],[x1-r,z0+r,Math.PI*1.5]];for(const [cx,cz,a0]of cs)for(let i=0;i<=n;i++){const a=a0+i/n*Math.PI/2;pts.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}return pts}
+function ring(o,n){const pts=[],r=o.r,cs=[[o.x1-r,o.z1-r,0],[o.x0+r,o.z1-r,Math.PI/2],[o.x0+r,o.z0+r,Math.PI],[o.x1-r,o.z0+r,Math.PI*1.5]];for(const [cx,cz,a0]of cs)for(let i=0;i<=n;i++){const a=a0+i/n*Math.PI/2;pts.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}return pts}
 function lineAt(pts,step){const out=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.round(l/step));for(let k=0;k<n;k++){const t=k/n;out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return out}
-const OUT=ring(OX0,OX1,OZ0,OZ1,CR,8),RIM=lineAt(OUT,6);
-const GATE={x:0,z:OZ1},SPIRE={x:0,z:188,r:13};
-const inHole=(x,z)=>x>HX0&&x<HX1&&z>HZ0&&z<HZ1;
-const inOut=(x,z)=>{const cx=Math.max(OX0+CR,Math.min(OX1-CR,x)),cz=Math.max(OZ0+CR,Math.min(OZ1-CR,z));return Math.hypot(x-cx,z-cz)<CR};
-L.rockOK=(x,y,z)=>inHole(x,z)||Math.hypot(x-SPIRE.x,z-SPIRE.z)<SPIRE.r+3||!inOut(x,z);
+const sdR=(o,x,z)=>{const qx=Math.abs(x-(o.x0+o.x1)/2)-((o.x1-o.x0)/2-o.r),qz=Math.abs(z-(o.z0+o.z1)/2)-((o.z1-o.z0)/2-o.r);return Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-o.r};
+const inHole=(x,z,m)=>x>HX0-m&&x<HX1+m&&z>HZ0-m&&z<HZ1+m;
+const NOTCH=[[22,60,-36,12],[-62,-50,-62,-30]];
+L.rockOK=(x,y,z,r)=>NOTCH.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&x+r*1.3<61&&x-r*1.3>-63&&y>-36;
 L.bridgeGap=[125.4,130.6];
-const ROCK=['#6b6f6a','#5a605d','#7a7d74','#4d5452','#85827a','#636a66'];
-const SKIRT=[[0,0],[14,3],[34,8],[64,15]];
-const off=d=>{for(let i=1;i<SKIRT.length;i++)if(d<=SKIRT[i][0]){const [a,o]=SKIRT[i-1],[c,q]=SKIRT[i];return o+(q-o)*(Math.max(0,d)-a)/(c-a)}return 15};
+function band(x,z,m){const d0=sdR(OUTS[0],x,z),d1=sdR(OUTS[1],x,z),d2=sdR(OUTS[2],x,z);if(d2>-m)return -1;if(d0<-m)return inHole(x,z,m)||Math.hypot(x-SPIRE.x,z-SPIRE.z)<SPIRE.r+m?-1:0;if(d0>m&&d1<-m)return 1;if(d1>m)return 2;return -1}
+const WARM='#c9a184',WARM2='#b98b6e',CAP='#dcc0a2',PAVE='#b7a47a';
+const ROCKC=['#c4b79d','#b0a389','#cfc3a8','#a69a82','#bbad92'],LEDGE='#8d9866',SCRUB=['#6f7d5c','#7c8a63','#65734f'];
 const WALLC=['#e9dcc0','#e2d2b0','#efe4ca','#d9c8a4'],ROOFC=['#a63a2a','#8a4a32','#3f6f73','#2f5a62','#b4552f'];
-function terrace(){const sh=new T.Shape();OUT.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const h=new T.Path();h.moveTo(HX0,-HZ0);h.lineTo(HX1,-HZ0);h.lineTo(HX1,-HZ1);h.lineTo(HX0,-HZ1);h.lineTo(HX0,-HZ0);sh.holes.push(h);const c=new T.Path();c.absarc(SPIRE.x,-SPIRE.z,SPIRE.r,0,Math.PI*2,true);sh.holes.push(c);
- const g=new T.ShapeGeometry(sh,4);g.rotateX(-Math.PI/2);return g}
-function skirt(){const r=rand(9),p=[],ix=[],n=RIM.length,rows=[[TY,0],[TY-14,3],[TY-34,8],[FOOT,15]];
- const cx=(OX0+OX1)/2,cz=(OZ0+OZ1)/2;for(let i=0;i<n;i++){const [x,z]=RIM[i],dx=x-cx,dz=z-cz,dl=Math.hypot(dx,dz)||1;for(let k=0;k<rows.length;k++){const [y,o]=rows[k],j=k?(r()-.4)*5:0;p.push(x+dx/dl*(o+j),y+(k&&k<rows.length-1?(r()-.5)*5:0),z+dz/dl*(o+j))}}
- for(let i=0;i<n;i++){const a=i*rows.length,b=((i+1)%n)*rows.length;for(let k=0;k<rows.length-1;k++)ix.push(a+k,b+k,a+k+1,b+k,b+k+1,a+k+1)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);const f=g.toNonIndexed();f.computeVertexNormals();return f}
+function cliff(pts,rows,seed,st){const r=rand(seed),n=pts.length;let A=0;for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1]}const sg=A>0?1:-1;
+ const N=pts.map((p,i)=>{const a=pts[(i-1+n)%n],b=pts[(i+1)%n],u=[sg*(p[1]-a[1]),-sg*(p[0]-a[0])],v=[sg*(b[1]-p[1]),-sg*(b[0]-p[0])],lu=Math.hypot(u[0],u[1])||1,lv=Math.hypot(v[0],v[1])||1,n1=[u[0]/lu,u[1]/lu],n2=[v[0]/lv,v[1]/lv];let m=[n1[0]+n2[0],n1[1]+n2[1]];const lm=Math.hypot(m[0],m[1])||1;m=[m[0]/lm,m[1]/lm];const k=1/Math.max(.5,m[0]*n1[0]+m[1]*n1[1]);return[m[0]*k,m[1]*k,m[0],m[1]]});
+ const V=pts.map((p,i)=>{const jy={};return rows.map(([y,o],k)=>{const end=k===0||k===rows.length-1;if(!(y in jy))jy[y]=end?0:(r()-.5)*2.6;const jh=end?0:(r()-.5)*2.2+(k%2?1.2:-.6);return[p[0]+N[i][0]*(o+jh),y+jy[y],p[1]+N[i][1]*(o+jh)]})});
+ for(let k=0;k<rows.length-1;k++){const ledge=rows[k][0]===rows[k+1][0],pos=[];
+  for(let i=0;i<n;i++){const j=(i+1)%n,a=V[i][k],b=V[j][k],c=V[i][k+1],d=V[j][k+1];for(const t of[[a,b,c],[b,d,c]]){const e1=[t[1][0]-t[0][0],t[1][1]-t[0][1],t[1][2]-t[0][2]],e2=[t[2][0]-t[0][0],t[2][1]-t[0][1],t[2][2]-t[0][2]],cx=e1[1]*e2[2]-e1[2]*e2[1],cy=e1[2]*e2[0]-e1[0]*e2[2],cz=e1[0]*e2[1]-e1[1]*e2[0],dot=ledge?cy:cx*N[i][2]+cz*N[i][3];const tt=dot<0?[t[0],t[2],t[1]]:t;for(const q of tt)pos.push(q[0],q[1],q[2])}
+   if(ledge&&r()<.3){const q=V[i][k+1],g=new T.IcosahedronGeometry(1,0);g.scale(1.2+r()*1.4,.7+r()*.6,1.2+r()*1.4);put(CUR,g,SCRUB[Math.floor(r()*3)],0,(q[0]+V[i][k][0])/2,q[1]+.4,(q[2]+V[i][k][2])/2,0,r()*6,0,0);st.scrub++}}
+  const per=pos.length/n,grp=[[],[],[]];for(let i=0;i<n;i++){const gi=ledge?0:Math.floor(i/3+k)%3;for(let q=0;q<per;q++)grp[gi].push(pos[i*per+q])}
+  grp.forEach((gp,gi)=>{if(!gp.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(gp,3));g.computeVertexNormals();put(CUR,g,ledge?LEDGE:ROCKC[(k+gi*2)%ROCKC.length],0,0,0,0,0,0,0,0)});st.cliffTris+=pos.length/9}}
+function shapeOf(o,holes){const sh=new T.Shape();ring(o,8).forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));for(const h of holes)sh.holes.push(h);const g=new T.ShapeGeometry(sh,4);g.rotateX(-Math.PI/2);return g}
+function ringPath(o){const p=new T.Path(),pts=ring(o,8);pts.forEach(([x,z],i)=>i?p.lineTo(x,-z):p.moveTo(x,-z));p.lineTo(pts[0][0],-pts[0][1]);return p}
 let ROOF=null;
-function house(x,z,ry,w,d,h,r){at(x,TY,z,ry,()=>{box(w,h,d,0,h/2,0,WALLC[Math.floor(r()*WALLC.length)],0);const g=ROOF.clone(),rr=w/1.73*1.1;g.scale(rr,d*1.08,rr);put(CUR,g,ROOFC[Math.floor(r()*ROOFC.length)],0,0,h+rr*.5,0,-Math.PI/2,0,0,0);box(1.1,2,.08,-w*.2,1,d/2+.02,'#55361f',0);box(1,.9,.08,w*.25,h*.5,d/2+.02,'#3a3a32',0)})}
-function tower(x,z,r,h,col){cyl(r,r*1.08,h,x,TY+h/2,z,'#c2b391',1,12);cyl(r+.5,r+.5,.6,x,TY+h,z,'#d8cba8',0,12);put(CUR,new T.ConeGeometry(r+.6,r*2.2,12),col,0,x,TY+h+r*1.1+.3,z,0,0,0,0)}
-const inBand=(x,z,m)=>{const ix=x>HX0-m&&x<HX1+m&&z>HZ0-m&&z<HZ1+m;if(ix)return false;const cx=Math.max(OX0+CR,Math.min(OX1-CR,x)),cz=Math.max(OZ0+CR,Math.min(OZ1-CR,z));const dc=Math.hypot(x-cx,z-cz);const edge=(x<OX0+CR||x>OX1-CR)&&(z<OZ0+CR||z>OZ1-CR)?dc<CR-m:x>OX0+m&&x<OX1-m&&z>OZ0+m&&z<OZ1-m;return edge};
-const FLIGHTS=[[-8.2,-60,128,0,-19],[-60,-8.2,133.2,-19,TY]];
-function roadPath(){const sx=OX1-CR,sz=OZ1-CR,A=[];for(let x=GATE.x+8;x<sx;x+=4)A.push([x,OZ1,0,1]);
- for(let i=0;i<=12;i++){const a=Math.PI/2*(1-i/12);A.push([sx+Math.cos(a)*CR,sz+Math.sin(a)*CR,Math.cos(a),Math.sin(a)])}
- for(let z=sz-4;z>=OZ0+CR;z-=4)A.push([OX1,z,1,0]);
- const legs=[[A,0],[A.slice().reverse(),10]],out=[[GATE.x,GATE.z+6,TY,0,1,0]];let len=0;
- for(const [pts,e] of legs)for(const [rx,rz,nx,nz] of pts){const q=out[out.length-1];let y=q[2],x=0,z=0;
-  for(let k=0;k<2;k++){const o=off(TY-y)+6+e;x=rx+nx*o;z=rz+nz*o;y=TY-GRADE*(len+Math.hypot(x-q[0],z-q[1]))}
-  len+=Math.hypot(x-q[0],z-q[1]);const g=L.landH(x,z);if(y<=g+.3){out.push([x,z,g,nx,nz,e]);return{pts:out,len}}out.push([x,z,y,nx,nz,e])}
- return{pts:out,len}}
-function rock(rr,x,y,z,r){const g=new T.DodecahedronGeometry(1,0);g.scale(r*(.8+rr()*.5),r*(.75+rr()*.9),r*(.8+rr()*.5));put(CUR,g,ROCK[Math.floor(rr()*ROCK.length)],0,x,y,z,rr()*3,rr()*6.3,rr()*3,0)}
-function build(){ROOF=new T.CylinderGeometry(1,1,1,3,1);const low=L.tier==='low',b=new Batch(),r=rand(17),T0=performance.now(),st={houses:0,towers:0};
- into(b,()=>{put(CUR,terrace(),'#b7a47a',0,0,TY,0,0,0,0,0);put(CUR,skirt(),'#7d7566',1,0,0,0,0,0,0,0);
-  for(let i=0;i<RIM.length;i++){const a=RIM[i],c=RIM[(i+1)%RIM.length],l=Math.hypot(c[0]-a[0],c[1]-a[1]),ry=Math.atan2(-(c[1]-a[1]),c[0]-a[0]),mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;
-   if(Math.abs(mx-GATE.x)<7&&mz>OZ1-4)continue;at(mx,TY,mz,ry,()=>{box(l+.2,WH,3.2,0,WH/2,0,'#c9b994',1);box(l+.2,.25,3.6,0,WH+.12,0,'#ddd0ae',0);if(i%2===0)box(l*.55,1.1,.6,0,WH+.8,1.5,'#c9b994',1)})}
-  let k=0;for(let i=0;i<RIM.length;i+=8){const [x,z]=RIM[i];if(Math.abs(x-GATE.x)<14&&z>OZ1-6)continue;tower(x,z,3.6,15,k++%2?'#3f6f73':'#a63a2a');st.towers++}
-  for(const s of[-1,1])tower(GATE.x+s*7.5,GATE.z,4.2,18,'#a63a2a');box(11,13,6,GATE.x,TY+6.5,GATE.z,'#c9b994',1);box(5,7,6.4,GATE.x,TY+3.5,GATE.z,'#3a2a1a',0);
+function house(x,y,z,ry,w,d,h,r){at(x,y,z,ry,()=>{box(w,h,d,0,h/2,0,WALLC[Math.floor(r()*WALLC.length)],0);const g=ROOF.clone(),rr=w/1.73*1.1;g.scale(rr,d*1.08,rr);put(CUR,g,ROOFC[Math.floor(r()*ROOFC.length)],0,0,h+rr*.5,0,-Math.PI/2,0,0,0);box(1.1,2,.08,-w*.2,1,d/2+.02,'#55361f',0);box(1,.9,.08,w*.25,h*.5,d/2+.02,'#3a3a32',0)})}
+function drum(x,y0,z,r,top,n){cyl(r,r*1.07,top-y0,x,(top+y0)/2,z,WARM,1,n);cyl(r+.9,r+.7,1.8,x,top+.9,z,CAP,0,n);const m=Math.max(8,Math.round(r*2.2));for(let k=0;k<m;k++){const a=k/m*Math.PI*2;box(1.2,1.4,.8,x+Math.cos(a)*(r+.5),top+2.5,z+Math.sin(a)*(r+.5),WARM2,0,0,-a+Math.PI/2,0)}
+ for(let k=0;k<3;k++){const a=k*2.1+.4,yy=y0+(top-y0)*(.35+k*.2);box(.5,2.2,.3,x+Math.cos(a)*(r+.02),yy,z+Math.sin(a)*(r+.02),'#3a2a1a',0,0,-a+Math.PI/2,0)}}
+function flatTower(x,y,z,r,h){cyl(r,r*1.08,h,x,y+h/2,z,WARM,1,12);cyl(r+.7,r+.5,1.2,x,y+h+.6,z,CAP,0,12);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;box(1,1.2,.6,x+Math.cos(a)*(r+.3),y+h+1.8,z+Math.sin(a)*(r+.3),WARM2,0,0,-a+Math.PI/2,0)}}
+function wallRing(o,yb,yt,par,skip,st){const pts=lineAt(ring(o,8),6);for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length],l=Math.hypot(c[0]-a[0],c[1]-a[1]),ry=Math.atan2(-(c[1]-a[1]),c[0]-a[0]),mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;
+ at(mx,yb,mz,ry,()=>{box(l+.2,yt-yb,3.2,0,(yt-yb)/2,0,WARM,1);box(l+.2,.25,3.6,0,yt-yb+.12,0,CAP,0);if(par&&!(skip&&skip(mx,mz)))box(l+.2,par,.6,0,yt-yb+par/2,1.3,WARM2,1)});st.walls++}return pts}
+function flight(ax,bx,z,ay,by,floor,st){const n=Math.round(Math.abs(by-ay)/.6),tr=Math.abs(bx-ax)/n;for(let k=0;k<n;k++){const x=ax+(bx-ax)*(k+.5)/n,top=ay+(by-ay)*(k+1)/n;if(top-floor>.05)box(tr+.05,top-floor,5,x,(top+floor)/2,z,'#c9b994',1);box(tr+.1,.14,5.2,x,top+.07,z,'#ddd0ae',0)}
+ box(Math.hypot(bx-ax,by-ay),.9,.4,(ax+bx)/2,(ay+by)/2+.75,z+2.5,'#c2b391',0,0,0,Math.atan((by-ay)/(bx-ax)));st.stair+=Math.hypot(bx-ax,by-ay)}
+function knight(x,y,z,ry){at(x,y,z,ry,()=>{box(.95,1.9,.6,0,.95,0,'#9aa2a8',0);box(1.1,.5,.7,0,1.75,0,'#7d858c',0);box(.65,.7,.65,0,2.3,0,'#b8bec4',0);box(.12,.6,.5,0,2.85,0,'#a63a2a',0);box(1,1.6,.08,0,1.2,-.36,'#2f5a62',0);box(.08,3.2,.08,.6,1.6,.1,'#55361f',0);box(.7,.9,.12,-.6,1.2,.35,'#a63a2a',0)})}
+function catapult(x,y,z,ry){at(x,y,z,ry,()=>{box(6,.7,9,0,.9,0,'#6b4a2e',0);for(const s of[-1,1]){box(.6,5.2,.6,s*2.6,3.4,1.2,'#7a5434',0);cyl(1.2,1.2,.4,s*3.3,1.2,3.2,'#55361f',0,10,0,0,Math.PI/2);cyl(1.2,1.2,.4,s*3.3,1.2,-3.2,'#55361f',0,10,0,0,Math.PI/2)}
+ box(5.8,.6,.6,0,5.8,1.2,'#7a5434',0);box(.6,.6,11,0,4.2,-1.4,'#8a6a40',0,-.55,0,0);box(1.8,.9,1.8,0,7.4,-6.1,'#55361f',0);box(1.6,1.4,1.6,0,1.9,3.6,'#5a5f5c',0)})}
+function build(){ROOF=new T.CylinderGeometry(1,1,1,3,1);const low=L.tier==='low',b=new Batch(),r=rand(17),T0=performance.now(),st={houses:0,towers:0,walls:0,scrub:0,cliffTris:0,stair:0,keep:0};
+ const ms=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry&&o.geometry.attributes.position)ms.push(o)});const rc=new T.Raycaster(),roofAt=(x,z)=>{rc.set(new T.Vector3(x,150,z),new T.Vector3(0,-1,0));rc.far=200;const h=rc.intersectObjects(ms,false)[0];return h?h.point.y:0};
+ const KEEP=[[-28,-72,9.5,94],[-15,-64,8.6,106],[-40,-66,7.8,74],[-30,-54,7.8,84],[-46,-54,6.6,58]],keepAt=KEEP.map(([x,z,rr,top])=>[x,z,rr,top,Math.max(0,roofAt(x,z)-1)]);
+ const DOMES=[[330,700],[-320,700],[460,560],[160,820],[-120,840]].map(([x,z])=>[x,z,L.landH(x,z)]).sort((a,c)=>c[2]-a[2]);const DOME=DOMES[0];
+ const BACK=[[-60,330],[-40,320],[-80,300],[-20,300]].map(([x,z])=>[x,z,L.landH(x,z)]).filter(q=>q[2]>-128)[0]||[-60,330,L.landH(-60,330)];
+const S1={x:44,z:OUTS[0].z1+7},S2={x:-20,z:OUTS[1].z1+7};
+ into(b,()=>{
+  cliff(lineAt([[-62,-81],[60,-81],[60,112],[-62,112]],7),[[0,0],[-6,1.4],[-6,3.4],[-15,4.8],[-15,6.8],[-26,8.6],[TY,EDGE]],9,st);
+  const sp=[];for(let i=0;i<36;i++){const a=i/36*Math.PI*2;sp.push([SPIRE.x+Math.cos(a)*6.5,SPIRE.z+Math.sin(a)*6.5])}cliff(sp,[[-.8,0],[-8,1],[-8,2.6],[-20,4],[-20,5.6],[TY,7]],13,st);
+  cliff(lineAt(ring(OUTS[2],8),7),[[F[2],0],[F[2]-7,1.5],[F[2]-7,3.6],[F[2]-16,5],[F[2]-16,7.4],[F[2]-28,10],[FOOT,16]],11,st);
+  const hole=new T.Path();hole.moveTo(HX0,-HZ0);hole.lineTo(HX1,-HZ0);hole.lineTo(HX1,-HZ1);hole.lineTo(HX0,-HZ1);hole.lineTo(HX0,-HZ0);const sc=new T.Path();sc.absarc(SPIRE.x,-SPIRE.z,SPIRE.r,0,Math.PI*2,true);
+  put(CUR,shapeOf(OUTS[0],[hole,sc]),PAVE,0,0,F[0],0,0,0,0,0);put(CUR,shapeOf(OUTS[1],[ringPath(OUTS[0])]),PAVE,0,0,F[1],0,0,0,0,0);put(CUR,shapeOf(OUTS[2],[ringPath(OUTS[1])]),PAVE,0,0,F[2],0,0,0,0,0);
+  wallRing(OUTS[0],F[1],F[0],1.2,(x,z)=>Math.abs(x-S1.x-2)<5&&z>OUTS[0].z1-4,st);wallRing(OUTS[1],F[2],F[1],1.2,(x,z)=>Math.abs(x-S2.x+2)<5&&z>OUTS[1].z1-4,st);
+  const rim=wallRing(OUTS[2],F[2],F[2]+WH,0,null,st);for(let i=0;i<rim.length;i+=2){const a=rim[i],c=rim[(i+1)%rim.length],ry=Math.atan2(-(c[1]-a[1]),c[0]-a[0]);at((a[0]+c[0])/2,F[2]+WH,(a[1]+c[1])/2,ry,()=>box(3.4,1.1,.6,0,.8,1.5,WARM2,1))}
+  for(let i=0;i<rim.length;i+=9){const [x,z]=rim[i];if(Math.abs(x)<16&&z>FRONT-8)continue;flatTower(x,F[2],z,3.8,WH+9);st.towers++}
+  for(const s of[-1,1])flatTower(s*9,F[2],FRONT,4.6,WH+13);
   box(5,-TY,5,-5.7,TY/2,128,'#c9b994',1);box(5.2,.14,5.2,-5.7,.07,128,'#ddd0ae',0);box(6,19,10.6,-60,(TY-19)/2,130.6,'#c9b994',1);box(6.2,.14,10.8,-60,-18.93,130.6,'#ddd0ae',0);
-  let stairLen=0;for(const [ax,bx,z,ay,by] of FLIGHTS){const n=Math.round(Math.abs(by-ay)/.6),tr=Math.abs(bx-ax)/n;stairLen+=Math.hypot(bx-ax,by-ay);
-   for(let k=0;k<n;k++){const x=ax+(bx-ax)*(k+.5)/n,top=ay+(by-ay)*(k+1)/n;if(top-TY>.05)box(tr+.05,top-TY,5,x,(top+TY)/2,z,'#c9b994',1);box(tr+.1,.14,5.2,x,top+.07,z,'#ddd0ae',0)}
-   const pit=Math.atan((by-ay)/(bx-ax)),rl=Math.hypot(bx-ax,by-ay);box(rl,.9,.4,(ax+bx)/2,(ay+by)/2+.75,z+2.5,'#c2b391',0,0,0,pit)}
-  const RD=roadPath();at(GATE.x,TY,GATE.z+5.5,0,()=>{box(16,1,11,0,-.5,0,'#d6bd84',0);box(16,22,11,0,-12,0,'#c9b994',1);box(12,22,8,0,-34,-1.5,'#bfae8a',1)});
-  for(let i=0;i<RD.pts.length-1;i++){const [ax,az,ay]=RD.pts[i],[bx,bz,by,nx,nz,e]=RD.pts[i+1],h=Math.hypot(bx-ax,bz-az),ry=Math.atan2(-(bz-az),bx-ax),pit=Math.atan2(by-ay,h),sg=Math.sign((-(bz-az))*nx+(bx-ax)*nz)||1;
-   at((ax+bx)/2,(ay+by)/2,(az+bz)/2,ry,()=>{box(h+.6,.8,5,0,-.4,0,'#d6bd84',0,0,0,pit);box(h+.6,1,.5,0,.5,sg*2.75,'#c9b994',0,0,0,pit);
-    box(h+.6,16,7.5+e,0,-8.8,sg*(-1.25-e/2),'#c9b994',1);box(h+.6,16,4,0,-24.8,sg*(-3-e),'#bfae8a',1)})}
-  const rr=rand(57),lv=[[TY-9,4,6],[TY-20,7,9],[TY-34,10,11],[TY-50,13,13]],ccx=(OX0+OX1)/2,ccz=(OZ0+OZ1)/2;let rocks=0;
-  for(const [y0,o0,rad] of lv)for(const [px,pz] of lineAt(OUT,rad*(low?1.7:1.15))){const dx=px-ccx,dz=pz-ccz,dl=Math.hypot(dx,dz),o=o0+rr()*rad*.6,x=px+dx/dl*o,z=pz+dz/dl*o,y=y0+(rr()-.5)*3,top=y+rad*1.4;
-   if(Math.hypot(x-GATE.x,z-GATE.z-6)<rad+12&&top>TY-18)continue;if(RD.pts.some(q=>Math.hypot(x-q[0],z-q[1])<rad*1.3+4+(q[5]||0)&&top>q[2]-2))continue;rock(rr,x,y,z,rad);rocks++}
-  st.rocks=rocks;L.tierRoute={road:RD.pts.map(q=>q.slice()),stair:FLIGHTS.map(f=>f.slice()),ty:TY,inBand:(x,z,m)=>inBand(x,z,m),spire:SPIRE,gate:GATE};st.road=Math.round(RD.len);st.stair=Math.round(stairLen);st.roadEnd=RD.pts[RD.pts.length-1].map(v=>+v.toFixed(1)).slice(0,3);
-  const want=low?70:170;let tries=0;while(st.houses<want&&tries<want*30){tries++;const x=OX0+r()*(OX1-OX0),z=OZ0+r()*(OZ1-OZ0);if(!inBand(x,z,8))continue;
-   if(Math.hypot(x-GATE.x,z-GATE.z)<22||(x>-66&&x<0&&z>122&&z<140)||Math.hypot(x,z-128)<7||Math.hypot(x,z-164)<7||Math.hypot(x-SPIRE.x,z-SPIRE.z)<24||Math.hypot(x+50,z-185)<15||Math.hypot(x-40,z-200)<14||Math.hypot(x+30,z-146)<12)continue;
-   const cx=Math.max(HX0,Math.min(HX1,x)),cz=Math.max(HZ0,Math.min(HZ1,z)),ry=Math.atan2(-(z-cz),x-cx)+Math.PI/2;house(x,z,ry+(r()-.5)*.2,5+r()*3,6+r()*4,4.5+r()*4,r);st.houses++}
+  flight(-8.2,-60,128,0,-19,TY,st);flight(-60,-8.2,133.2,-19,TY,TY,st);
+  box(5,12,5,S1.x+2.5,F[1]+6,S1.z,'#c9b994',1);flight(S1.x,S1.x-22,S1.z,F[0],F[1],F[1],st);box(5,12,5,S2.x+2.5,F[2]+6,S2.z,'#c9b994',1);flight(S2.x,S2.x-22,S2.z,F[1],F[2],F[2],st);
+  for(const [x,z,rr,top,y0] of keepAt){if(top-y0<12)continue;drum(x,y0,z,rr,top,16);st.keep++}
+  for(let i=0;i<keepAt.length-1;i++){const [ax,az,,at1,ay]=keepAt[i],[bx,bz,,bt]=keepAt[i+1],h=Math.min(at1,bt)*.55,l=Math.hypot(bx-ax,bz-az);if(h-ay<6)continue;at((ax+bx)/2,ay,(az+bz)/2,Math.atan2(-(bz-az),bx-ax),()=>{box(l,h-ay,3.4,0,(h-ay)/2,0,WARM,1);box(l,.8,4,0,h-ay+.4,0,CAP,0)})}
+  const want=low?70:170,F0=[-66,0,122,140];let tries=0;while(st.houses<want&&tries<want*40){tries++;const x=OUTS[2].x0+r()*(OUTS[2].x1-OUTS[2].x0),z=OUTS[2].z0+r()*(OUTS[2].z1-OUTS[2].z0),k=band(x,z,5.5);if(k<0||(k===0&&band(x,z,7)!==0))continue;
+   if((x>F0[0]&&x<F0[1]&&z>F0[2]&&z<F0[3])||Math.hypot(x,z-128)<7||Math.hypot(x,z-164)<7||Math.hypot(x-SPIRE.x,z-SPIRE.z)<24||Math.hypot(x+50,z-185)<15||Math.hypot(x+30,z-146)<12||(Math.abs(x)<24&&z>FRONT-30)||(Math.abs(x-S1.x+11)<16&&Math.abs(z-S1.z)<6)||(Math.abs(x-S2.x+11)<16&&Math.abs(z-S2.z)<6))continue;
+   const cx=Math.max(HX0,Math.min(HX1,x)),cz=Math.max(HZ0,Math.min(HZ1,z)),ry=Math.atan2(-(z-cz),x-cx)+Math.PI/2;house(x,F[k],z,ry+(r()-.5)*.2,k?4+r()*2:5+r()*3,k?5+r()*2:6+r()*4,4.5+r()*4,r);st.houses++}
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2,x=-50+Math.cos(a)*9,z=185+Math.sin(a)*9;at(x,TY,z,-a,()=>{box(3,.15,2.4,0,2.6,0,ROOFC[i%ROOFC.length],0);for(const s of[-1,1])box(.2,2.6,.2,s*1.3,1.3,1,'#55361f',0);box(2.6,.9,1.2,0,.45,-.4,'#8a6a40',0)})}
   cyl(1.6,2,2.4,-50,TY+1.2,185,'#c2b391',0,10);cyl(.6,.6,2.2,-50,TY+3,185,'#5aa0b0',0,8);
-  at(40,TY,198,0,()=>{box(16,6,9,0,3,0,'#9a6a40',0);const g=ROOF.clone();g.scale(6,10,6);put(CUR,g,'#6b3a24',0,0,8,0,0,0,Math.PI/2,0);for(let i=0;i<3;i++)box(3,2.6,.1,-5+i*5,1.3,4.55,'#3a2a1a',0)});
-  at(40,TY,209,0,()=>{box(4.6,.6,2.4,0,1.2,0,'#a63a2a',0);for(const s of[-1,1])cyl(.9,.9,.3,s*1.8,.9,1.3,'#3a2a1a',0,10,0,0,Math.PI/2)});
   at(-30,TY,146,0,()=>{box(18,7,10,0,3.5,0,'#cfc0a0',1);box(18.4,.6,10.4,0,7.3,0,'#a63a2a',0);box(.2,6,.2,9.4,10,0,'#2a2a2a',0);box(3,1.8,.05,10.9,12,0,'#a63a2a',0)});
-  for(const [x,z,c] of[[GATE.x-4,GATE.z+7,'#a63a2a'],[GATE.x+4,GATE.z+7,'#a63a2a']])at(x,TY,z,0,()=>{box(.9,1.9,.6,0,.95,0,'#7b2a20',0);box(.6,.6,.6,0,2.2,0,'#e0b89a',0);box(.75,.5,.75,0,2.6,0,'#9aa2a8',0);box(.08,3,.08,.55,1.5,0,'#55361f',0)});
+  knight(2.1,0,116.5,0);catapult(0,F[2],FRONT-12,0);knight(5,F[2],FRONT-8,0);for(const s of[-1,1])at(s*14,F[2],FRONT-6,0,()=>{box(.9,1.9,.6,0,.95,0,'#7b2a20',0);box(.6,.6,.6,0,2.2,0,'#e0b89a',0);box(.75,.5,.75,0,2.6,0,'#9aa2a8',0);box(.08,3,.08,.55,1.5,0,'#55361f',0)});
+  catapult(BACK[0],BACK[2],BACK[1],Math.PI);
+  at(DOME[0],DOME[2]-2,DOME[1],0,()=>{cyl(34,58,14,0,1,0,'#7d9a5c',0,20);cyl(20,22,18,0,17,0,WARM,1,18);cyl(21,21,1.2,0,26.6,0,CAP,0,18);put(CUR,new T.SphereGeometry(18,16,7,0,Math.PI*2,0,Math.PI/2),WARM2,0,0,27,0,0,0,0,0);cyl(2.6,2.6,5,0,47.5,0,CAP,0,10);put(CUR,new T.ConeGeometry(3,3,10),WARM2,0,0,51.5,0,0,0,0,0);for(let k=0;k<12;k++){const a=k/12*Math.PI*2;box(1.4,9,.5,Math.cos(a)*21.2,16,Math.sin(a)*21.2,'#3a2a1a',0,0,-a+Math.PI/2,0)}});
  });
- const fair=new Batch(),fr=rand(23);into(fair,()=>{for(let i=0;i<9;i++){const x=85+fr()*70,z=250+fr()*45,cl=ROOFC[i%ROOFC.length];put(CUR,new T.ConeGeometry(5,6,10),cl,0,x,L.landH(x,z)+3,z,0,0,0,0);cyl(5,5,3,x,L.landH(x,z)+1.5,z,'#efe4ca',0,10);box(.12,3,.12,x,L.landH(x,z)+7.2,z,'#3a2a1a',0);box(1.6,.9,.05,x+.8,L.landH(x,z)+8.2,z,cl,0)}
-   const lx=90,lz=300;for(let i=0;i<14;i++)box(3.4,1,.25,lx+i*3.4,L.landH(lx+i*3.4,lz)+1,lz,'#7a4f2e',0);
+ L.tierRoute={floors:F,band,spire:SPIRE,flights:[[-8.2,-60,128,0,-19,TY],[-60,-8.2,133.2,-19,TY,TY],[S1.x,S1.x-22,S1.z,F[0],F[1],F[1]],[S2.x,S2.x-22,S2.z,F[1],F[2],F[2]]],outer:lineAt(ring(OUTS[2],8),12),centre:[(OUTS[2].x0+OUTS[2].x1)/2,(OUTS[2].z0+OUTS[2].z1)/2],keep:keepAt,dome:DOME,back:BACK};
+ const fair=new Batch(),fr=rand(23);into(fair,()=>{for(let i=0;i<9;i++){const x=150+fr()*70,z=300+fr()*45,cl=ROOFC[i%ROOFC.length];put(CUR,new T.ConeGeometry(5,6,10),cl,0,x,L.landH(x,z)+3,z,0,0,0,0);cyl(5,5,3,x,L.landH(x,z)+1.5,z,'#efe4ca',0,10);box(.12,3,.12,x,L.landH(x,z)+7.2,z,'#3a2a1a',0);box(1.6,.9,.05,x+.8,L.landH(x,z)+8.2,z,cl,0)}
+   const lx=160,lz=352;for(let i=0;i<14;i++)box(3.4,1,.25,lx+i*3.4,L.landH(lx+i*3.4,lz)+1,lz,'#7a4f2e',0);
    const cx=-232,cz=330;for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=cx+Math.cos(a)*10,z=cz+Math.sin(a)*10,y=L.landH(x,z);at(x,y,z,-a+Math.PI/2,()=>{box(.9,1.8,.5,0,.9,0,'#4a4a52',0);box(.6,.6,.6,0,2.1,.05,'#9db08a',0);box(.5,.8,.06,0,1.4,.45,'#7fd6ff',0)})}
    cyl(3,3,.5,cx,L.landH(cx,cz)+.25,cz,'#2a2a2a',0,10);for(let i=0;i<6;i++){const a=i,x=cx+Math.cos(a)*4,z=cz+Math.sin(a)*4;box(.6,.2,.9,x,L.landH(x,z)+.3,z,'#3a2a1a',0,0,a,0)}
    const px=440,pz=-30,sy=-131.5;for(let i=0;i<6;i++){const x=px+48+i*2,z=pz-60+i*24;at(x,sy+1.2,z,0,()=>{box(10,7,14,0,3.5,0,i%2?'#b48a5a':'#a0765a',0);box(10.4,.6,14.4,0,7.2,0,'#6b3a24',0)})}
@@ -74,7 +82,7 @@ function build(){ROOF=new T.CylinderGeometry(1,1,1,3,1);const low=L.tier==='low'
  const add=m=>{m.visible=!!L.pd;scene.add(m);L.PANO.push(m);return m};
  const m=add(new T.Mesh(geoOf(b,true),toon({batch:1,out:1})));if(!low)add(new T.Mesh(m.geometry,inkMat({batch:1})));
  add(new T.Mesh(geoOf(fair,true),toon({batch:1,out:1})));add(sm);
- L.tierInfo={...st,sheep,ms:+(performance.now()-T0).toFixed(1),rim:RIM.length,walkTop:TY+WH+.25}}
+ L.tierInfo={...st,sheep,ms:+(performance.now()-T0).toFixed(1),walkTop:F[2]+WH+.25}}
 L.landH=(x,z)=>L.land&&L.land.meshH?L.land.meshH(x,z):-125;
 const b0=L.build;L.build=function(){b0.apply(this,arguments);try{build()}catch(e){console.warn('The lower tier sketch did not build',e)}};
 })();
