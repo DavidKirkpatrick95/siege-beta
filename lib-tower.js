@@ -9,7 +9,7 @@ L.towerH=function(x,z,y){const r=Math.hypot(x-CX,z-CZ),off=offOf(x,z);
  if(r>4.85)return 0;if(y<1.5&&off>TWO-1.2)return 0;let best=0,bd=1e9;for(let n=0;n<3;n++){const h=Math.min(22,(off+n*TWO)*L.TK),d=Math.abs(h-(y+.3));if(d<bd){bd=d;best=h}}return best};
 L.inTower=(x,z,y)=>y>-1&&(x-CX)*(x-CX)+(z-CZ)*(z-CZ)<6.3*6.3;
 L.towerGo=function(nx,nz){const r=Math.hypot(nx-CX,nz-CZ),top=P.y>21.3;if(r<1.02)return false;
- if(top){if(r>5.18){if(P.ground||P.sit||!P.jmp||P.void||P.y<wallTop(nx,nz)-.3)return false;L.fallOut(36,0,-78.6,'You float down to the foot of the tower.');return true}for(const c of L.TCOL)if(Math.hypot(nx-c.x,nz-c.z)<c.r+.42)return false}
+ if(top){if(r>5.18)return false;for(const c of L.TCOL)if(Math.hypot(nx-c.x,nz-c.z)<c.r+.42)return false}
  else if(r>4.38){if(P.y>1.5||blocked(nx,nz,.42))return false}
  const c0=floorH(P.x,P.z,P.y),c1=floorH(nx,nz,P.y);return!(c1-P.y>.6||c0-c1>1.6)};
 const STEPS=[[12+6.35*Math.cos(3.5),-86+6.35*Math.sin(3.5)],[12+6.35*Math.cos(5.93),-86+6.35*Math.sin(5.93)]];L.edgeH=function(x,z,y){const r=Math.hypot(x-12,z+86);if(r>7.8)return null;for(const s of STEPS)if(Math.abs(x-s[0])<.5&&Math.abs(z-s[1])<.5)return .55;if(z<-80.6&&r>6.95)return 1.14;return null};
