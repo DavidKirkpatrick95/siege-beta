@@ -3,7 +3,7 @@ const L=window.LIB;
 L.PSHIPS=[];
 L.lazyTex=function(m,u,url,full,an){m.onBeforeRender=function(){if(m.userData.ld)return;m.userData.ld=1;const tl=new T.TextureLoader(),ok=t=>{t.anisotropy=an||1;if(!renderer.capabilities.isWebGL2){t.generateMipmaps=false;t.minFilter=T.LinearFilter}u.value=t};tl.load(url,ok,undefined,()=>{if(full)tl.load(full,ok)})}};
 L.blankTex=function(hex){const c=new T.Color(hex),t=new T.DataTexture(new Uint8Array([c.r*255,c.g*255,c.b*255,255]),1,1);t.needsUpdate=true;return t};
-L.buildPano=function(){const R=1100,H=R*(Math.PI/2)/(1584/672),Y=-50-.47*H;
+L.buildPano=function(){const R=3000,H=R*(Math.PI/2)/(1584/672),Y=-118-.47*H;
  const add=m=>{m.frustumCulled=false;scene.add(m);L.PANO.push(m);return m};
  const vs='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
  const fs='uniform sampler2D uMap;uniform vec3 uSky;uniform float uNight;varying vec2 vU;void main(){vec4 t=texture2D(uMap,vec2(1.-vU.x,vU.y));vec3 c=mix(uSky,t.rgb,smoothstep(0.,.1,vU.y));c=mix(c,c*vec3(.42,.5,.72),uNight);float a=(1.-smoothstep(.9,.995,vU.y))*smoothstep(0.,.1,vU.x)*smoothstep(1.,.9,vU.x);gl_FragColor=vec4(c,a);}';

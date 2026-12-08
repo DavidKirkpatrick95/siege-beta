@@ -2,7 +2,7 @@
 const L=window.LIB;
 L.buildStacks=function(){const SC=L.SC,R=L.R;
  const H=L.mk('hall',{see:['hall','fire','music','corr','stacks','garden','terrace'],name:'the Grand Hall'});
- into(H.shell,()=>{for(const sd of[-1,1])seg(sd*15.6,12.3,0,28.9,.5,66.4,0,'#56676d');box(1,.6,66.4,0,28.9,0,'#3f4f55')});
+ into(H.shell,()=>{const RX=-1.04,RO=16.5,am=Math.acos(-RX/RO),n=9;for(const sd of[-1,1]){for(let i=0;i<n;i++){const a0=am*i/n,a1=am*(i+1)/n;seg(sd*(RX+RO*Math.cos(a0)),12+RO*Math.sin(a0),sd*(RX+RO*Math.cos(a1)),12+RO*Math.sin(a1),.5,66.4,0,i%2?'#56676d':'#5b6d73')}seg(sd*16.3,11.5,sd*15.3,12.4,.5,66.4,0,'#4a5a60')}box(1,.6,66.4,0,12+Math.sqrt(RO*RO-RX*RX)+.15,0,'#3f4f55')});
  L.rect('g',-14,14,-32,32,'hall');
  L.rect('g',-2.4,2.4,-34.4,-30.8,['hall','corr']);
  const W0=L.mk('world',{see:[]});

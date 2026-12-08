@@ -188,6 +188,8 @@ body.chatting #score,body.chatting #ring{display:none}
 <script src="lib-main.js"></script>
 <script src="lib-ride.js"></script>
 <script src="lib-land.js"></script>
+<script src="lib-port.js"></script>
+<script src="lib-shops.js"></script>
 <script src="lib-tier.js"></script>
 <script src="lib-fly.js"></script>
 <script src="lib-quest.js"></script>
@@ -213,18 +215,18 @@ const W=14,L=32,SH=12,APEX=27,X0=-1.04,RR=15.04,NL=6;
 const BAYZ=[-32,-19.2,-6.4,6.4,19.2,32],BAYC=[-25.6,-12.8,0,12.8,25.6];
 const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'default'});renderer.setPixelRatio(LIB.prBase());renderer.domElement.id='gl';document.body.prepend(renderer.domElement);
 const scene=new T.Scene();scene.background=new T.Color(NIGHT?'#0c1d30':'#e9e0c8');
-const cam=new T.PerspectiveCamera(72,1,.1,1600);scene.add(cam);
+const cam=new T.PerspectiveCamera(72,1,.1,7200);scene.add(cam);
 const gv=h=>{const c=new T.Color(h);return`vec3(${c.r.toFixed(3)},${c.g.toFixed(3)},${c.b.toFixed(3)})`};
 const AMB=new T.Vector3(),SUN=new T.Vector3(),OAMB=new T.Vector3(),OSUN=new T.Vector3();
 if(NIGHT){AMB.set(.1,.13,.2);SUN.set(.04,.06,.11);OAMB.set(.2,.27,.38);OSUN.set(.12,.16,.26)}else{AMB.set(.5,.49,.46);SUN.set(.46,.44,.38);OAMB.set(.52,.54,.5);OSUN.set(.56,.53,.43)}
-const U={uT:{value:0},uFD:{value:new T.Vector3(18,150,0)},uFDo:{value:new T.Vector3(18,150,0)},uL:{value:new T.Vector3(.55,.62,-.3).normalize()},uFog:{value:new T.Color(NIGHT?'#0d2030':'#dccda6')},uPR:{value:1},uOW:{value:.004},
+const U={uT:{value:0},uFD:{value:new T.Vector3(18,150,0)},uFDo:{value:new T.Vector3(18,150,0)},uL:{value:new T.Vector3(.55,.62,-.3).normalize()},uFog:{value:new T.Color(NIGHT?'#0d2030':'#dccda6')},uPR:{value:1},uBF:{value:0},uOW:{value:.004},
  uLP:{value:Array.from({length:NL},()=>new T.Vector4(0,-99,0,0))},uLC:{value:Array.from({length:NL},()=>new T.Vector3(1,.74,.42))}};
 const VS=`uniform float uT;uniform float uSway;
 #ifdef TEX
 attribute float aSw;
 #endif
 #ifdef VLIT
-uniform vec3 uAmb;uniform vec3 uSunC;uniform vec3 uL;uniform float uPt;uniform vec4 uLP[NL];uniform vec3 uLC[NL];varying vec3 vLit;
+uniform vec3 uAmb;uniform vec3 uSunC;uniform vec3 uL;uniform float uPt;uniform float uBF;uniform vec4 uLP[NL];uniform vec3 uLC[NL];varying vec3 vLit;
 #endif
 #ifdef BATCH
 attribute vec3 aCol;attribute float aMat;
@@ -246,7 +248,7 @@ w.xyz+=vN*sin(uT*1.1+w.x*.3+w.z*.3)*uSway*aSw;
 #endif
 #ifdef VLIT
 vec3 lit=uAmb;float nl=dot(vN,uL);lit+=uSunC*(nl>.3?1.:nl>-.1?.5:0.);
-for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-w.xyz;float r2=dot(d,d);float a=uLP[i].w*uPt/(1.+r2*FALL);float k=max(dot(vN,d*inversesqrt(r2+.0001)),0.)*.75+.25;lit+=uLC[i]*a*k;}
+for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-w.xyz;float r2=dot(d,d);float a=uLP[i].w*uPt/(1.+r2*FALL);float kd=dot(vN,d*inversesqrt(r2+.0001));float k=max(kd,0.)*.75+.25*mix(1.,smoothstep(-.3,0.,kd),uBF);lit+=uLC[i]*a*k;}
 vLit=lit;
 #endif
 vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
@@ -256,7 +258,7 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 float hatch(float w,float s){vec2 f=gl_FragCoord.xy/uPR;return step(.6,fract((f.x+s*f.y)/w));}
 `;
-const FS=GC+`uniform vec3 uCol;uniform vec3 uAmb;uniform vec3 uSunC;uniform float uPt;uniform float uHaze;uniform vec4 uLP[NL];uniform vec3 uLC[NL];
+const FS=GC+`uniform vec3 uCol;uniform vec3 uAmb;uniform vec3 uSunC;uniform float uPt;uniform float uBF;uniform float uHaze;uniform vec4 uLP[NL];uniform vec3 uLC[NL];
 #ifdef TEX
 uniform sampler2D uMap;
 #endif
@@ -290,7 +292,7 @@ vec3 lit=vLit;
 #else
 vec3 lit=uAmb;float nl=dot(n,uL);lit+=uSunC*(nl>.3?1.:nl>-.1?.5:0.);
 #ifndef NOPT
-for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-vW;float r2=dot(d,d);float a=uLP[i].w*uPt/(1.+r2*FALL);float k=max(dot(n,d*inversesqrt(r2+.0001)),0.)*.75+.25;lit+=uLC[i]*a*k;}
+for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-vW;float r2=dot(d,d);float a=uLP[i].w*uPt/(1.+r2*FALL);float kd=dot(n,d*inversesqrt(r2+.0001));float k=max(kd,0.)*.75+.25*mix(1.,smoothstep(-.3,0.,kd),uBF);lit+=uLC[i]*a*k;}
 #endif
 #endif
 float I=dot(lit,vec3(.3,.45,.25));
@@ -316,7 +318,7 @@ m=modelMatrix*instanceMatrix;
 vec4 w=m*vec4(position,1.);vec3 n=normalize((m*vec4(nr,0.)).xyz);float d=distance(w.xyz,cameraPosition);w.xyz+=n*clamp(d*uOW,.01,.3);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FO=GC+`uniform float uHaze;varying vec3 vW;void main(){gl_FragColor=vec4(mix(INK,uFog,max(smoothstep(uFD.x,uFD.y,distance(vW,cameraPosition))*uFD.z,uHaze)),1.);}`;
 function toon(o={}){const d={NL,FALL:NIGHT?'.05':'.02',GRADE:NIGHT&&!o.out?'vec3(.5,.58,.8)':'vec3(1.)'};if(o.batch)d.BATCH=1;if(o.map)d.TEX=1;if(o.spine){d.SPINE=1;d.VLIT=1}if(o.out)d.NOPT=1;
- return new T.ShaderMaterial({defines:d,uniforms:{uT:U.uT,uL:U.uL,uFog:U.uFog,uFD:o.out?U.uFDo:U.uFD,uPR:U.uPR,uLP:U.uLP,uLC:U.uLC,uCol:{value:new T.Color(o.col||'#ffffff')},uAmb:{value:o.out?OAMB:AMB},uSunC:{value:o.out?OSUN:SUN},uPt:{value:o.out?0:1},uHaze:{value:o.haze||0},uMap:{value:o.map||null},uSway:{value:o.sway||0}},vertexShader:VS,fragmentShader:FS,side:o.side||T.FrontSide})}
+ return new T.ShaderMaterial({defines:d,uniforms:{uT:U.uT,uL:U.uL,uFog:U.uFog,uFD:o.out?U.uFDo:U.uFD,uPR:U.uPR,uBF:U.uBF,uLP:U.uLP,uLC:U.uLC,uCol:{value:new T.Color(o.col||'#ffffff')},uAmb:{value:o.out?OAMB:AMB},uSunC:{value:o.out?OSUN:SUN},uPt:{value:o.out?0:1},uHaze:{value:o.haze||0},uMap:{value:o.map||null},uSway:{value:o.sway||0}},vertexShader:VS,fragmentShader:FS,side:o.side||T.FrontSide})}
 function inkMat(o={}){const d={};if(o.batch)d.BATCH=1;return new T.ShaderMaterial({defines:d,uniforms:{uL:U.uL,uFog:U.uFog,uFD:U.uFD,uPR:U.uPR,uT:U.uT,uOW:U.uOW,uMode:{value:o.mode==null?1:o.mode},uHaze:{value:o.haze||0}},vertexShader:VO,fragmentShader:FO,side:T.BackSide})}
 const INK1=inkMat({mode:1}),INK0=inkMat({mode:0});
 const solo=(geo,col,ink)=>{const m=new T.Mesh(geo,toon({col}));if(ink!=null)m.add(new T.Mesh(geo,ink?INK1:INK0));return m};
@@ -348,6 +350,7 @@ function blocked(x,z,r,lv){r=r||.42;if(lv&&lv!=='g')return LIB.blockedLv(x,z,r,l
  for(let i=0;i<boxes.length;i++){const b=boxes[i];if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r)return true}
  for(let i=0;i<circles.length;i++){const c=circles[i],dx=x-c.x,dz=z-c.z,q=c.r+r;if(dx*dx+dz*dz<q*q)return true}return LIB.extra(x,z,r)}
 const arch=x=>SH+Math.sqrt(Math.max(0,RR*RR-(Math.abs(x)-X0)*(Math.abs(x)-X0)));
+function gableTop(s){const R=16.3,am=Math.acos(-X0/R),n=10;for(let i=0;i<=n;i++){const t=am*i/n;s.lineTo(X0+R*Math.cos(t),SH+R*Math.sin(t))}for(let i=n;i>=0;i--){const t=am*i/n;s.lineTo(-(X0+R*Math.cos(t)),SH+R*Math.sin(t))}}
 function lancet(cx,sill,spring,hw){const k=.55,R=hw*(1+k),am=Math.acos(hw*k/R),p=new T.Path(),n=10;p.moveTo(cx-hw,sill);p.lineTo(cx+hw,sill);p.lineTo(cx+hw,spring);
  for(let i=1;i<=n;i++){const a=am*i/n;p.lineTo(cx-hw*k+R*Math.cos(a),spring+R*Math.sin(a))}
  for(let i=n-1;i>=0;i--){const a=am*i/n;p.lineTo(cx+hw*k-R*Math.cos(a),spring+R*Math.sin(a))}
@@ -398,10 +401,10 @@ function railX(z,x0,x1,y){const len=x1-x0,mid=(x0+x1)/2;box(len,.1,.16,mid,y+1.2
 into(BN,()=>{box(2*W+4,.4,2*L+4,0,-.2,0,C.stone,2);box(1,SH+1,58,-W-.5,(SH+1)/2,-4,C.stone,1);box(1,SH+1,4,-W-.5,(SH+1)/2,31,C.stone,1);box(1,SH+1-4.4,4,-W-.5,(SH+1+4.4)/2,27,C.stone,1);
  {const s=new T.Shape();s.moveTo(-L-1,0);lancetNotch(s,25.6,2.3,8.2);s.lineTo(L+1,0);s.lineTo(L+1,SH+1);s.lineTo(-L-1,SH+1);s.lineTo(-L-1,0);BAYC.forEach(z=>{if(z!==25.6)s.holes.push(lancet(z,1.9,8.2,2.3))});
   put(BN,new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}),C.stone,1,W+1,0,0,0,-Math.PI/2,0,0)}
- {const s=new T.Shape();s.moveTo(-W-1,0);lancetNotch(s,0,2.6,14);s.lineTo(W+1,0);s.lineTo(W+1,APEX+1);s.lineTo(-W-1,APEX+1);s.lineTo(-W-1,0);
+ {const s=new T.Shape();s.moveTo(-W-1,0);lancetNotch(s,0,2.6,14);s.lineTo(W+1,0);s.lineTo(W+1,SH);gableTop(s);s.lineTo(-W-1,SH);s.lineTo(-W-1,0);
   s.holes.push(lancet(-6.4,2,11.5,2.2),lancet(6.4,2,11.5,2.2));const o=new T.Path();o.absarc(0,21.6,2,0,Math.PI*2,false);s.holes.push(o);
   put(BN,new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false,curveSegments:20}),C.stone,1,0,0,-L-1,0,0,0,0)}
- {const s=new T.Shape();s.moveTo(-W-1,0);rectNotch(s,-2.2,2.2,5.2);s.lineTo(W+1,0);s.lineTo(W+1,APEX+1);s.lineTo(-W-1,APEX+1);s.lineTo(-W-1,0);const o=new T.Path();o.absarc(0,19.5,3.1,0,Math.PI*2,false);s.holes.push(o);
+ {const s=new T.Shape();s.moveTo(-W-1,0);rectNotch(s,-2.2,2.2,5.2);s.lineTo(W+1,0);s.lineTo(W+1,SH);gableTop(s);s.lineTo(-W-1,SH);s.lineTo(-W-1,0);const o=new T.Path();o.absarc(0,19.5,3.1,0,Math.PI*2,false);s.holes.push(o);
   put(BN,new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false,curveSegments:24}),C.stone,1,0,0,L,0,0,0,0)}
  const am=Math.acos(-X0/RR),n=14;_c.set('#c2b28d');
  for(const sd of[-1,1])for(let i=0;i<n;i++){const a0=am*i/n,a1=am*(i+1)/n,pa=[sd*(X0+RR*Math.cos(a0)),SH+RR*Math.sin(a0)],pb=[sd*(X0+RR*Math.cos(a1)),SH+RR*Math.sin(a1)],na=[-sd*Math.cos(a0),-Math.sin(a0),0],nb=[-sd*Math.cos(a1),-Math.sin(a1),0];
