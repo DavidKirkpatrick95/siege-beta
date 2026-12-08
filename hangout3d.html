@@ -191,7 +191,9 @@ body.chatting #score,body.chatting #ring{display:none}
 <script src="lib-port.js"></script>
 <script src="lib-shops.js"></script>
 <script src="lib-tier.js"></script>
+<script src="lib-foot.js"></script>
 <script src="lib-fly.js"></script>
+<script src="lib-guard.js"></script><script src="lib-music.js"></script><script src="lib-wonder.js"></script><script src="lib-voyage.js"></script><script src="lib-woods.js"></script><script src="lib-cull.js"></script>
 <script src="lib-quest.js"></script>
 <script src="lib-siege.js"></script>
 <script src="lib-map.js"></script>
@@ -215,7 +217,7 @@ const W=14,L=32,SH=12,APEX=27,X0=-1.04,RR=15.04,NL=6;
 const BAYZ=[-32,-19.2,-6.4,6.4,19.2,32],BAYC=[-25.6,-12.8,0,12.8,25.6];
 const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'default'});renderer.setPixelRatio(LIB.prBase());renderer.domElement.id='gl';document.body.prepend(renderer.domElement);
 const scene=new T.Scene();scene.background=new T.Color(NIGHT?'#0c1d30':'#e9e0c8');
-const cam=new T.PerspectiveCamera(72,1,.1,7200);scene.add(cam);
+const cam=new T.PerspectiveCamera(72,1,.2,9000);scene.add(cam);
 const gv=h=>{const c=new T.Color(h);return`vec3(${c.r.toFixed(3)},${c.g.toFixed(3)},${c.b.toFixed(3)})`};
 const AMB=new T.Vector3(),SUN=new T.Vector3(),OAMB=new T.Vector3(),OSUN=new T.Vector3();
 if(NIGHT){AMB.set(.1,.13,.2);SUN.set(.04,.06,.11);OAMB.set(.2,.27,.38);OSUN.set(.12,.16,.26)}else{AMB.set(.5,.49,.46);SUN.set(.46,.44,.38);OAMB.set(.52,.54,.5);OSUN.set(.56,.53,.43)}
@@ -248,7 +250,7 @@ w.xyz+=vN*sin(uT*1.1+w.x*.3+w.z*.3)*uSway*aSw;
 #endif
 #ifdef VLIT
 vec3 lit=uAmb;float nl=dot(vN,uL);lit+=uSunC*(nl>.3?1.:nl>-.1?.5:0.);
-for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-w.xyz;float r2=dot(d,d);float a=uLP[i].w*uPt/(1.+r2*FALL);float kd=dot(vN,d*inversesqrt(r2+.0001));float k=max(kd,0.)*.75+.25*mix(1.,smoothstep(-.3,0.,kd),uBF);lit+=uLC[i]*a*k;}
+for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-w.xyz;float r2=dot(d,d);float a=uLP[i].w*uPt/(1.+r2*FALL)*(1.-uBF*smoothstep(30.,38.,cameraPosition.y));float kd=dot(vN,d*inversesqrt(r2+.0001));float k=max(kd,0.)*.75+.25*mix(1.,smoothstep(-.3,0.,kd),uBF);lit+=uLC[i]*a*k;}
 vLit=lit;
 #endif
 vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
@@ -292,7 +294,7 @@ vec3 lit=vLit;
 #else
 vec3 lit=uAmb;float nl=dot(n,uL);lit+=uSunC*(nl>.3?1.:nl>-.1?.5:0.);
 #ifndef NOPT
-for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-vW;float r2=dot(d,d);float a=uLP[i].w*uPt/(1.+r2*FALL);float kd=dot(n,d*inversesqrt(r2+.0001));float k=max(kd,0.)*.75+.25*mix(1.,smoothstep(-.3,0.,kd),uBF);lit+=uLC[i]*a*k;}
+for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-vW;float r2=dot(d,d);float a=uLP[i].w*uPt/(1.+r2*FALL)*(1.-uBF*smoothstep(30.,38.,cameraPosition.y));float kd=dot(n,d*inversesqrt(r2+.0001));float k=max(kd,0.)*.75+.25*mix(1.,smoothstep(-.3,0.,kd),uBF);lit+=uLC[i]*a*k;}
 #endif
 #endif
 float I=dot(lit,vec3(.3,.45,.25));
@@ -335,12 +337,13 @@ function putM(b,geo,col,mat,M,mode){const g=geo.index?geo.toNonIndexed():geo,P=g
  g.dispose()}
 const _pm=new T.Matrix4();
 function put(b,geo,col,mat,x,y,z,rx,ry,rz,mode){_pm.compose(_s.set(x,y,z),_q.setFromEuler(_e.set(rx||0,ry||0,rz||0)),ONE).premultiply(XF);putM(b,geo,col,mat,_pm,mode)}
-const box=(w,h,d,x,y,z,col,mat,rx,ry,rz)=>put(CUR,new T.BoxGeometry(w,h,d),col,mat,x,y,z,rx,ry,rz,1);
-const cyl=(rt,rb,h,x,y,z,col,mat,seg,rx,ry,rz)=>put(CUR,new T.CylinderGeometry(rt,rb,h,seg||(Math.max(rt,rb)<.09?6:8)),col,mat,x,y,z,rx,ry,rz,1);
+let JQ=7;const jit=()=>{JQ=(Math.imul(JQ,1664525)+1013904223)>>>0;return JQ/4294967296*.012};
+const box=(w,h,d,x,y,z,col,mat,rx,ry,rz)=>put(CUR,new T.BoxGeometry(w+jit(),h+jit(),d+jit()),col,mat,x,y,z,rx,ry,rz,1);
+const cyl=(rt,rb,h,x,y,z,col,mat,seg,rx,ry,rz)=>put(CUR,new T.CylinderGeometry(rt&&rt+jit()*.5,rb&&rb+jit()*.5,h+jit(),seg||(Math.max(rt,rb)<.09?6:8)),col,mat,x,y,z,rx,ry,rz,1);
 const sph=(r,x,y,z,col)=>put(CUR,new T.SphereGeometry(r,r<.2?7:9,r<.2?5:6),col,0,x,y,z,0,0,0,1);
 const tor=(R,r,x,y,z,col,rx,ry,rz)=>put(CUR,new T.TorusGeometry(R,r,5,R>1.5?20:14),col,0,x,y,z,rx,ry,rz,0);
 function seg(xa,ya,xb,yb,w,d,z,col,mat){const dx=xb-xa,dy=yb-ya;box(Math.hypot(dx,dy)+.05,w,d,(xa+xb)/2,(ya+yb)/2,z,col,mat,0,0,Math.atan2(dy,dx))}
-function at(x,y,z,ry,fn){const s=XF.clone();XF.multiply(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,ry,0)),ONE));fn();XF.copy(s)}
+function at(x,y,z,ry,fn,sc){const s=XF.clone();XF.multiply(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,ry,0)),sc?new T.Vector3(sc,sc,sc):ONE));fn();XF.copy(s)}
 function into(b,fn){const p=CUR;CUR=b;fn();CUR=p}
 const wp=(x,y,z)=>new T.Vector3(x,y,z).applyMatrix4(XF);
 const boxes=[],circles=[],tops=[];

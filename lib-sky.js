@@ -2,7 +2,7 @@
 const L=window.LIB;
 const INK='vec3(.059,.165,.2)';
 const NB={high:12,mid:10,low:6},NC={high:24,mid:16,low:10};
-const RC=new THREE.Vector3(304,264,221),FOC=new THREE.Vector3(8,24,-14),RW=300,RH=520,ROLL=-.87,MS=2.1;
+const RC=new THREE.Vector3(452,384,339),FOC=new THREE.Vector3(8,24,-14),RW=300,RH=520,ROLL=-.87,MS=2.1;
 const SV=`attribute vec3 aCol;attribute float aMat;
 #ifdef BAL
 attribute vec3 aC1;attribute vec3 aC2;attribute vec2 aSt;varying vec3 vC1;varying vec3 vC2;varying vec2 vSt;
@@ -122,10 +122,13 @@ function buildRip(){const grp=new T.Group();grp.position.copy(RC);grp.lookAt(FOC
  head.userData.base=new T.Vector3(2,2,0);arm.userData.base=new T.Vector3(-32,-27,-20);arm.userData.dir=new T.Vector3(.35,-.25,.9).normalize();arm.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),arm.userData.dir);arm.userData.q0=arm.quaternion.clone();
  G.head=head;G.eye=eye;G.arm=arm;G.ph=-1;G.wait=3+Math.random()*3;G.t=0}
 const ease=t=>t<=0?0:t>=1?1:1-Math.pow(1-t,3),back=t=>{t=Math.min(1,Math.max(0,t));const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
-function growl(){if(!L.noise||!L.note)return;const v=.9;L.noise(0,1.4,170,70,.045*v,1.3);L.note(65.4,0,1.6,.22*v);L.note(97.9,.16,1.3,.12*v)}
 const PEEK=4.2;
-function updateMonster(dt){if(G.ph<0){G.wait-=dt;if(G.wait<=0){G.ph=0;G.t=0;if(L.pv)growl()}G.mon.visible=false;return}
- G.t+=dt;const t=G.t;if(t>=PEEK){G.ph=-1;G.wait=4+Math.random()*5;G.mon.visible=false;return}
+function growl(){if(!L.noise||!L.note)return;const v=.6;L.noise(0,2.6,170,70,.045*v,1.3);L.note(65.4,0,3,.22*v);L.note(97.9,.3,2.4,.12*v)}
+const SEEV=new THREE.Vector3();
+function seen(){const m=G.rip.children[0];if(m&&!m.userData.watch){m.userData.watch=1;m.onBeforeRender=(r,sc,c)=>{G.rip.getWorldPosition(SEEV).project(c);if(SEEV.z<1&&Math.abs(SEEV.x)<.85&&Math.abs(SEEV.y)<.85)G.seenAt=performance.now()}}return performance.now()-(G.seenAt||-1e9)<250}
+function updateMonster(dt){if(G.ph<0){G.wait-=dt;if(G.wait<=0){G.ph=0;G.t=0;G.heard=false}G.mon.visible=false;return}
+ if(!G.heard&&G.ph===0&&L.pv&&seen()){G.heard=true;growl()}
+ G.t+=dt*.5;const t=G.t;if(t>=PEEK){G.ph=-1;G.wait=2+Math.random()*20;G.mon.visible=false;return}
  G.mon.visible=true;const out=t<3.4?back(t/.9):1-ease((t-3.4)/.7),ao=t<3.4?back((t-.25)/.9):1-ease((t-3.3)/.7);
  const hb=G.head.userData.base;G.head.position.set(hb.x+Math.sin(t*1.3)*1.5,hb.y+Math.sin(t*2.1)*1.2,-52+out*(hb.z+70));
  const ab=G.arm.userData.base,ad=G.arm.userData.dir,k=(ao-1)*58;G.arm.position.set(ab.x+ad.x*k,ab.y+ad.y*k,ab.z+ad.z*k);
