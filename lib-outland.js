@@ -32,6 +32,7 @@ function zoneAt(x,z){const P=L.land.port,K=L.port||{},R=L.tierRoute;
  if(L.landH(x,z)<L.land.sea+.4)return'sea';
  return''}
 O.zoneAt=zoneAt;
+function safeAt(x,z){const q=zoneAt(x,z);return q&&q!=='wood'?q:''}
 function readerZone(F){if(!F||!F.on||!F.foot||F.cage||F.glide||F.lock||(F.small||1)<1)return'off';
  if(L.voyage&&L.voyage.st!=='port')return'sea';if(L.wonder&&L.wonder.area&&L.wonder.area(F.x,F.y,F.z))return'garden';
  if(L.port.roomAt&&L.port.roomAt(F.x,F.y,F.z))return'room';const z=zoneAt(F.x,F.z);if(z)return z;
@@ -53,7 +54,7 @@ function ui(){const F=L.fly;if(!F||!F.ui||O.el)return;const css=document.createE
  O.hud=document.createElement('div');O.hud.className='olhud';F.ui.appendChild(O.hud);O.fd=document.createElement('div');O.fd.className='olfade';document.body.appendChild(O.fd)}
 function spawn(F){const fx=-Math.sin(F.yaw),fz=-Math.cos(F.yaw);
  for(let k=0;k<10;k++){const a=Math.random()*6.283,r=N.near+Math.random()*(N.far-N.near),dx=Math.cos(a),dz=Math.sin(a);if(dx*fx+dz*fz>.25)continue;
-  const x=F.x+dx*r,z=F.z+dz*r;if(zoneAt(x,z)||!clearAt(x,z))continue;if(O.list.some(u=>Math.hypot(u.x-x,u.z-z)<5))continue;
+  const x=F.x+dx*r,z=F.z+dz*r;if(safeAt(x,z)||!clearAt(x,z))continue;if(O.list.some(u=>Math.hypot(u.x-x,u.z-z)<5))continue;
   O.list.push({x,z,y:L.landH(x,z),yaw:Math.atan2(-dx,-dz),ph:Math.random()*6,stun:0,side:Math.random()<.5?1:-1,stuck:0});return true}return false}
 function clear(why){if(!O.list.length&&!O.shots.length)return;const n=O.list.length;O.list.length=0;O.shots.length=0;
  if(n&&why)note(why==='port'?'The gate knights hold the wall. The scrollers lose you and drift back to the valley.':why==='village'?'Lantern light and open books. The scrollers will not follow you in here.':why==='castle'||why==='city'?'Castle stone under your feet. The scrollers stay down in the valley.':'The scrollers lose sight of you and drift off.',5)}
@@ -82,12 +83,12 @@ function draw(F,dt){let n=0;const cx=F?F.x:0,cz=F?F.z:0;
  for(const s of O.shots){const t=s.t,ty=s.u.y+1.4;dummy.position.set(s.x+(s.u.x-s.x)*t,s.y+(ty-s.y)*t+Math.sin(t*Math.PI)*.8,s.z+(s.u.z-s.z)*t);dummy.rotation.set(s.sp+t*14,0,t*9);dummy.scale.setScalar(1);dummy.updateMatrix();O.book.setMatrixAt(b++,dummy.matrix)}
  O.book.count=b;if(b)O.book.instanceMatrix.needsUpdate=true}
 function move(u,F,dt){if(u.stun>0){u.stun-=dt;return}const dx=F.x-u.x,dz=F.z-u.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,st=Math.min(d,N.speed*dt);
- const tryGo=(ax,az)=>{const nx=u.x+ax*st,nz=u.z+az*st;if(zoneAt(nx,nz))return false;const g=ground(nx,nz,u.y);if(g-u.y>.7)return false;if(L.foot&&L.foot.hit(u.x,u.z,nx,nz,u.y))return false;u.x=nx;u.z=nz;u.y=g;u.yaw=Math.atan2(ax,az);return true};
+ const tryGo=(ax,az)=>{const nx=u.x+ax*st,nz=u.z+az*st;if(safeAt(nx,nz))return false;const g=ground(nx,nz,u.y);if(g-u.y>.7)return false;if(L.foot&&L.foot.hit(u.x,u.z,nx,nz,u.y))return false;u.x=nx;u.z=nz;u.y=g;u.yaw=Math.atan2(ax,az);return true};
  if(d>N.reach*.7){const c=.5,s=.866*u.side;if(tryGo(ux,uz))u.stuck=0;else if(!tryGo(ux*c-uz*s,uz*c+ux*s)&&!tryGo(ux*c+uz*s,uz*c-ux*s)&&!tryGo(-uz*u.side,ux*u.side)){u.stuck+=dt;if(u.stuck>1.5){u.side=-u.side;u.stuck=0}}u.ph+=dt*N.speed*1.9}else u.yaw=Math.atan2(ux,uz)}
 O.step=function(dt){if(!O.ready){if(L.pd)build();return}dt=Math.min(dt,.1);const F=L.fly;ui();if(O.noteT>0){O.noteT-=dt;if(O.noteT<=0&&O.el)O.el.classList.remove('on')}
  if(O.down){draw(F,dt);return}
- const z=readerZone(F),open=z==='';O.zone=z;O.cool-=dt;O.grace-=dt;
- if(open!==O.open){O.open=open;if(open){O.outT=0;O.spawnT=N.first;if(!O.told){O.told=true;note('Out here the doom scrollers hunt. Look at one and throw a book to turn it. Three hearts, then you wake in the castle.',8)}}
+ const z=readerZone(F),open=z===''||z==='wood';O.zone=z;O.cool-=dt;O.grace-=dt;
+ if(open!==O.open){O.open=open;if(open){O.outT=0;O.spawnT=N.first;if(!O.told){O.told=true;note('Out here and in the forests the doom scrollers hunt you. Look at one and throw a book to turn it. Three hearts, then you wake in the castle.',8)}}
   else{clear(z==='off'||z==='high'||z==='sea'?'':z);if(z==='port'||z==='village'||z==='castle'||z==='city'||z==='room')O.hearts=N.hearts}}
  if(open){O.outT+=dt;O.spawnT-=dt;if(O.spawnT<=0&&O.list.length<N.cap){O.spawnT=spawn(F)?N.every:.5}
   for(let i=O.list.length-1;i>=0;i--){const u=O.list[i];move(u,F,dt);const d=Math.hypot(F.x-u.x,F.z-u.z);if(d>N.gone){O.list.splice(i,1);continue}

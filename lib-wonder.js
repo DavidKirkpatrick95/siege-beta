@@ -3,6 +3,7 @@ const L=window.LIB,T=window.THREE;if(!L||!T)return;
 const HX=47,HZ=98,RY=-46,RS=6,RH=5,EX=[161,58],SMALL=.14,BIG=2.7,TX=HX-2.5,TZ=HZ-2.5,DX=HX-RS+.104,DZ=HZ+3.4,TL=4.6,KEY=[-.5,-.25],BOT=[.5,-.25],CAKE=[0,.55],PD=.2;
 const RED='#a63a2a',IVORY='#f4ecd8',BLACK='#1c1a1c',GOLD='#d9a441',PINK='#f0a6b8',PLUM='#5e1150';
 const U=[[-44,44],[-50,58],[-38,72],[-48,88],[-44,102],[-22,103],[0,103],[22,103],[44,102],[50,86],[38,72],[50,58],[44,44]];
+const HOLES=[[HX,0,HZ],[10,-38,150],[-110,-50,20],[70,-62,250],[-80,-38,-10],[110,-50,100],[-130,-62,70]],HKEY='rm-rabbit-hole';
 const COATS=['#a63a2a','#2f5a62','#3f7a3a','#5e1150','#d9a441'];
 const W={ready:false,rab:[],st:'out',fall:0,grow:0,pending:null,noteT:0,cat:null,catT:0,cage:{x0:HX-RS+.06,x1:HX+RS-.06,z0:HZ-RS+.06,z1:HZ+RS-.06,y0:RY,y1:3,eye:1.6}};L.wonder=W;
 const FOLK={
@@ -108,11 +109,24 @@ function note(t,s){if(!W.el)return;W.el.textContent=t;W.el.classList.add('on');W
 function fade(fn){const f=W.fd;if(!f){fn();return}f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),350)},420)}
 function ui(){const F=L.fly;if(!F||!F.ui||W.el)return;const css=document.createElement('style');css.textContent='#flyui .wnote{position:absolute;left:50%;top:calc(110px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100vw - 32px));background:rgba(15,42,51,.9);border:2px solid #d9a441;border-radius:12px;padding:10px 14px;font:600 15px Georgia,serif;color:#efe2c4;text-align:center;display:none}#flyui .wnote.on{display:block}@media (max-width:520px){#flyui .wnote{top:calc(128px + env(safe-area-inset-top))}}#flyui .wfade{position:absolute;inset:0;background:#07060a;opacity:0;transition:opacity .4s;pointer-events:none}#flyui .wfade.on{opacity:1}';document.head.appendChild(css);
  W.fd=document.createElement('div');W.fd.className='wfade';F.ui.insertBefore(W.fd,F.ui.firstChild);W.el=document.createElement('div');W.el.className='wnote';F.ui.appendChild(W.el)}
+function holeAt(){return HOLES[W.hi||0]}
+function loadHole(){let i=0;try{i=+localStorage.getItem(HKEY)||0}catch(e){}W.hi=i>=0&&i<HOLES.length?Math.floor(i):0}
+function placeHole(){const h=holeAt(),away=W.hi!==0;if(W.holeM){W.holeI.visible=away;W.holeM.position.set(h[0],h[1],h[2])}if(W.lidI)W.lidI.visible=away}
+function moveHole(){W.hi=((W.hi||0)+1)%HOLES.length;try{localStorage.setItem(HKEY,String(W.hi))}catch(e){}placeHole()}
+function holeMesh(){const b=new Batch();into(b,()=>{cyl(1.7,1.7,.06,0,.03,0,BLACK,0,18);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;put(CUR,new T.DodecahedronGeometry(.42+(i%3)*.1,0),i%2?'#8d8672':'#a89a7a',0,Math.cos(a)*1.9,.18,Math.sin(a)*1.9,0,a,0)}box(.12,2.2,.12,2.6,1.1,0,'#55361f',0);box(1.7,.95,.08,2.6,1.9,0,'#55361f',0);mushroom(-2.2,1.2,.4,RED);mushroom(-1.4,2.2,.26,GOLD)});const g=new T.Group(),q=new T.Group();q.add(new T.Mesh(geoOf(b,true),toon({batch:1,out:1})));g.add(q);W.holeI=q;return g}
+function lidMesh(){const b=new Batch();into(b,()=>{cyl(2.2,2.2,.1,HX,.06,HZ,'#5aa04a',0,18);box(.12,1.6,.12,HX+1.2,.8,HZ+1.6,'#55361f',0)});const g=new T.Group(),q=new T.Group();q.add(new T.Mesh(geoOf(b,true),toon({batch:1})));g.add(q);W.lidI=q;return g}
+function lead(){const F=L.fly,h=holeAt();fade(()=>{F.glide=null;F.x=h[0];F.z=h[2]+4.6;F.y=h[1]+1.7;F.vy=0;F.yaw=0;F.pitch=-.2;note('The rabbit darts off through a gap in the hedge. You keep up, just, and here is its new hole.',6)})}
+function doorMesh(){const b=new Batch();into(b,()=>{box(.9,.8,.06,0,.4,.03,'#8d8672',0);box(.72,.66,.1,0,.33,.05,'#6b4a2e',0);box(.42,.5,.08,0,.25,.1,'#5aa04a',0);cyl(.03,.03,.04,.14,.26,.15,GOLD,0,6);for(let i=0;i<3;i++)box(.4,.04,.4,(i%2?.1:-.1),.02,.45+i*.5,i%2?RED:IVORY,0)});const g=new T.Group(),q=new T.Group();q.add(new T.Mesh(geoOf(b,true),toon({batch:1,out:1})));q.visible=false;g.add(q);W.xdI=q;return g}
+function wallNear(ax,az,gy){const Fo=L.foot;if(!Fo||!Fo.ready)return null;let fy=Fo.floor(ax,az,gy+6);if(!(fy>gy-8))fy=L.landH(ax,az);const ray=(x,z,ux,uz)=>{let d=0;for(d=2;d<=46;d++)if(Fo.hit(x,z,x+ux*d,z+uz*d,fy))break;if(d>46)return 0;let lo=d-1,hi=d;for(let i=0;i<6;i++){const m=(lo+hi)/2;if(Fo.hit(x,z,x+ux*m,z+uz*m,fy))hi=m;else lo=m}return hi+.4};
+ const a0=Math.random()*6.283;for(let k=0;k<16;k++){const a=a0+k*.3927,ux=Math.cos(a),uz=Math.sin(a),px=-uz,pz=ux,d=ray(ax,az,ux,uz);if(!d||d<5)continue;const d1=ray(ax+px*.6,az+pz*.6,ux,uz),d2=ray(ax-px*.6,az-pz*.6,ux,uz);if(!d1||!d2||Math.abs(d1-d)>.7||Math.abs(d2-d)>.7)continue;
+  const tx=px*1.2+ux*(d1-d2),tz=pz*1.2+uz*(d1-d2),tl=Math.hypot(tx,tz);let nx=-tz/tl,nz=tx/tl;if(nx*ux+nz*uz>0){nx=-nx;nz=-nz}const wx=ax+ux*d,wz=az+uz*d,sx=wx+nx*.7,sz=wz+nz*.7,sf=Fo.floor(sx,sz,fy+1.2);if(Math.abs(sf-fy)>.4||Fo.hit(sx,sz,wx+nx*3,wz+nz*3,fy))continue;return{x:wx,y:sf,z:wz,nx,nz}}return null}
+function pickExit(){const K=L.port||{},A=[['the port',441,-13,-125],['the lower city',90,130,-38],['the lowest street of the city',130,180,-62]];if(K.pine)A.push(['the pine village',K.pine.bonfire[0],K.pine.bonfire[1],K.pine.y]);if(K.hill)A.push(['the hill town',K.hill.plaza[0],K.hill.plaza[1],K.hill.y]);for(const t of(L.land&&L.land.towns)||[])A.push(['a village in the valley',t.x,t.z,L.landH(t.x,t.z)]);
+ const o=A.map((q,i)=>i).sort(()=>Math.random()-.5);for(const i of o){if(A.length>1&&A[i][0]===W.lastOut)continue;const w=wallNear(A[i][1],A[i][2],A[i][3]);if(w){W.lastOut=A[i][0];return Object.assign(w,{name:A[i][0]})}}return null}
 function ask(){const api=window.RUN&&window.RUN.api;if(!api||!api.read){W.pending='fall';return}api.read({what:'Do you want to follow the rabbit down the hole? Read to go down.',then:ok=>{if(ok){W.pending='fall';return 'The edge crumbles under your feet. Down you go, after the rabbit.'}return 'The hole stays too dark to climb into. Read it again, or try another book.'}})}
-function startFall(){const F=L.fly;resetRoom();W.st='fall';W.fall=0;F.small=1;F.cage=W.cage;W.cage.y1=3;F.glide=null;F.lock=true;F.x=HX;F.z=HZ;F.y=1.2;F.pin=null;note('Down, down, down. Would the fall never come to an end?',6)}
-function leave(){const F=L.fly,e=W.exit;fade(()=>{F.cage=null;F.small=SMALL;F.lock=false;F.x=e[0]+2.2;F.z=e[2];F.y=e[1]+.4;F.yaw=-1.3;F.pitch=.2;W.st='tiny';W.grow=5;note('You squeeze out through the side of the mountain. The port is down the road.',5)})}
+function startFall(){const F=L.fly;resetRoom();moveHole();if(W.fd){W.fd.classList.add('on');setTimeout(()=>W.fd.classList.remove('on'),500)}W.st='fall';W.fall=0;F.small=1;F.cage=W.cage;W.cage.y1=3;F.glide=null;F.lock=true;F.x=HX;F.z=HZ;F.y=1.2;F.pin=null;note('Down, down, down. Would the fall never come to an end?',6)}
+function leave(){const F=L.fly,e=W.exit,w=pickExit();fade(()=>{F.cage=null;F.small=SMALL;F.lock=false;W.st='tiny';W.grow=5;W.out=w;if(w){W.xdI.visible=true;W.xd.position.set(w.x+w.nx*.02,w.y,w.z+w.nz*.02);W.xd.rotation.y=Math.atan2(w.nx,w.nz);F.x=w.x+w.nx*.7;F.z=w.z+w.nz*.7;F.y=w.y+.4;F.vy=0;F.yaw=Math.atan2(-w.nx,-w.nz);F.pitch=.1;note('You squeeze out through a little door in a wall. This is '+w.name+'.',6);return}F.x=e[0]+2.2;F.z=e[2];F.y=e[1]+.4;F.yaw=-1.3;F.pitch=.2;note('You squeeze out through the side of the mountain. The port is down the road.',5)})}
 function ctx(x,y,z){if(!W.ready)return null;const F=L.fly;
- if(W.st==='out'||W.st==='tiny'||W.st==='grow'){if(y<8&&y>-3&&Math.hypot(x-HX,z-HZ)<7)return{label:'Follow the rabbit down the hole',go:ask};return null}
+ if(W.st==='out'||W.st==='tiny'||W.st==='grow'){const h=holeAt();if(y<h[1]+8&&y>h[1]-3&&Math.hypot(x-h[0],z-h[2])<(W.hi?5:7))return{label:'Follow the rabbit down the hole',go:ask};if(W.hi&&y<8&&y>-3){if(Math.hypot(x-HX,z-HZ)<6)return{label:'The hole has moved. Follow a rabbit to find it',go:lead};if(W.rab.some(r=>r.st!=='gone'&&r.st!=='down'&&Math.hypot(x-r.x,z-r.z)<5))return{label:'Follow the white rabbit to its new hole',go:lead}}return null}
  if(W.st!=='room'||W.peek>0||W.big>0||W.sip>0)return null;const s=F.small||1,sm=s<.5,open=W.door==='open',held=W.key==='held';if(s>1.2)return null;
  const dT=Math.hypot(x-TX,z-TZ),EAT={label:'Eat the cake marked EAT ME',go:eat};
  if(sm&&dT<1.7)return EAT;
@@ -142,7 +156,7 @@ function stepRabbit(r,dt,F){const body=r.g;let tx,tz;
  r.ph+=dt*(run?14:6);body.position.set(r.x,Math.abs(Math.sin(r.ph))*(run?.34:.1),r.z);body.rotation.y=r.yaw}
 function build(){if(!L.landH||!L.port||!L.port.folk||!L.port.state)return false;
  const add=(m,cull)=>{m.frustumCulled=!!cull;m.visible=!!L.pd;scene.add(m);if(L.PANO)L.PANO.push(m);return m};
- add(lawn(),1);add(under(),1);add(exitDoor(),1);
+ add(lawn(),1);add(under(),1);add(exitDoor(),1);W.holeM=add(holeMesh(),0);W.lid=add(lidMesh(),1);W.xd=add(doorMesh(),0);{const hs=sign(['DOWN','the rabbit hole'],2.6,1.9,.06,0,1.6,.9,IVORY,BLACK,'bold 36px Georgia,serif');SIGNS.pop();W.holeI.add(hs);const ms=sign(['GONE','ask a rabbit'],HX+1.2,1.3,HZ+1.66,0,1.2,.7,IVORY,BLACK,'bold 34px Georgia,serif');SIGNS.pop();W.lidI.add(ms)}loadHole();placeHole();
  sign(['DRINK ME'],TX+BOT[0],RY+1.285,TZ+BOT[1]+.113,0,.15,.19,IVORY,BLACK,'bold 40px Georgia,serif');
  const cx=TX+CAKE[0],cz=TZ+CAKE[1],ef='bold 64px Georgia,serif',et=sign(['EAT ME'],cx,RY+.263,cz,0,.3,.24,IVORY,RED,'bold 60px Georgia,serif');et.rotation.x=-Math.PI/2;
  for(const k of[-1,1]){sign(['EAT ME'],cx,RY+.14,cz+k*.133,0,.3,.13,IVORY,RED,ef);sign(['EAT ME'],cx+k*.163,RY+.14,cz,Math.PI/2,.24,.13,IVORY,RED,ef)}
@@ -161,6 +175,7 @@ function build(){if(!L.landH||!L.port||!L.port.folk||!L.port.state)return false;
  tk.push({x:-53.2,y:.6,z:71.6,talk:'queen',sc:1.3},{x:52,y:.25,z:52.3,talk:'hatter',sc:1},{x:36,y:5.6,z:78,talk:'caterpillar',sc:.6},{x:52.4,y:4.6,z:104.2,talk:'cheshire',sc:.5},{x:-37.6,y:0,z:49.4,talk:'twospade',sc:1});
  (L.flyCtx=L.flyCtx||[]).push(ctx);W.ready=true;return true}
 W.area=(x,y,z)=>{if(L.fly&&L.fly.cage===W.cage)return W.st==='fall'?'Down the rabbit hole':x<DX-.05?'The little passage':W.swim?'The pool of tears':'The hall of doors';if(y<12&&y>-2&&z>38&&z<108&&Math.abs(x)<59&&(Math.abs(x)>29||z>99.5))return x<-29?'The Queen\'s croquet ground':x>29?'The mad tea party':'The rose walk';return null};
+W.api={leave,lead,pickExit,holes:HOLES,holeAt};
 W.zone=()=>{const F=L.fly;return !!(F&&F.on&&W.area(F.x,F.y,F.z))};
 W.step=function(dt){if(!W.ready){if(L.pd)build();return}const F=L.fly;ui();
  if(W.noteT>0){W.noteT-=dt;if(W.noteT<=0&&W.el)W.el.classList.remove('on')}

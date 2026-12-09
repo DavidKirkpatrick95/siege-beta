@@ -9,10 +9,10 @@ function ring(o,n){const pts=[],r=o.r,cs=[[o.x1-r,o.z1-r,0],[o.x0+r,o.z1-r,Math.
 function lineAt(pts,step){const out=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.round(l/step));for(let k=0;k<n;k++){const t=k/n;out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return out}
 const sdR=(o,x,z)=>{const qx=Math.abs(x-(o.x0+o.x1)/2)-((o.x1-o.x0)/2-o.r),qz=Math.abs(z-(o.z0+o.z1)/2)-((o.z1-o.z0)/2-o.r);return Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-o.r};
 const inHole=(x,z,m)=>x>HX0-m&&x<HX1+m&&z>HZ0-m&&z<HZ1+m&&!(x>34+m&&z>-24+m&&z<-m);
-const NOTCH=[[-62,-50,-62,-30]],CATS=[],RETS=[],GATE={open:[true,true]},GKEY='rm-tier-gates';
-try{const g=JSON.parse(localStorage.getItem(GKEY)||'[]');if(Array.isArray(g)){GATE.open[0]=true;GATE.open[1]=true}}catch(e){}
-function keepGates(){try{localStorage.setItem(GKEY,JSON.stringify(GATE.open))}catch(e){}}
-const K0=[3.4,107.3],K1=[1.5,247],CATP=[-8,244],WS={x:17,z0:248.5,z1:257.5},GZ=110.2,HAYC=[390,40];
+const NOTCH=[[-62,-50,-62,-30]],CATS=[],RETS=[],OPENALL=(()=>{if(new URLSearchParams(location.search).get('open')==='1')return true;try{return localStorage.getItem('rm-open-all')==='1'}catch(e){return false}})(),GATE={open:[OPENALL,OPENALL]},GKEY='rm-tier-gates';
+try{const g=JSON.parse(localStorage.getItem(GKEY)||'[]');if(Array.isArray(g)&&!OPENALL){GATE.open[0]=g[0]===true;GATE.open[1]=g[1]===true}}catch(e){}
+function keepGates(){if(OPENALL)return;try{localStorage.setItem(GKEY,JSON.stringify(GATE.open))}catch(e){}}
+const K0=[3.4,107.3],K1=[74,-50],CATP=[85,-62],WS={x:17,z0:248.5,z1:257.5},GZ=110.2,HAYC=[390,40];
 L.rockOK=(x,y,z,r)=>NOTCH.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)&&x+r*1.3<61&&x-r*1.3>-63&&y>-36;
 L.bridgeGap=[125.4,130.6];
 function band(x,z,m){const d0=sdR(OUTS[0],x,z),d1=sdR(OUTS[1],x,z),d2=sdR(OUTS[2],x,z);if(d2>-m)return -1;if(d0<-m)return inHole(x,z,m)||Math.hypot(x-SPIRE.x,z-SPIRE.z)<SPIRE.r+m?-1:0;if(d0>m&&d1<-m)return 1;if(d1>m)return 2;return -1}
@@ -86,7 +86,7 @@ const S1={x:44,z:OUTS[0].z1+7},S2={x:-20,z:OUTS[1].z1+7};
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2,x=-50+Math.cos(a)*9,z=185+Math.sin(a)*9;at(x,TY,z,-a,()=>{box(3,.15,2.4,0,2.6,0,ROOFC[i%ROOFC.length],0);for(const s of[-1,1])box(.2,2.6,.2,s*1.3,1.3,1,'#55361f',0);box(2.6,.9,1.2,0,.45,-.4,'#8a6a40',0)})}
   cyl(1.6,2,2.4,-50,TY+1.2,185,'#c2b391',0,10);cyl(.6,.6,2.2,-50,TY+3,185,'#5aa0b0',0,8);
   at(-30,TY,146,0,()=>{box(18,7,10,0,3.5,0,'#cfc0a0',1);box(18.4,.6,10.4,0,7.3,0,'#a63a2a',0);box(.2,6,.2,9.4,10,0,'#2a2a2a',0);box(3,1.8,.05,10.9,12,0,'#a63a2a',0)});
-  knight(K0[0],0,K0[1],Math.PI+.4);catapult(CATP[0],F[2],CATP[1]);knight(K1[0],F[2],K1[1],-Math.PI/2);for(let q=0;q<4;q++)for(const sd of[-1,1]){const px=-6+q*4.4,pz=134.4+q*.9+sd*2.6;box(.16,3.2,.16,px,F[0]+1.6,pz,'#55361f',0);box(.05,.9,.7,px,F[0]+2.7,pz+.36,q%2?'#a63a2a':'#d9a441',0)}for(const s of[-1,1])at(s*14,F[2],FRONT-6,0,()=>{box(.9,1.9,.6,0,.95,0,'#7b2a20',0);box(.6,.6,.6,0,2.2,0,'#e0b89a',0);box(.75,.5,.75,0,2.6,0,'#9aa2a8',0);box(.08,3,.08,.55,1.5,0,'#55361f',0)});
+  knight(K0[0],0,K0[1],Math.PI+.4);catapult(CATP[0],F[0],CATP[1]);knight(K1[0],F[0],K1[1],-Math.PI/2);for(let q=0;q<4;q++)for(const sd of[-1,1]){const px=-6+q*4.4,pz=134.4+q*.9+sd*2.6;box(.16,3.2,.16,px,F[0]+1.6,pz,'#55361f',0);box(.05,.9,.7,px,F[0]+2.7,pz+.36,q%2?'#a63a2a':'#d9a441',0)}for(const s of[-1,1])at(s*14,F[2],FRONT-6,0,()=>{box(.9,1.9,.6,0,.95,0,'#7b2a20',0);box(.6,.6,.6,0,2.2,0,'#e0b89a',0);box(.75,.5,.75,0,2.6,0,'#9aa2a8',0);box(.08,3,.08,.55,1.5,0,'#55361f',0)});
   catapult(BACK[0],BACK[2],BACK[1],0,200,RETS);catapult(HAYC[0],L.landH(HAYC[0],HAYC[1]),HAYC[1],0,150,RETS);
   at(DOME[0],DOME[2]-2,DOME[1],0,()=>{cyl(25,30,34,0,-9,0,'#7d9a5c',0,20);cyl(20,22,18,0,17,0,WARM,1,18);cyl(21,21,1.2,0,26.6,0,CAP,0,18);put(CUR,new T.SphereGeometry(18,16,7,0,Math.PI*2,0,Math.PI/2),WARM2,0,0,27,0,0,0,0,0);cyl(2.6,2.6,5,0,47.5,0,CAP,0,10);put(CUR,new T.ConeGeometry(3,3,10),WARM2,0,0,51.5,0,0,0,0,0);for(let k=0;k<12;k++){const a=k/12*Math.PI*2;box(1.4,9,.5,Math.cos(a)*21.2,16,Math.sin(a)*21.2,'#3a2a1a',0,0,-a+Math.PI/2,0)}});
  });
@@ -120,7 +120,7 @@ L.tierWalk=(x0,z0,x1,z1,fy)=>{if(!L.tierRoute)return true;
  if(fy<F[0]+6&&fy>F[2]-4&&sdO(x0,z0)<=.85&&sdO(x1,z1)>.85)return false;return true};
 (L.flyCtx=L.flyCtx||[]).push((x,y,z)=>{const FC=L.fly,R=L.tierRoute;if(!FC||!FC.on||!R)return null;net(FC,x,y,z);const ft=FC.foot,near=(q,r)=>Math.hypot(x-q[0],z-q[1])<r;
  if(ft&&!GATE.open[0]&&near(K0,6)&&Math.abs(y-1.5)<4)return knightCtx(0,FC);
- if(ft&&!GATE.open[1]&&near(K1,6)&&Math.abs(y-1.5-F[2])<4)return knightCtx(1,FC);
+ if(ft&&!GATE.open[1]&&near(K1,6)&&Math.abs(y-1.5-F[0])<4)return knightCtx(1,FC);
  const c=CATS.find(q=>ft?Math.hypot(x-q[0],z-q[2])<16&&Math.abs(y-1.5-q[1]+5.6)<5:Math.hypot(x-q[0],z-q[2])<17&&Math.abs(y-q[1])<14);
  if(c){if(ft&&!GATE.open[1])return{label:'The arm is not loaded. Speak to the knight of the wall',go:()=>{}};return L.port&&L.port.hay?{label:'Ride the catapult to the port',go:()=>rideDown(FC,c)}:null}
  const r=RETS.find(q=>Math.hypot(x-q[0],z-q[2])<17&&Math.abs(y-q[1])<14);return r?{label:'Ride the catapult back to the castle wall',go:()=>rideUp(FC,r)}:null});

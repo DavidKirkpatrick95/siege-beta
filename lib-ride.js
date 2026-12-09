@@ -36,7 +36,7 @@ function ui(){const st=document.createElement('style');st.textContent='#ridePill
  p.querySelector('#rideLand').addEventListener('click',e=>{e.stopPropagation();if(RD.on&&!RD.ending)endRide()});RD.ui=p}
 
 function canRide(){const r=window.RUN;return!(r&&r.ph==='wave'&&!r.explore)}
-function asleep(){const r=window.RUN;return!!(r&&r.explore&&r.api&&r.api.explore&&!r.api.explore().dragon)}
+function asleep(){const c=L.chests;return!!(c&&c.locked&&c.locked('dragon'))}
 function roost(){const ry=Math.atan2(Math.cos(PA),Math.sin(PA)),st=C.stoneL;at(39,0,-83,ry,()=>{box(7.6,.7,8.2,0,21.4,9.7,st,2);cyl(3.8,3.8,.7,0,21.4,13.4,st,2,20);
  for(const sx of[-3.75,3.75])box(.45,.55,7.6,sx,22,9.6,'#c2b391',1);for(let k=0;k<=10;k++){const a=k/10*Math.PI;box(.45,.55,1.25,Math.cos(a)*3.75,22,13.4+Math.sin(a)*3.75,'#c2b391',1,0,-a+Math.PI/2,0)}
  box(6.2,1.2,6.2,0,20.4,8.9,'#c2b391',1);box(4.6,1.2,4.6,0,19.2,8,'#c2b391',1);box(3.1,1.2,3.1,0,18,7.2,'#c2b391',1);cyl(.25,1.5,2.6,0,16.1,6.7,'#c2b391',1,8);
@@ -49,7 +49,7 @@ function build(){const low=L.tier==='low',rb=new Batch();into(rb,()=>{crag(low);
  const d=L.dragon('#a63a2a','#6b2a1a',SC);RD.d=d;RD.saddle=saddle(d.grp);d.grp.position.set(PERCH.x,PERCH.y,PERCH.z);d.grp.rotation.set(0,PERCH.yaw,0);
  RD.curve=new T.CatmullRomCurve3(PATH.map(q=>new T.Vector3(q[0],q[1],q[2])),false,'centripetal');RD.len=RD.curve.getLength();RD.tan=new T.Vector3();RD.prev=new T.Vector3();RD.look=new T.Vector3();RD.q=new T.Quaternion();RD.qy=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);RD.qx=new T.Quaternion();RD.seat=new T.Vector3();
  ui();
- L.pt({lv:'t',x:MOUNT.x,z:MOUNT.z,reach:2.8,prio:true,label:()=>asleep()?'read to wake the dragon':canRide()?'ride the dragon around the castle':'the dragon flies between waves',btn:'Ride',on:()=>P.y>21&&!RD.on,use:()=>{if(asleep()){window.RUN.api.askUnlock('dragon');return}if(!canRide()){toast('The dragon flies between waves. Hold the doors first.');return}startRide()}});Object.defineProperty(L.PTS[L.PTS.length-1],'btn',{get:()=>asleep()?'Read':'Ride'});
+ L.pt({lv:'t',x:MOUNT.x,z:MOUNT.z,reach:2.8,prio:true,label:()=>asleep()?'the dragon sleeps: open 12 chests to find its key':canRide()?'ride the dragon around the castle':'the dragon flies between waves',btn:'Ride',on:()=>P.y>21&&!RD.on,use:()=>{if(asleep()){toast(L.chests.why('dragon'));return}if(!canRide()){toast('The dragon flies between waves. Hold the doors first.');return}startRide()}});Object.defineProperty(L.PTS[L.PTS.length-1],'btn',{get:()=>asleep()?'Look':'Ride'});
  const r0=renderer.render.bind(renderer);renderer.render=function(s,c){if(c===cam&&RD.on)rideCam();return r0(s,c)}}
 
 function progress(t){const T0=RIDE_SECONDS,top=T0-RAMP;const area=t<RAMP?t*t/(2*RAMP):t<T0-RAMP?RAMP/2+(t-RAMP):top-(T0-t)*(T0-t)/(2*RAMP);return Math.max(0,Math.min(1,area/top))}
