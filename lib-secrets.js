@@ -25,7 +25,7 @@ L.initSecrets=function(){
  S.L2=lever(37.3,1.5,-44,-Math.PI/2);beacon(37.1,2.5,-44,'g','Pull the sconce lever');
  L.pt({x:36.6,z:-44,reach:2,label:'pull the iron sconce',btn:'Pull',use:()=>{S.L2.rotation.x=.7;setTimeout(()=>S.L2.rotation.x=-.6,1400);openTrap(T2,90,true);remoteToast(T2,'the East Stacks');L.revealFor('sconce');log('You','pulled the iron sconce')}});
  S.GB=bookMesh(-16.4,1.7,-72.8,'#3f8a4a',.7);beacon(-16.3,2,-72.6,'g','Pull the green book');
- L.pt({x:-16,z:-72.4,reach:2,label:'pull the green book',btn:'Pull',use:()=>{S.GB.rotation.z=.6;setTimeout(()=>S.GB.rotation.z=.18,900);L.wake3=90;L.revealFor('green-book');L.ac();L.note(392,0,1,.4);L.note(523,.15,1,.4);toast('Somewhere below the stacks, a portal woke up for 90 seconds.');log('You','pulled the green book')}});
+ L.pt({x:-16,z:-72.4,reach:2,label:'pull the green book',btn:'Pull',use:()=>{S.GB.rotation.z=.6;setTimeout(()=>S.GB.rotation.z=.18,900);L.wake3=90;L.revealFor('green-book');L.ac();L.note(392,0,1,.4);L.note(523,.15,1,.4);toast('Somewhere below the stacks, a portal hums.');log('You','pulled the green book')}});
  S.L5=bookMesh(-44,1.25,-68.2,'#6b2a4a',Math.PI/2);beacon(-43.9,1.6,-68.2,'g','The heavy cookbook');
  const pantry=solo(new T.BoxGeometry(.5,3.6,4),C.stone,1);pantry.position.set(-44.75,1.8,-74);scene.add(pantry);L.R.kitchen.im.push(pantry);S.pantry={m:pantry,t:0,op:L.opener(e=>{pantry.position.z=-74-3.8*e},1.4,()=>{L.sGrind(-44.6,-74);L.dust(-44,.3,-74,12)})};
  L.pt({x:-43.3,z:-68.2,reach:2,label:'lift the cookbook nobody can lift',btn:'Pull',use:()=>{S.pantry.t=20;L.revealFor('cookbook');toast('The pantry wall slides back for 20 seconds. Follow the dotted line.');log('You','found the pantry wall')}});
@@ -78,9 +78,9 @@ L.updateSecrets=function(dt){if(L.cool>0)L.cool-=dt;if(L.wake3>0)L.wake3-=dt;if(
  if(S.pantry){if(S.pantry.t>0){S.pantry.t-=dt;S.pantry.op.want=1;if(S.pantry.op.p>.8&&lv==='g'&&!L.busy&&P.x<-43.4&&P.z<-72.2&&P.z>-75.8){S.pantry.t=0;L.tp(-18.4,L.YU,29.6,Math.PI/2,'Down the pantry stairs into the hidden reading cellar.');log('You','took the pantry stairs')}}else S.pantry.op.want=0}
  if(S.bc){if(S.bc.t>0){S.bc.t-=dt;S.bc.op.want=1;if(S.bc.op.p>.8&&lv==='g'&&!L.busy&&P.x>28.3&&P.z>18.4&&P.z<21.6&&!P.sit){S.bc.t=0;L.tp(0,L.YW,-51.3,0,'The hidden stair climbs into the Whispering gallery.')}}else S.bc.op.want=0}
  if(vaultT>0){if(!(L.vaultHold&&L.vaultHold()))vaultT-=dt;S.vop.want=1;if(vaultT<=0){L.vaultDoorSeg.off=false;L.ltoast('The vault rolls shut.',2500)}}else if(S.vop)S.vop.want=0;
- for(const p of PORT){if(p.o){p.o.tick(tt);const sw=p.o.group.children[2];const awake=!p.sec||L.wake3>0;if(sw)sw.visible=awake}
+ for(const p of PORT){if(p.o){p.o.tick(tt);const sw=p.o.group.children[2];if(sw)sw.visible=true}
   const plv=p.y<-3?'u':p.y>15?'t':'g';if(plv!==lv||L.busy||L.cool>0)continue;if(Math.abs(P.y-p.y)>1.2||Math.hypot(P.x-p.x,P.z-p.z)>.6)continue;
-  if(p.sec&&!(L.wake3>0)){L.cool=1.5;toast('The portal is asleep. Something in the stacks wakes it.');continue}if(!p.to){L.cool=1.5;toast('The garden opens soon.');continue}if(L.portalBlocked&&L.portalBlocked(p.to)){L.cool=1.5;toast('The Observatory portal stays dark until you read at the tower door.');continue}
+  if(!p.to){L.cool=1.5;toast('The garden opens soon.');continue}
   const q=p.to,[ex,ez,yw]=exitOf(q);L.cool=1.8;L.ac();L.note(660,0,.6,.35);L.note(990,.1,.6,.3);L.tp(ex,q.y,ez,yw,'Through the portal to '+q.name+'.');log('You','stepped through portal '+p.n)}
  for(const b of BEAC){const d=Math.hypot(b.x-P.x,b.z-P.z),vis=b.lv===lv&&d<16&&!L.modal();b.g.visible=vis;b.s.visible=vis&&d<9;if(vis)b.g.material.opacity=Math.max(b.g.material.opacity*.0,.45+.25*Math.sin(tt*3+b.x))}};
 })();

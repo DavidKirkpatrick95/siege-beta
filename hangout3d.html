@@ -173,7 +173,7 @@ body.chatting #score,body.chatting #ring{display:none}
 <script src="lib-core.js"></script>
 <script src="lib-books.js"></script>
 <script src="lib-stacks.js"></script>
-<script src="lib-rooms.js"></script>
+<script src="lib-rooms.js"></script><script src="lib-ring.js"></script>
 <script src="lib-out.js"></script>
 <script src="lib-views.js"></script>
 <script src="lib-pano.js"></script>
@@ -193,7 +193,7 @@ body.chatting #score,body.chatting #ring{display:none}
 <script src="lib-tier.js"></script>
 <script src="lib-foot.js"></script>
 <script src="lib-fly.js"></script>
-<script src="lib-guard.js"></script><script src="lib-music.js"></script><script src="lib-wonder.js"></script><script src="lib-voyage.js"></script><script src="lib-woods.js"></script><script src="lib-cull.js"></script>
+<script src="lib-guard.js"></script><script src="lib-music.js"></script><script src="lib-wonder.js"></script><script src="lib-voyage.js"></script><script src="lib-woods.js"></script><script src="lib-outland.js"></script><script src="lib-cull.js"></script>
 <script src="lib-quest.js"></script>
 <script src="lib-siege.js"></script>
 <script src="lib-map.js"></script>
@@ -402,7 +402,7 @@ function railX(z,x0,x1,y){const len=x1-x0,mid=(x0+x1)/2;box(len,.1,.16,mid,y+1.2
  for(let x=x0;x<=x1+.01;x+=len/Math.round(len/3.2)){box(.18,1.3,.18,x,y+.65,z,C.wood,3);sph(.11,x,y+1.38,z,C.gold)}
  for(let x=x0+.21;x<x1;x+=.42)box(.05,1,.05,x,y+.66,z,C.woodD)}
 into(BN,()=>{box(2*W+4,.4,2*L+4,0,-.2,0,C.stone,2);box(1,SH+1,58,-W-.5,(SH+1)/2,-4,C.stone,1);box(1,SH+1,4,-W-.5,(SH+1)/2,31,C.stone,1);box(1,SH+1-4.4,4,-W-.5,(SH+1+4.4)/2,27,C.stone,1);
- {const s=new T.Shape();s.moveTo(-L-1,0);lancetNotch(s,25.6,2.3,8.2);s.lineTo(L+1,0);s.lineTo(L+1,SH+1);s.lineTo(-L-1,SH+1);s.lineTo(-L-1,0);BAYC.forEach(z=>{if(z!==25.6)s.holes.push(lancet(z,1.9,8.2,2.3))});
+ {const s=new T.Shape();s.moveTo(-L-1,0);lancetNotch(s,0,2.3,8.2);lancetNotch(s,25.6,2.3,8.2);s.lineTo(L+1,0);s.lineTo(L+1,SH+1);s.lineTo(-L-1,SH+1);s.lineTo(-L-1,0);BAYC.forEach(z=>{if(z!==25.6&&z!==0)s.holes.push(lancet(z,1.9,8.2,2.3))});
   put(BN,new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}),C.stone,1,W+1,0,0,0,-Math.PI/2,0,0)}
  {const s=new T.Shape();s.moveTo(-W-1,0);lancetNotch(s,0,2.6,14);s.lineTo(W+1,0);s.lineTo(W+1,SH);gableTop(s);s.lineTo(-W-1,SH);s.lineTo(-W-1,0);
   s.holes.push(lancet(-6.4,2,11.5,2.2),lancet(6.4,2,11.5,2.2));const o=new T.Path();o.absarc(0,21.6,2,0,Math.PI*2,false);s.holes.push(o);
@@ -426,7 +426,7 @@ at(0,0,-L,0,()=>{at(0,0,0,0,()=>winDeco(2.6,0,14,5.4));at(-6.4,0,0,0,()=>winDeco
  tor(2.1,.14,0,21.6,.05,C.stoneL);tor(.7,.08,0,21.6,-.5,C.stoneL);for(let i=0;i<6;i++){const a=i*Math.PI/3;seg(Math.cos(a)*.7,21.6+Math.sin(a)*.7,Math.cos(a)*2,21.6+Math.sin(a)*2,.1,.12,-.5,C.stoneL)}
  shelf(9.1,W,0,5.95,7);shelf(-W,-9.1,0,5.95,7);solid(9.1,W,0,.9);solid(-W,-9.1,0,.9);
  box(18,.5,2.2,0,.25,1.1,C.stoneD,2);box(18.4,.12,2.4,0,.5,1.2,C.stoneL)});
-BAYC.forEach(z=>at(W,0,z,-Math.PI/2,()=>{if(z===25.6){winDeco(2.3,0,8.2,4.6);return}winDeco(2.3,1.9,8.2);box(4.7,1.7,.1,0,.85,.06,C.woodD,3);box(4.7,.5,1,0,.25,.5,C.wood,3);box(4.4,.16,.84,0,.58,.52,z%2?C.plum:C.red);box(4.8,.08,1.06,0,.5,.52,C.woodL,3);solid(-2.35,2.35,0,1.05,.66)}));
+BAYC.forEach(z=>at(W,0,z,-Math.PI/2,()=>{if(z===25.6){winDeco(2.3,0,8.2,4.6);return}if(z===0){winDeco(2.3,1.65,8.2);box(5.2,1.05,2.2,0,.525,1.1,C.stoneD,2);box(5.4,.1,2.3,0,1.05,1.15,C.stoneL);box(5.2,.5,1.2,0,.25,2.8,C.stoneD,2);box(5.4,.1,1.3,0,.5,2.8,C.stoneL);box(4.7,1.65,.4,0,.825,.2,C.stoneL,1);box(4.9,.08,.56,0,1.67,.24,C.woodL,3);cyl(.04,.05,1.1,1.6,1.65,.75,C.iron,0,6);cyl(.07,.1,.9,1.6,2.28,.55,C.gold,0,8,1.2,0,0);solid(-2.35,2.35,0,.5,1.7);return}winDeco(2.3,1.9,8.2);box(4.7,1.7,.1,0,.85,.06,C.woodD,3);box(4.7,.5,1,0,.25,.5,C.wood,3);box(4.4,.16,.84,0,.58,.52,z%2?C.plum:C.red);box(4.8,.08,1.06,0,.5,.52,C.woodL,3);solid(-2.35,2.35,0,1.05,.66)}));
 [-19.2,-6.4,6.4,19.2].forEach(z=>at(W,0,z,-Math.PI/2,()=>{if(z!==6.4){shelf(-2.7,2.7,0,6.2,8);solid(-2.8,2.8,0,.9)}
  box(.9,.45,.8,0,6.6,.4,C.stoneL);box(.6,.4,.56,0,6.25,.3,C.stoneL);cyl(.3,.3,SH-6.8,0,(SH+6.8)/2,.42,C.stoneL,0,10);cyl(.36,.36,.14,0,9.4,.42,C.gold,0,10)}));
 at(-W,0,0,Math.PI/2,()=>{shelf(3.8,L,0,5.95,7);shelf(-L,-29.2,0,5.95,7);shelf(-24.8,-3.8,0,5.95,7);shelf(3.4,L,6.3,5.5,6);shelf(-L,-3.4,6.3,5.5,6);solid(3.8,L,0,.9);solid(-L,-29.2,0,.9);solid(-24.8,-3.8,0,.9);
@@ -689,7 +689,7 @@ blobI.onBeforeRender=function(){let n=0;for(const o of BLOBS){if(!o.visible||n>=
 function blob(solo){if(solo){const m=new T.Mesh(blobG,new T.MeshBasicMaterial({color:C.ink,transparent:true,opacity:.26,depthWrite:false}));scene.add(m);return m}const o=new T.Object3D();BLOBS.push(o);return o}
 function floorH(x,z,y){if(y>-1&&(x-39)*(x-39)+(z+83)*(z+83)<39.6)return LIB.towerH(x,z,y);{const eh=LIB.edgeH(x,z,y);if(eh!=null)return eh}if(y<-3||y>5){const lv=LIB.lvAt(x,z,y);if(lv!=='g'&&(lv!=='w'||LIB.inArea(x,z,0,'w')))return LIB.floorLv(lv)}if(y>GAL-.7&&Math.abs(x)<W&&Math.abs(z)<L&&(x<-W+3.4||z>L-3.4||(x<STAIR.x1&&z>STAIR.z1&&z<STAIR.z1+1.6)))return GAL;
  if(x>STAIR.x0&&x<STAIR.x1&&z>=STAIR.z0&&z<=STAIR.z1)return Math.min(GAL,(z-STAIR.z0)/(STAIR.z1-STAIR.z0)*GAL+.08);
- if(z<-L+2.4&&z>-L&&Math.abs(x)<9.2)return .56;return 0}
+ if(z<-L+2.4&&z>-L&&Math.abs(x)<9.2)return .56;if(x>W-3.4&&x<W&&Math.abs(z)<2.65)return x>W-2.2?1.1:.55;return 0}
 LIB.hallEnd=scene.children.length;
 LIB.extendBots(BOTDEF);
 const bots=BOTDEF.map((d,i)=>{const av=i<LIB.eagerN()?makeAvatar(d.cfg,d.col):LIB.stubAv(),g=new T.Group();nightTint(av.group);bake(av,1);g.add(av.group);scene.add(g);const card=tag(512,168),bub=tag(512,190),nm=tag(256,92);drawCard(card,d.name,'Guide bot','Reading '+d.book,TIERC[d.tier]);drawName(nm,d.name+', bot',TIERC[d.tier]);bub.sp.visible=false;nm.sp.visible=false;scene.add(card.sp,bub.sp,nm.sp);
