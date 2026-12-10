@@ -1,7 +1,7 @@
 (function(){
 const L=window.LIB,T=window.THREE;if(!L||!T)return;
 const touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
-const N={cap:touch?4:6,hearts:3,speed:5.6,reach:1.3,grace:3,stun:1.3,first:6,every:3.5,near:38,far:60,gone:115,range:45,cone:.95,cool:.45,shot:40,sit:40,shots:6};
+const N={cap:touch?4:6,hearts:3,speed:5.6,reach:1.3,grace:3,stun:1.3,first:6,every:3.5,near:38,far:60,gone:115,range:45,cone:.95,cool:.45,shot:40,sit:40,shots:10};
 const O={N,ready:false,open:false,zone:'',hearts:N.hearts,turned:0,list:[],readers:[],shots:[],outT:0,spawnT:0,grace:0,cool:0,noteT:0,told:false,down:0};L.outland=O;
 const dummy=new T.Object3D(),HID=new T.Matrix4().makeScale(0,0,0);
 const BOOKS=['#a63a2a','#2f5a62','#d9a441','#efe2c4'];
@@ -31,7 +31,7 @@ function zoneAt(x,z){const P=L.land.port,K=L.port||{},R=L.tierRoute;
  if(x>-95&&x<95&&z>-115&&z<150)return'castle';
  if(L.landH(x,z)<L.land.sea+.4)return'sea';
  return''}
-O.zoneAt=zoneAt;
+O.zoneAt=zoneAt;O.geo={body:bodyGeo,legs:legGeo,glow:glowGeo,book:bookGeo};
 function safeAt(x,z){const q=zoneAt(x,z);return q&&q!=='wood'?q:''}
 function readerZone(F){if(!F||!F.on||!F.foot||F.cage||F.glide||F.lock||(F.small||1)<1)return'off';
  if(L.voyage&&L.voyage.st!=='port')return'sea';if(L.wonder&&L.wonder.area&&L.wonder.area(F.x,F.y,F.z))return'garden';
@@ -40,7 +40,7 @@ function readerZone(F){if(!F||!F.on||!F.foot||F.cage||F.glide||F.lock||(F.small|
 function ground(x,z,y){const g=L.landH(x,z),f=L.foot?L.foot.floor(x,z,y+.8):-1e9;return f>g?f:g}
 function clearAt(x,z){const g=L.landH(x,z);if(L.foot&&L.foot.floor(x,z,g+40)>g+1.2)return false;
  const e=3,a=L.landH(x+e,z),b=L.landH(x-e,z),c=L.landH(x,z+e),d=L.landH(x,z-e);return Math.max(Math.abs(a-b),Math.abs(c-d))<4}
-function note(t,s){const F=L.fly;if(!F||!F.ui||!O.el)return;O.el.textContent=t;O.el.classList.add('on');O.noteT=s||5}
+function note(t,s){const F=L.fly;if(!F||!F.ui||!O.el)return;if(L.oneBan)L.oneBan(O.el);O.el.textContent=t;O.el.classList.add('on');O.noteT=s||5}
 function heartSvg(on){return'<svg viewBox="0 0 24 22" width="26" height="24"><path d="M12 21 2.6 11.6a5.6 5.6 0 0 1 7.9-7.9L12 5.2l1.5-1.5a5.6 5.6 0 0 1 7.9 7.9Z" fill="'+(on?'#d9a441':'rgba(15,42,51,.6)')+'" stroke="#efe2c4" stroke-width="1.6"/></svg>'}
 function hud(){if(!O.hud)return;const k=O.hearts+'|'+O.turned+'|'+(O.open?1:0);if(k===O.hk)return;O.hk=k;let h='';for(let i=0;i<N.hearts;i++)h+=heartSvg(i<O.hearts);
  O.hud.innerHTML=h+(O.turned?'<span>'+O.turned+' turned</span>':'');O.hud.classList.toggle('on',O.open||O.list.length>0)}
@@ -57,20 +57,20 @@ function spawn(F){const fx=-Math.sin(F.yaw),fz=-Math.cos(F.yaw);
   const x=F.x+dx*r,z=F.z+dz*r;if(safeAt(x,z)||!clearAt(x,z))continue;if(O.list.some(u=>Math.hypot(u.x-x,u.z-z)<5))continue;
   O.list.push({x,z,y:L.landH(x,z),yaw:Math.atan2(-dx,-dz),ph:Math.random()*6,stun:0,side:Math.random()<.5?1:-1,stuck:0});return true}return false}
 function clear(why){if(!O.list.length&&!O.shots.length)return;const n=O.list.length;O.list.length=0;O.shots.length=0;
- if(n&&why)note(why==='port'?'The gate knights hold the wall. The scrollers lose you and drift back to the valley.':why==='village'?'Lantern light and open books. The scrollers will not follow you in here.':why==='castle'||why==='city'?'Castle stone under your feet. The scrollers stay down in the valley.':'The scrollers lose sight of you and drift off.',5)}
-function fire(u){if(O.cool>0||O.shots.length>=N.shots)return;O.cool=N.cool;const F=L.fly;O.shots.push({u,t:0,x:F.x,y:F.y-.3,z:F.z,d:Math.max(.12,Math.hypot(u.x-F.x,u.z-F.z)/N.shot),sp:Math.random()*6});if(L.note&&L.ac&&L.ac())L.note(392,0,.12,.25)}
+ if(n&&why)note(L.story&&L.story.takenAt&&L.story.takenAt(why)?'The feed already holds this place. The valley scrollers leave you to it.':why==='port'?'The gate knights hold the wall. The scrollers lose you and drift back to the valley.':why==='village'?'Lantern light and open books. The scrollers will not follow you in here.':why==='castle'||why==='city'?'Castle stone under your feet. The scrollers stay down in the valley.':'The scrollers lose sight of you and drift off.',5)}
+function fire(u){if(O.cool>0||O.shots.length>=N.shots)return;O.cool=N.cool;if(L.story&&L.story.spend)L.story.spend();const F=L.fly;O.shots.push({u,t:0,x:F.x,y:F.y-.3,z:F.z,d:Math.max(.12,Math.hypot(u.x-F.x,u.z-F.z)/N.shot),sp:Math.random()*6});if(L.note&&L.ac&&L.ac())L.note(392,0,.12,.25)}
 function ctx(x,y,z){if(!O.ready||!O.list.length)return null;const F=L.fly;if(!F||!F.foot)return null;
  let best=null,bd=N.cone;const cp=Math.cos(F.pitch),fx=-Math.sin(F.yaw)*cp,fy=Math.sin(F.pitch),fz=-Math.cos(F.yaw)*cp;
  for(const u of O.list){const dx=u.x-x,dy=u.y+1.3-y,dz=u.z-z,d=Math.hypot(dx,dy,dz);if(d>N.range||d<.4)continue;const dot=(fx*dx+fy*dy+fz*dz)/d;if(dot>bd){bd=dot;best=u}}
- return best?{label:'Throw a book at the doom scroller',go:()=>fire(best)}:null}
-function turn(u){const i=O.list.indexOf(u);if(i<0)return;O.list.splice(i,1);O.turned++;if(O.readers.length>=N.cap+4)O.readers.shift();O.readers.push({x:u.x,y:u.y,z:u.z,yaw:u.yaw,t:0});
+ return best?{label:L.story&&L.story.loaded&&L.story.loaded()?'Fire the book gun at the doom scroller':'Throw a book at the doom scroller',go:()=>fire(best)}:null}
+function turn(u){const i=O.list.indexOf(u);if(i<0)return;O.list.splice(i,1);O.turned++;const to=L.story&&L.story.wander?L.story.wander(u.x,u.y,u.z):null;if(!to){if(O.readers.length>=N.cap+4)O.readers.shift();O.readers.push({x:u.x,y:u.y,z:u.z,yaw:u.yaw,t:0})}
  if(L.dust)L.dust(u.x,u.y+1.3,u.z,12,'#d9a441');if(L.note&&L.ac&&L.ac()){L.note(523.3,0,.3,.25);L.note(784,.1,.5,.25)}
- note(O.turned===1?'The glass goes dark. The scroller looks up, sits down and opens the book.':'Another one reading. '+O.turned+' turned.',4)}
+ note(to?'The glass goes dark. The scroller looks up, opens the book and sets off for '+to.replace(/^The/,'the')+'.':O.turned===1?'The glass goes dark. The scroller looks up, sits down and opens the book.':'Another one reading. '+O.turned+' turned.',4)}
 function hurt(u,F){O.grace=N.grace;u.stun=N.stun;O.hearts--;if(O.hit){O.hit.classList.add('on');setTimeout(()=>O.hit.classList.remove('on'),120)}if(L.note&&L.ac&&L.ac())L.note(110,0,.4,.35);
  if(O.hearts>0){note(O.hearts===1?'The glass flashes in your eyes. One heart left. Run for a wall, or throw.':'A scroller shoves the glass in your face. '+O.hearts+' hearts left.',4);return}
- O.down=1;F.lock=true;if(O.fd)O.fd.classList.add('on');setTimeout(()=>{O.list.length=0;O.shots.length=0;O.readers.length=0;O.hearts=N.hearts;O.outT=0;F.lock=false;F.glide=null;
-  if(L.walkIn)L.walkIn();if(L.fly&&L.fly.on){const g=[-36.5,1.45,36.4];F.x=g[0];F.y=g[1];F.z=g[2];F.yaw=2.2;F.pitch=0;F.vy=0}
-  setTimeout(()=>{O.down=0;if(O.fd)O.fd.classList.remove('on');const m='The scrollers got you. You wake in the castle with three hearts.';if(L.fly&&L.fly.on)note(m,6);else if(typeof toast==='function')toast(m)},500)},420)}
+ O.down=1;F.lock=true;if(O.fd)O.fd.classList.add('on');const hv=L.story&&L.story.haven?L.story.haven(F.x,F.z):null;setTimeout(()=>{O.list.length=0;O.shots.length=0;O.readers.length=0;O.hearts=N.hearts;O.outT=0;F.lock=false;F.glide=null;
+  if(hv){F.x=hv.x;F.y=hv.y+1.45;F.z=hv.z;F.pitch=0;F.vy=0}else{if(L.walkIn)L.walkIn();if(L.fly&&L.fly.on){const g=[-36.5,1.45,36.4];F.x=g[0];F.y=g[1];F.z=g[2];F.yaw=2.2;F.pitch=0;F.vy=0}}
+  setTimeout(()=>{O.down=0;if(O.fd)O.fd.classList.remove('on');const m=hv?'The scrollers got you. You wake in '+hv.name.replace(/^The/,'the')+', among readers, with three hearts.':'The scrollers got you. You wake in the castle with three hearts.';if(L.fly&&L.fly.on)note(m,6);else if(typeof toast==='function')toast(m)},500)},420)}
 function draw(F,dt){let n=0;const cx=F?F.x:0,cz=F?F.z:0;
  for(const u of O.list){const lean=u.stun>0?Math.sin(u.stun/N.stun*Math.PI)*.35:0,bob=Math.abs(Math.sin(u.ph))*.05;
   dummy.position.set(u.x,u.y+bob,u.z);dummy.rotation.set(lean,u.yaw,0,'YXZ');dummy.scale.setScalar(1.12);dummy.updateMatrix();O.body.setMatrixAt(n,dummy.matrix);O.glow.setMatrixAt(n,dummy.matrix);

@@ -6,7 +6,7 @@
 <title>Multiplayer hangout prototype</title>
 <link rel="icon" href="data:,">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#0f2a33;font:15px/1.4 Inter,system-ui,sans-serif;color:#0f2a33;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f2a33;font:15px/1.4 Inter,system-ui,sans-serif;color:#0f2a33;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 canvas{display:block}
 #gl.nudge{animation:nudge .32s}
 @keyframes nudge{0%{transform:translate(0,0)}25%{transform:translate(-9px,5px)}55%{transform:translate(7px,-3px)}100%{transform:translate(0,0)}}
@@ -141,6 +141,25 @@ body.chatting #score,body.chatting #ring{display:none}
 #wheel i{position:absolute;left:50%;top:50%;width:78px;margin:-12px -39px;text-align:center;font:700 12px Inter,system-ui,sans-serif;font-style:normal;padding:3px 0;border-radius:10px}
 #wheel i.on{background:#d9a441;outline:2px solid #0f2a33}
 #wheel:after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-6px;border-radius:50%;border:2px solid #0f2a33}
+#start .card{padding-bottom:0}html body.phone #start .card{font-size:15px}#start .foot button{min-height:48px}#start .rooms a{min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}#start .foot button[disabled]{opacity:.55;box-shadow:none}#start .foot button[disabled]::after{content:" (loading the castle)"}
+html body.phone #qm{top:calc((100dvh - env(safe-area-inset-bottom))/2);max-height:calc(100dvh - 12px - env(safe-area-inset-bottom));width:min(560px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));font-size:15px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html body.phone #qm .btns:last-child{position:sticky;bottom:-12px;margin:10px -14px -12px;padding:8px 14px 12px;background:#efe2c4;border-top:1.5px solid rgba(15,42,51,.22)}
+html body.phone #qm .btns button,html body.phone #qm .opt{min-height:44px;font-size:15px;padding:8px 14px}
+html body.phone #qm .row button,html body.phone #qm .bkt,html body.phone #qm .bkq{min-height:44px}
+html body.phone #qm .runtext,html body.phone #qm .bkg{max-height:none;overflow:visible}
+html body.phone #qm .tutpic{max-height:24dvh}
+html body.phone #panel,html body.phone #lib{max-height:calc(100dvh - 12px - env(safe-area-inset-bottom))}
+html body.phone #chestmap{top:10px;max-height:calc(100dvh - 20px - env(safe-area-inset-bottom));touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html body.phone #chestchip small{display:none}
+@media (max-height:430px){
+html body.phone #qm{width:min(720px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+html body.phone #qm .opt{display:inline-block;width:calc(50% - 6px);margin:4px 3px;vertical-align:top}
+html body.phone #mtrack{top:10px;width:140px}
+html body.phone #flyui .olhud{top:84px}
+html body.phone #chestchip{top:10px;left:calc(max(12px,env(safe-area-inset-left)) + 146px);max-width:160px;font-size:11px;line-height:1.35;padding:5px 8px}
+}
+@media (max-height:340px){html body.phone #ramm{right:calc(max(12px,env(safe-area-inset-right)) + 96px)}}
+@media (orientation:portrait){html body.phone #mtrack{top:calc(74px + env(safe-area-inset-top))}html body.phone #tip,html body.phone #tip.act{bottom:calc(150px + env(safe-area-inset-bottom));max-width:86vw}}
 </style>
 </head>
 <body>
@@ -163,7 +182,8 @@ body.chatting #score,body.chatting #ring{display:none}
 <div id="joy"><span>Move</span><div id="joyT"></div></div>
 <div id="look">Drag here to look</div>
 <div id="pad"><button id="bChat">Chat</button><button id="bEmo">Emote</button><button id="bJump">Jump</button><button id="bDance">Dance</button><button id="bUse">Grab</button></div><button id="bDash">Dash</button>
-<div id="start"><div class="card"><h2>The castle library</h2><p>Wander the castle with other readers: pull a book and take a short reading test, sit at the piano, warm up by the fire.</p><p><b>Recorded visits.</b> The faint figures walked here earlier today or yesterday and replay their path. Yours is recorded too, 3 minutes at most. Tap a name to block that reader.</p><p><b>Notes.</b> Pull a book to see the notes others left, and leave one of your own.</p><p><b>Moves.</b> Gold pads bounce you, arrow strips speed you up, Dash sprints, the tower climbs to the Observatory, some shelves hide secret rooms.</p><p class="dk"><b>Keys:</b> W A S D move, Shift runs, mouse looks, Space jumps and again in the air for a double jump, E grabs, pulls a book or opens, click throws, hold Q for the wheel, F dances, 1 to 9 say a phrase, T chats, M shows you.</p><p class="tk"><b>Touch:</b> left thumb moves, drag the right side to look, the round buttons dash, grab, throw, dance, emote and chat.</p><p><b>Chat</b> is preset phrases and gestures. Free text only between friends, in a Friends room.</p><div class="foot"><div class="rooms"><a id="rmF" href="?friends=1">Friends room, up to 8</a><a id="rmP" href="?">Public room of 40 <i>Later</i></a></div><p class="fine">Every other reader is a bot or a recorded visit, each labelled. Nobody is live.</p><button id="go">Walk in</button></div></div></div>
+<div id="start"><div class="card"><h2>The castle library</h2><p>Wander the castle with other readers: pull a book and take a short reading test, sit at the piano, warm up by the fire.</p><p><b>Recorded visits.</b> The faint figures walked here earlier today or yesterday and replay their path. Yours is recorded too, 3 minutes at most. Tap a name to block that reader.</p><p><b>Notes.</b> Pull a book to see the notes others left, and leave one of your own.</p><p><b>Moves.</b> Gold pads bounce you, arrow strips speed you up, Dash sprints, the tower climbs to the Observatory, some shelves hide secret rooms.</p><p class="dk"><b>Keys:</b> W A S D move, Shift runs, mouse looks, Space jumps and again in the air for a double jump, E grabs, pulls a book or opens, click throws, hold Q for the wheel, F dances, 1 to 9 say a phrase, T chats, M shows you.</p><p class="tk"><b>Touch:</b> left thumb moves, drag the right side to look, the round buttons dash, grab, throw, dance, emote and chat.</p><p><b>Chat</b> is preset phrases and gestures. Free text only between friends, in a Friends room.</p><div class="foot"><div class="rooms"><a id="rmF" href="?friends=1">Friends room, up to 8</a><a id="rmP" href="?">Public room of 40 <i>Later</i></a></div><p class="fine">Every other reader is a bot or a recorded visit, each labelled. Nobody is live.</p><button id="go" disabled>Walk in</button></div></div></div>
+<script>if((window.matchMedia&&matchMedia('(pointer: coarse)').matches)||/[?&]phone=1/.test(location.search))document.body.classList.add('phone')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="engrave.js"></script>
 <script src="avatar.js"></script>
@@ -193,7 +213,7 @@ body.chatting #score,body.chatting #ring{display:none}
 <script src="lib-tier.js"></script>
 <script src="lib-foot.js"></script>
 <script src="lib-fly.js"></script>
-<script src="lib-guard.js"></script><script src="lib-music.js"></script><script src="lib-wonder.js"></script><script src="lib-voyage.js"></script><script src="lib-woods.js"></script><script src="lib-outland.js"></script><script src="lib-chests.js"></script><script src="lib-missions.js"></script><script src="lib-cull.js"></script>
+<script src="lib-guard.js"></script><script src="lib-music.js"></script><script src="lib-wonder.js"></script><script src="lib-voyage.js"></script><script src="lib-woods.js"></script><script src="lib-outland.js"></script><script src="lib-chests.js"></script><script src="lib-story.js"></script><script src="lib-missions.js"></script><script src="lib-compass.js"></script><script src="lib-cull.js"></script>
 <script src="lib-quest.js"></script>
 <script src="lib-siege.js"></script>
 <script src="lib-map.js"></script>
@@ -805,7 +825,7 @@ function start(){$('#start').hidden=true;P.on=true;log('Library','You walked in.
 $('#go').onclick=()=>{start();lock()};$(LIB.friendsRoom?'#rmF':'#rmP').classList.add('on');{const q=new URLSearchParams(location.search);for(const id of['#rmF','#rmP']){const u=new URLSearchParams(q);if(id==='#rmF')u.set('friends','1');else u.delete('friends');$(id).href='?'+u.toString()}}
 renderer.domElement.addEventListener('click',()=>{if(!P.on||isPhone()||LIB.modal())return;if(panelK)closePanel();if(chatOpen)closeChat(false);if(document.pointerLockElement!==renderer.domElement)lock();else if(P.held)throwBook()});
 addEventListener('mousemove',e=>{if(wheelOn){if(document.pointerLockElement===renderer.domElement)wheelMove(wx+e.movementX,wy+e.movementY);else if(!isPhone())wheelMove(e.clientX-innerWidth/2,e.clientY-innerHeight/2);return}if(document.pointerLockElement===renderer.domElement){P.yaw-=e.movementX*.0024;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-e.movementY*.0024))}});
-const tj={id:null,x:0,y:0,dx:0,dy:0},tl={id:null,x:0,y:0},joy=$('#joy'),joyT=$('#joyT'),UI='button,input,.card,#start';
+const tj={id:null,x:0,y:0,dx:0,dy:0},tl={id:null,x:0,y:0},joy=$('#joy'),joyT=$('#joyT'),UI='button,input,.card,#start,#missionui,#chestui';
 function jDown(id,x,y){tj.id=id;tj.x=x;tj.y=y;tj.dx=tj.dy=0;joy.style.left=(x-56)+'px';joy.style.top=(y-56)+'px';joy.style.bottom='auto';joy.classList.add('on');joyT.style.transform=''}
 function jMove(x,y){let dx=x-tj.x,dy=y-tj.y;const l=Math.hypot(dx,dy),SR=window.SIEGE_RUN,a=SR?SR.stickAmount(l,56):Math.min(1,l/50);tj.dx=l?dx/l*a:0;tj.dy=l?dy/l*a:0;if(l>44){dx*=44/l;dy*=44/l}joyT.style.transform='translate('+dx+'px,'+dy+'px)'}
 function jUp(){tj.id=null;tj.dx=tj.dy=0;joy.classList.remove('on');joy.style.left=joy.style.top=joy.style.bottom='';joyT.style.transform=''}
@@ -1073,6 +1093,6 @@ $('#go').disabled=true;
 function loop(now){if(Q.prev&&P.on)quality(now-Q.prev);Q.prev=now;step(now);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script>
 <script>document.getElementById('rotHint').addEventListener('click',()=>document.body.classList.add('rotok'))</script>
-<script>(function(){const keep=t=>t&&t.closest&&t.closest('button,input,textarea,a,[data-q],#qm,#tip,#rbuild');for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});document.addEventListener('touchstart',e=>{if(e.touches.length>1&&!keep(e.target))e.preventDefault()},{passive:false});document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});let lastEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastEnd<350&&!keep(e.target))e.preventDefault();lastEnd=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});const TAPS='button,[data-q],[data-l],[data-a],#emo .chip,#tip.act',down=new Map();let synth=null;const tapEl=t=>t&&t.closest&&t.closest(TAPS);addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;down.set(e.pointerId,tapEl(e.target)||null)},true);const lift=e=>{if(!down.has(e.pointerId))return;const el=down.get(e.pointerId);down.delete(e.pointerId);if(e.type!=='pointerup'||!el||el.disabled)return;const at=document.elementFromPoint(e.clientX,e.clientY);if(!at||tapEl(at)!==el)return;synth={t:performance.now(),x:e.clientX,y:e.clientY};el.click()};addEventListener('pointerup',lift,true);addEventListener('pointercancel',lift,true);addEventListener('click',e=>{if(!e.isTrusted||!synth)return;if(performance.now()-synth.t<700&&Math.hypot(e.clientX-synth.x,e.clientY-synth.y)<48){synth=null;e.preventDefault();e.stopImmediatePropagation()}},true)})()</script>
+<script>(function(){const keep=t=>t&&t.closest&&t.closest('button,input,textarea,a,[data-q],#qm,#tip,#rbuild,#missionui,#chestui');for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});document.addEventListener('touchstart',e=>{if(e.touches.length>1&&!keep(e.target))e.preventDefault()},{passive:false});document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});let lastEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastEnd<350&&!keep(e.target))e.preventDefault();lastEnd=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});const TAPS='button,[data-q],[data-l],[data-a],#emo .chip,#tip.act,#mtrack,#chestchip,#chestmap',down=new Map();let synth=null;const tapEl=t=>t&&t.closest&&t.closest(TAPS);addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;down.set(e.pointerId,tapEl(e.target)||null)},true);const lift=e=>{if(!down.has(e.pointerId))return;const el=down.get(e.pointerId);down.delete(e.pointerId);if(e.type!=='pointerup'||!el||el.disabled)return;const at=document.elementFromPoint(e.clientX,e.clientY);if(!at||tapEl(at)!==el)return;synth={t:performance.now(),x:e.clientX,y:e.clientY};el.click()};addEventListener('pointerup',lift,true);addEventListener('pointercancel',lift,true);addEventListener('click',e=>{if(!e.isTrusted||!synth)return;if(performance.now()-synth.t<700&&Math.hypot(e.clientX-synth.x,e.clientY-synth.y)<48){synth=null;e.preventDefault();e.stopImmediatePropagation()}},true)})()</script>
 </body>
 </html>

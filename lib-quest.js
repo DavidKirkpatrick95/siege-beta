@@ -67,7 +67,7 @@ body.phone #qlan{bottom:52px}body.compact:not(.phone) #qlan{bottom:70px}`;docume
 const QM=document.createElement('div');QM.id='qm';QM.className='card';QM.hidden=true;document.body.appendChild(QM);
 let qOn=null,qClick=null,qLock=false;
 L.qOpen=function(kind,html,onClick,lock){qOn=kind;qClick=onClick||null;qLock=!!lock;for(const k in keys)keys[k]=false;document.exitPointerLock&&document.exitPointerLock();QM.innerHTML=html;QM.hidden=false;QM.scrollTop=0};
-L.qSet=html=>{QM.innerHTML=html};L.qKind=()=>qOn;
+L.qSet=html=>{QM.innerHTML=html;QM.scrollTop=0};L.qKind=()=>qOn;
 L.qClose=function(){if(!qOn)return;qOn=null;qClick=null;qLock=false;QM.hidden=true;QM.innerHTML=''};
 QM.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||b.disabled)return;const a=b.dataset.q;if(a==='close'){L.qClose();return}if(qClick)qClick(a)});
 const m0=L.modal;L.modal=()=>m0()||!!qOn;
