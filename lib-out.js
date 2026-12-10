@@ -37,7 +37,8 @@ L.buildOut=function(){
  if(L.buildTower)L.buildTower();
  const CE=L.mk('cellar',{lv:'u',see:['cellar'],name:'the hidden reading cellar',lights:[[-30,-6,24.5,.9],[-20,-6,20,.8],[-20,-6,29,.8],[-25,-5.5,24.5,.6]]});
  L.rect('u',-33,-16,17,32,'cellar');L.Y0=-8;
- into(CE.shell,()=>{L.slab(-33,-16,17,32,4,{ceil:'#4a3a2a'});L.wx(16.6,-33.8,-15.2,4);L.wx(32.4,-33.8,-15.2,4);L.wz(-33.4,16.2,32.8,4);L.wz(-15.6,16.2,32.8,4)});
+ L.keep('cellar','cellar',-33,-16,-8,-4,17,32,.8);L.keep('cata','cata',-19,19,-8,3,-76,-42,.8);L.ceil(-33.5,-15.5,16.5,32.5,-4);
+ into(CE.shell,()=>{L.backing(-33.4,-15.6,-8.2,-3.85,16.6,32.4);L.slab(-33,-16,17,32,4,{ceil:'#4a3a2a'});L.wx(16.6,-33.8,-15.2,4);L.wx(32.4,-33.8,-15.2,4);L.wz(-33.4,16.2,32.8,4);L.wz(-15.6,16.2,32.8,4)});
  into(CE.inner,()=>{const Y=-8;for(const [x,z,ry] of[[-22,20.2,0],[-22,28.8,Math.PI]]){at(x,Y,z,ry,()=>{box(3.4,.45,1,0,.32,0,'#6b2a4a');box(3.4,.9,.3,0,.75,-.45,'#6b2a4a');for(const sx of[-1.6,1.6])box(.25,.7,1,sx,.5,0,'#6b2a4a')});L.cir('u',x,z,1.2);for(const o of[-1,0,1])L.seat(x+o*1.05,z+(ry?-.15:.15),ry,.55,x+o*1.05,z+(ry?-1.4:1.4),{y0:Y})}
   for(const [x,z] of[[-30,19],[-30,30],[-18,24.5],[-26,24.5]]){cyl(.12,.16,.1,x,Y+.95,z,C.gold);cyl(.05,.05,.3,x,Y+1.12,z,C.ivory,0,6);flame(x,Y+1.32,z,1);glow(x,Y+1.35,z,2.2,.5);box(.6,.9,.6,x,Y+.45,z,C.woodD,3);L.cir('u',x,z,.45)}
   box(5,.04,4,-22,Y+.02,24.5,'#5e1150');at(-30.2,Y,24.5,Math.PI/2,()=>ladder(0,0,3.9,.6));L.cir('u',-30.2,24.5,.5);
@@ -60,6 +61,14 @@ L.buildOut=function(){
  L.gardenObj=gd;
  const TE=L.mk('terrace',{see:['terrace','hall','fire','music','garden','EXT'],name:'the terrace'});
  into(TE.shell,()=>{box(66,.14,5,-2,.05,35.5,C.stoneL,2);for(const x of[-33,-18,-10,10,18,29])box(.8,1,.8,x,.5,37.6,C.stone,1)});
+ if(gd){const EXPL=/[?&]explore=1(&|$)/.test(location.search),segs=[];
+  const fence=(ax,az,bx,bz,gc)=>{const alongX=Math.abs(bx-ax)>Math.abs(bz-az),a0=alongX?Math.min(ax,bx):Math.min(az,bz),a1=alongX?Math.max(ax,bx):Math.max(az,bz),c=alongX?az:ax;
+   const bar=(u,y,w,h,d)=>alongX?box(w,h,d,u,y,c,C.iron,3):box(d,h,w,c,y,u,C.iron,3),tip=(u,y,k)=>alongX?box(k,k,k,u,y,c,C.gold,3):box(k,k,k,c,y,u,C.gold,3);
+   const open=EXPL&&gc!=null,g0=gc!=null?gc-.8:0,g1=gc!=null?gc+.8:0,runs=open?[[a0,g0],[g1,a1]]:[[a0,a1]];
+   for(const [r0,r1] of runs){const len=r1-r0;if(len<=.05)continue;const m=(r0+r1)/2;bar(m,1,len,.05,.05);bar(m,.18,len,.05,.05);const n=Math.max(1,Math.round(len/1.25));for(let k=0;k<=n;k++){const u=r0+len*k/n;bar(u,.6,.09,1.2,.09);tip(u,1.23,.12)}for(let u=r0+.16;u<r1-.08;u+=.16)bar(u,.59,.035,.82,.035);segs.push(alongX?[r0,c,r1,c]:[c,r0,c,r1])}
+   if(gc!=null){for(const u of[g0,g1]){bar(u,.8,.12,1.6,.12);tip(u,1.66,.16)}if(open){bar(gc,1.62,1.72,.07,.07);tip(gc,1.74,.14)}}};
+  into(TE.shell,()=>{fence(-34.25,33,-34.25,38.25,35.6);fence(-34.25,38.25,-30.4,38.25,null);fence(30.25,33,30.25,37,35.2)});
+  for(const q of segs)L.seg('g',q[0],q[1],q[2],q[3],.06)}
  const doors=[[-2.2,2.2,33,5.2],[-31.7,-27.3,33.8,4.2],[22.8,27.2,33.8,4.2]],panes=[];
  into(TE.shell,()=>{for(const [x0,x1,zh,h] of doors){const w=(x1-x0)/2;for(const [hx,sx] of[[x0,1],[x1,-1]]){const th=gd?1.3:0,dx=sx*Math.cos(th),dz=Math.sin(th),ry=Math.atan2(-dz,dx);
   at(hx,0,zh,ry,()=>{box(.12,h,.12,.06,h/2,0,C.woodD,3);box(.12,h,.12,w-.06,h/2,0,C.woodD,3);for(const y of[.06,h*.45,h-.06])box(w,.12,.12,w/2,y,0,C.woodD,3);box(.06,h,.06,w/2,h/2,0,C.woodD);const a=wp(.1,.15,0),b=wp(w-.1,.15,0);panes.push([a,b,h-.3])});
@@ -70,7 +79,7 @@ L.buildOut=function(){
  L.gdoors=doors.map(d=>({x:(d[0]+d[1])/2,z:d[2]}));
 };
 function lamp2(x,z,y){y=y||3;box(.2,.5,.2,x,y,z,C.iron);flame(x,y+.35,z,1);glow(x,y+.4,z,2,.45)}
-L.updateOut=function(dt){const pv=L.viewOn();L.pv=pv;const pd=pv&&L.drawOut();if(pd!==L.pd){L.pd=pd;L.PANO.forEach(m=>m.visible=pd)}L.sd=pd||L.skyOpen();if(L.sky){L.sky.visible=!L.under&&L.sd;L.sky.position.copy(cam.position)}
+L.updateOut=function(dt){const pv=L.viewOn();L.pv=pv;const pd=pv&&L.drawOut();if(pd!==L.pd){L.pd=pd;L.PANO.forEach(m=>m.visible=pd)}L.sd=pd||L.skyOpen();if(L.sky){L.sky.visible=!L.sealed&&L.sd;L.sky.position.copy(cam.position)}
  if(pd&&L.updateViews)L.updateViews();if(pd&&L.updatePano)L.updatePano();if(pd)for(const d of L.DRAGONS){const a=d.ph+tt*d.sp,x=d.cx+Math.cos(a)*d.r,z=d.cz+Math.sin(a)*d.r,y=d.h+Math.sin(tt*.3+d.ph)*12;d.grp.position.set(x,y,z);d.grp.rotation.set(0,-a,Math.sin(tt*.2+d.ph)*.12);
   const f=Math.sin(tt*1.9+d.ph),gl=Math.sin(tt*.13+d.ph)>.55;for(const [p,sd] of d.wings)p.rotation.z=sd*(gl?.12:f*.55)}
  const g=L.gardenObj;if(g){const gv=L.vis.has('garden')||L.ext;g.group.visible=gv;try{const rd=[{x:P.x,y:P.y,z:P.z,name:'You'}];for(const b of bots)rd.push({x:b.x,y:0,z:b.z,name:b.name});g.update(dt,rd)}catch(e){}}};

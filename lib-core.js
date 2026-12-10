@@ -27,11 +27,11 @@ L.floorLv=lv=>lv==='u'?L.YU:lv==='t'?L.YT:L.YW;
 L.roomAt=(x,z,lv)=>{const A=AR[lv||'g'];let hit=null;for(const a of A){if(a.off||!inA(a,x,z,0))continue;if(Array.isArray(a.room))return a.room;if(!hit)hit=a.room}return hit};
 L.wx=function(z,x0,x1,h,ops,col,th){th=th||.8;col=col||C.stone;const Y=L.Y0;let x=x0;const os=(ops||[]).slice().sort((a,b)=>a[0]-b[0]);
  for(const [a,b,bot,top] of os){if(a>x)box(a-x,h,th,(x+a)/2,Y+h/2,z,col,1);if(bot>0)box(b-a,bot,th,(a+b)/2,Y+bot/2,z,col,1);if(top<h)box(b-a,h-top,th,(a+b)/2,Y+(top+h)/2,z,col,1);
-  for(const e of[a,b])box(.34,top-bot,th+.16,e,Y+(bot+top)/2,z,C.stoneL);box(b-a+.68,.34,th+.16,(a+b)/2,Y+top,z,C.stoneL);if(bot>0)box(b-a+.3,.14,th+.3,(a+b)/2,Y+bot,z,C.stoneL);x=b}
+  for(const e of[a,b])box(.34,top-bot,th+.16,e,Y+(bot+top)/2,z,C.stoneL);box(b-a+.68,.34,th+.16,(a+b)/2,Y+top,z,C.stoneL);if(bot>0)box(b-a+.3,.14,th+.3,(a+b)/2,Y+bot,z,C.stoneL);else L.ceil(a,b,z-th/2-.4,z+th/2+.4,Y+top-.17);x=b}
  if(x1>x)box(x1-x,h,th,(x+x1)/2,Y+h/2,z,col,1)};
 L.wz=function(x,z0,z1,h,ops,col,th){th=th||.8;col=col||C.stone;const Y=L.Y0;let z=z0;const os=(ops||[]).slice().sort((a,b)=>a[0]-b[0]);
  for(const [a,b,bot,top] of os){if(a>z)box(th,h,a-z,x,Y+h/2,(z+a)/2,col,1);if(bot>0)box(th,bot,b-a,x,Y+bot/2,(a+b)/2,col,1);if(top<h)box(th,h-top,b-a,x,Y+(top+h)/2,(a+b)/2,col,1);
-  for(const e of[a,b])box(th+.16,top-bot,.34,x,Y+(bot+top)/2,e,C.stoneL);box(th+.16,.34,b-a+.68,x,Y+top,(a+b)/2,C.stoneL);if(bot>0)box(th+.3,.14,b-a+.3,x,Y+bot,(a+b)/2,C.stoneL);z=b}
+  for(const e of[a,b])box(th+.16,top-bot,.34,x,Y+(bot+top)/2,e,C.stoneL);box(th+.16,.34,b-a+.68,x,Y+top,(a+b)/2,C.stoneL);if(bot>0)box(th+.3,.14,b-a+.3,x,Y+bot,(a+b)/2,C.stoneL);else L.ceil(x-th/2-.4,x+th/2+.4,a,b,Y+top-.17);z=b}
  if(z1>z)box(th,h,z1-z,x,Y+h/2,(z+z1)/2,col,1)};
 L.slab=function(x0,x1,z0,z1,h,o){o=o||{};const cx=(x0+x1)/2,cz=(z0+z1)/2,Y=L.Y0;box(x1-x0+1.6,.4,z1-z0+1.6,cx,Y-.2,cz,o.floor||C.stone,2);
  if(o.ceil!==false)box(x1-x0+.2,.3,z1-z0+.2,cx,Y+h+.15,cz,o.ceil||'#a8977a');if(o.roof)box(x1-x0+2.2,.7,z1-z0+2.2,cx,Y+h+.65,cz,'#56676d')};
@@ -61,7 +61,21 @@ L.mountBooks=function(r){if(!SPM){SPM=toon({spine:1});OB3=openBox(3)}r.bk.forEac
 L.mountLabels=function(){const p=[],n=[],uv=[];for(const q of L.TXQ){const rx=q.nz,rz=-q.nx,hw=q.w/2,hh=q.h/2,c=q.cell,P=[[q.x-rx*hw,q.y-hh,q.z-rz*hw,c.u0,c.v0],[q.x+rx*hw,q.y-hh,q.z+rz*hw,c.u1,c.v0],[q.x+rx*hw,q.y+hh,q.z+rz*hw,c.u1,c.v1],[q.x-rx*hw,q.y+hh,q.z-rz*hw,c.u0,c.v1]];
  for(const i of[0,1,2,0,2,3]){p.push(P[i][0]+q.nx*.01,P[i][1],P[i][2]+q.nz*.01);n.push(q.nx,0,q.nz);uv.push(P[i][3],P[i][4])}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
- const tx=new T.CanvasTexture(TXC);tx.anisotropy=renderer.capabilities.getMaxAnisotropy();const m=new T.Mesh(g,toon({map:tx}));m.frustumCulled=false;scene.add(m);L.labelMesh=m};
+ const ix=new Uint16Array(L.TXQ.length*6);for(let i=0;i<ix.length;i++)ix[i]=i;g.setIndex(new T.BufferAttribute(ix,1));
+ for(const q of L.TXQ){const lv=L.lvAt(q.x,q.z,q.y),r=L.roomAt(q.x+q.nx*.5,q.z+q.nz*.5,lv==='w'?'g':lv);q.rooms=r==null?null:Array.isArray(r)?r:[r]}
+ const tx=new T.CanvasTexture(TXC);tx.anisotropy=renderer.capabilities.getMaxAnisotropy();const m=new T.Mesh(g,toon({map:tx}));m.frustumCulled=false;scene.add(m);L.labelMesh=m;L.labelN=L.TXQ.length};
+L.labelVis=function(vis,all,sealed){const m=L.labelMesh;if(!m)return;const ix=m.geometry.index,a=ix.array;let n=0;L.TXQ.forEach((q,i)=>{if(all||(q.rooms?q.rooms.some(r=>vis.has(r)):!sealed)){for(let k=0;k<6;k++)a[n*6+k]=i*6+k;n++}});ix.needsUpdate=true;m.geometry.setDrawRange(0,n*6);m.visible=n>0;L.labelN=n};
+L.labelShown=()=>L.labelMesh&&L.labelMesh.visible?L.labelN:0;
 L.addI=(r,o)=>{scene.add(o);r.im.push(o);return o};
 L.addS=(r,o)=>{scene.add(o);r.sm.push(o);return o};
+L.keepOut=[];
+L.keep=(id,room,x0,x1,y0,y1,z0,z1,pad)=>{const k={id,room,x0,x1,y0,y1,z0,z1,pad:pad||0};L.keepOut.push(k);return k};
+L.keptOut=(x,z,r,y0,y1)=>{for(const k of L.keepOut){const p=k.pad+(r||0);if(x>k.x0-p&&x<k.x1+p&&z>k.z0-p&&z<k.z1+p&&(y1==null||y1>k.y0-k.pad)&&(y0==null||y0<k.y1+k.pad))return k}return null};
+L.keepRun=(a0,a1,fix,r,y0,y1,alongX)=>{let runs=[[Math.min(a0,a1),Math.max(a0,a1)]];for(const k of L.keepOut){const p=k.pad+r;if(y1<=k.y0-k.pad||y0>=k.y1+k.pad)continue;const f0=alongX?k.z0:k.x0,f1=alongX?k.z1:k.x1;if(fix<=f0-p||fix>=f1+p)continue;const c0=(alongX?k.x0:k.z0)-p,c1=(alongX?k.x1:k.z1)+p,nx=[];for(const [s,e] of runs){if(c1<=s||c0>=e){nx.push([s,e]);continue}if(c0>s)nx.push([s,c0]);if(c1<e)nx.push([c1,e])}runs=nx}return runs.filter(q=>q[1]-q[0]>.05)};
+L.ceils=[];
+L.ceil=(x0,x1,z0,z1,y)=>{L.ceils.push({x0,x1,z0,z1,y})};
+L.headRoom=(x,z,y,eye)=>{let c=null;for(const q of L.ceils){if(x>q.x0-.45&&x<q.x1+.45&&z>q.z0-.45&&z<q.z1+.45&&y<q.y&&y>q.y-7){const m=q.y-eye-.45;if(c==null||m<c)c=m}}return c};
+L.backing=(x0,x1,y0,y1,z0,z1,faces,col)=>{const g=new T.BoxGeometry(x1-x0,y1-y0,z1-z0).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,P=[],N=[],F='XxYyZz';
+ for(let f=0;f<6;f++){if(faces&&!faces.includes(F[f]))continue;for(let t=0;t<2;t++){const i=f*6+t*3;for(const k of[i,i+2,i+1]){P.push(p.getX(k),p.getY(k),p.getZ(k));N.push(-n.getX(k),-n.getY(k),-n.getZ(k))}}}
+ const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('normal',new T.Float32BufferAttribute(N,3));put(CUR,q,col||'#0b0d0f',0,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,0,0,0,0)};
 })();

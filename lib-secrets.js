@@ -29,7 +29,7 @@ L.initSecrets=function(){
  S.L5=bookMesh(-44,1.25,-68.2,'#6b2a4a',Math.PI/2);beacon(-43.9,1.6,-68.2,'g','The heavy cookbook');
  const pantry=solo(new T.BoxGeometry(.5,3.6,4),C.stone,1);pantry.position.set(-44.75,1.8,-74);scene.add(pantry);L.R.kitchen.im.push(pantry);S.pantry={m:pantry,t:0,op:L.opener(e=>{pantry.position.z=-74-3.8*e},1.4,()=>{L.sGrind(-44.6,-74);L.dust(-44,.3,-74,12)})};
  L.pt({x:-43.3,z:-68.2,reach:2,label:'lift the cookbook nobody can lift',btn:'Pull',use:()=>{S.pantry.t=20;L.revealFor('cookbook');toast('The pantry wall slides back for 20 seconds. Follow the dotted line.');log('You','found the pantry wall')}});
- const bc=new T.Group();{const m=L.caseMesh(3);m.rotation.y=Math.PI/2;m.position.set(0,0,1.5);bc.add(m)}
+ const bc=new T.Group();{const m=L.caseMesh(3);m.rotation.y=-Math.PI/2;m.position.set(.45,0,1.5);bc.add(m)}
  bc.position.set(30,0,18.5);scene.add(bc);L.R.music.im.push(bc);S.bc={g:bc,t:0,op:L.opener(e=>{bc.rotation.y=-1.6*e},1.3,()=>{L.sCreak(30,20);L.dust(29.5,.3,20,12)})};beacon(29.4,3,20,'g','Five notes open it');
  L.onTune=()=>{S.bc.t=20;L.revealFor('piano');toast('E D C D E. The bookcase on the east wall swings open for 20 seconds.');log('You','played the five notes')};
  L.pt({x:23.6,z:26.2,reach:1.6,label:'play the five notes carved over the door: sit at the piano',btn:'Hint',on:()=>!P.sit,use:()=>toast('Sit at the piano and play E D C D E with keys 3 2 1 2 3.')});

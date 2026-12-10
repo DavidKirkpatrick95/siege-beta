@@ -1,7 +1,7 @@
 (function(){
 const L=window.LIB;
 L.PSHIPS=[];
-L.lazyTex=function(m,u,url,full,an){m.onBeforeRender=function(){if(m.userData.ld)return;m.userData.ld=1;const tl=new T.TextureLoader(),ok=t=>{t.anisotropy=an||1;if(!renderer.capabilities.isWebGL2){t.generateMipmaps=false;t.minFilter=T.LinearFilter}u.value=t};tl.load(url,ok,undefined,()=>{if(full)tl.load(full,ok)})}};
+L.lazyTex=function(m,u,url,full,an){m.onBeforeRender=function(){if(m.userData.ld)return;m.userData.ld=1;const tl=new T.TextureLoader(),ok=t=>{t.anisotropy=an||1;if(!renderer.capabilities.isWebGL2){t.generateMipmaps=false;t.minFilter=T.LinearFilter}u.value=t};tl.load((window.ART_BASE||'')+url,ok,undefined,()=>{if(full)tl.load((window.ART_BASE||'')+full,ok)})}};
 L.blankTex=function(hex){const c=new T.Color(hex),t=new T.DataTexture(new Uint8Array([c.r*255,c.g*255,c.b*255,255]),1,1);t.needsUpdate=true;return t};
 L.buildPano=function(){const R=6400,H=R*(Math.PI/2)/(1584/672),Y=-118-.47*H;
  const add=m=>{m.frustumCulled=false;scene.add(m);L.PANO.push(m);return m};

@@ -41,13 +41,14 @@ function bookRun(ck,ax,az,bx,bz,y0,y1,pal,perch){const arr=L.chunk(CA,ck),dx=bx-
  at((ax+bx)/2,0,(az+bz)/2,ry,()=>{let y=y0;const e0=-len/2+.03,e1=len/2-.03;
   while(y<y1-.14){if(r()<UPF){const bh=Math.min(y1-y,.34+r()*.18);if(bh<.2)break;let u=e0;while(u<e1){const w=.06+r()*.08,h=bh*(.74+r()*.24),d=.26+r()*.08;if(u+w>e1)break;if(r()<.03){u+=.1+r()*.2;continue}const lean=r()<.05?(r()-.5)*.3:0;L.book(arr,u+w/2,y+h/2,d/2+.01,w,h,d,0,lean,rp(pal));u+=w+.004}y+=bh+.02}
    else{const n=2+Math.floor(r()*3);for(let k=0;k<n&&y<y1-.06;k++){let u=e0+r()*.15;const h=.06+r()*.06;while(u<e1-.3){const w=Math.min(e1-u,.4+r()*.3),d=.28+r()*.08;L.book(arr,u+w/2,y+h/2,d/2+.01,w,h,d,(r()-.5)*.08,0,rp(pal));u+=w+.01+r()*.04}y+=h+.004}}}});
+ if(y0<YU+2.5)L.seg('u',ax+nx*.2,az+nz*.2,bx+nx*.2,bz+nz*.2,.2);
  if(perch!==false)for(let t=.15;t<.95;t+=1.6/len)PERCH.push([ax+dx*t+nx*.42,rb(y0+.6,Math.max(y0+.8,y1-.3)),az+dz*t+nz*.42,nx,nz])}
 function sideRuns(ck,y0,y1,pal){SIDEZ.forEach(([z0,z1],i)=>{bookRun(ck+'w',-19,z1,-19,z0,y0,y1,pal);bookRun(ck+'e',19,z0,19,z1,y0,y1,pal)})}
 function heap(ck,x,z,R,top,pal){const arr=L.chunk(CA,ck),K=Math.max(3,Math.round(top/.1));for(let k=0;k<K;k++){const rad=R*(1-k/K)+.15,n=Math.floor(rad*rad*9)+1;for(let j=0;j<n;j++){const a=r()*TAU,q=rad*Math.sqrt(r());L.book(arr,x+Math.cos(a)*q,YU+.05+k*.1,z+Math.sin(a)*q,.42+r()*.2,.09,.3+r()*.06,r()*PI,(r()-.5)*.12,rp(pal))}}}
 function cand(x,y,z,h,e){cyl(.045,.05,h,x,y+h/2,z,'#efe2c4',0,6);cyl(.11,.08,.04,x,y+.02,z,V.trim,0,8);CAND.push({x,y:y+h,z,e:e?1:0,k:e?1:0,on:e?1:0,t:1})}
 function stand(x,z,h,e){cyl(.03,.03,h,x,YU+h/2,z,V.iron,0,5);cyl(.2,.05,.06,x,YU+.03,z,V.iron,0,6);cand(x,YU+h,z,.22,e)}
 function shelves(){L.shelfWall(CA,'Rare books',-16,-76,-4,-76,3.6,5,{genre:'Rare books'});L.shelfWall(CA,'Rare books',4,-76,16,-76,3.6,5,{genre:'Rare books'});L.shelfWall(CA,'Rare books',16,-42,4,-42,3.6,5,{genre:'Rare books'});L.shelfWall(CA,'Rare books',-4,-42,-16,-42,3.6,5,{genre:'Rare books'})}
-function ladders(h){at(17.7,YU,-64.2,0,()=>ladder(0,0,h,.5));at(-18,YU,-57.2,0,()=>ladder(0,0,h,.5))}
+function ladders(h){at(17.7,YU,-64.2,0,()=>ladder(0,0,h,.5));at(-18,YU,-57.2,0,()=>ladder(0,0,h,.5));L.cir('u',17.7,-64.2,.3);L.cir('u',-18,-57.2,.3)}
 function drum(RH,col,lin){const Y=YU;ring(5.6,.6,RH,Y+RH/2,col,1,.42,40);ring(5.6,.6,RH-4.95,Y+4.95+(RH-4.95)/2,col,1,0,40);
  const sh=new T.Shape();sh.moveTo(-2.75,0);sh.lineTo(2.75,0);sh.lineTo(2.75,4.95);sh.lineTo(-2.75,4.95);sh.lineTo(-2.75,0);const ho=new T.Path();ho.absarc(0,2.1,2.25,0,TAU,true);sh.holes.push(ho);
  put(CUR,new T.ExtrudeGeometry(sh,{depth:.34,bevelEnabled:false,curveSegments:24}),lin||V.stoneL,1,0,Y,-53.76,0,0,0,0);
@@ -88,7 +89,7 @@ function buildA(){const Y=YU,H=V.h,S=V.stone,y1=LOW?Y+2.1:MID?Y+3.1:Y+4.0;UPF=.3
   for(const [x0,x1] of BAYS){const s=(x1-x0)/2,xm=(x0+x1)/2,Q=arch(xm,s,Y+4.2,s>5?6.8:4,8);vault(Q,S,-42,-76);for(const z of RIBZ)ribs(Q,z,V.stoneL)}
   for(const x of PX){box(.55,.5,34.8,x,Y+4.2,CZ,V.stoneL,1);[[-75.6,-70],[-70,-64],[-64,-54],[-54,-48],[-48,-42.4]].forEach(([za,zb])=>{if(Math.abs(x)===6&&za===-64)return;arcZ(x,za,zb,Y+2.6,1.35,V.stoneL)})}
   for(const x of PX)for(const z of PZ){cyl(.42,.5,4.0,x,Y+2.2,z,S,1,10);for(const [ox,oz] of[[.46,0],[-.46,0],[0,.46],[0,-.46]])cyl(.11,.11,4.0,x+ox,Y+2.2,z+oz,V.stoneL,0,6);box(1.25,.4,1.25,x,Y+.2,z,V.stoneL,1);box(1.35,.32,1.35,x,Y+4.05,z,V.trim,0)}
-  for(const z of PZ)for(const sx of[-1,1])box(.7,4.2,1.0,sx*18.75,Y+2.1,z,V.stoneL,1);
+  for(const z of PZ)for(const sx of[-1,1]){box(.7,4.2,1.0,sx*18.75,Y+2.1,z,V.stoneL,1);L.bx('u',sx*18.75-.35,sx*18.75+.35,z-.5,z+.5)}
   for(const [x,y,z] of[[0,Y+10.95,-47.5],[0,Y+10.95,-71.5],[-9,Y+8.2,-58],[9,Y+8.2,-66]]){for(const s of[-1,1]){box(1.5,.16,.14,x,y-.22,z+s*.68,V.iron);box(.14,.16,1.5,x+s*.68,y-.22,z,V.iron)}for(let k=-2;k<=2;k++){box(.05,.1,1.3,x+k*.26,y-.26,z,V.iron);box(1.3,.1,.05,x,y-.26,z+k*.26,V.iron)}RAYS.push([x,y-.3,z])}
   drum(V.rh,S);
   put(CUR,new T.SphereGeometry(6.1,28,8,0,TAU,0,PI/2).scale(1,.42,1),S,1,0,Y+V.rh,CZ,0,0,0,0);tor(5.95,.13,0,Y+V.rh-.15,CZ,V.trim,PI/2,0,0);tor(5.95,.1,0,Y+5.05,CZ,V.trim,PI/2,0,0);cyl(0,.35,1.4,0,Y+V.rh+3.2,CZ,V.trim,0,8);
@@ -170,7 +171,7 @@ function buildC(){const Y=YU,H=V.h,S=V.stone,I=V.iron,y1=LOW?Y+1.9:Y+2.7;
 const o0=L.buildOut;
 L.buildOut=function(){o0();NB=new Batch();CA=L.R.cata;CA.shell=new Batch();CA.inner=new Batch();CA.bk=new Map();CA.faces.length=0;
  for(const A of[FLAMES,GLOWS])for(let i=A.length-1;i>=0;i--){const q=A[i];if(q.y<-3&&q.x>-20&&q.x<20&&q.z>-77&&q.z<-41)A.splice(i,1)}
- const y0=L.Y0;if(QV==='a')buildA();else if(QV==='b')buildB();else buildC();L.Y0=y0;
+ const y0=L.Y0;if(QV==='a')buildA();else if(QV==='b')buildB();else buildC();L.Y0=y0;into(CA.shell,()=>L.backing(-19.4,19.4,YU-3.2,YU+V.h+.05,-76.4,-41.6));
  L.mount(NB,CA.im,false)};
 const add=m=>{m.frustumCulled=false;scene.add(m);CA.im.push(m);return m};
 const DAYK='rm-cata-ember',day=()=>new Date().toDateString();

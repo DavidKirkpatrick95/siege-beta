@@ -14,6 +14,7 @@ L.mountImages=function(r){if(!IMQ.length)return;const p=[],n=[],uv=[];for(const 
  for(const i of[0,1,2,0,2,3]){p.push(P[i][0],P[i][1],P[i][2]);n.push(q.nx,0,q.nz);uv.push(P[i][3],P[i][4])}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  imTex=new T.CanvasTexture(IMC);imTex.anisotropy=renderer.capabilities.getMaxAnisotropy();const m=new T.Mesh(g,new T.MeshBasicMaterial({map:imTex}));L.addI(r,m)};
+L.keep('fire','fire',-34,-15,0,8,16,33,.8);
 const seats=L.SEATS=[];
 L.seat=(x,z,yaw,seat,ax,az,o)=>{seats.push(Object.assign({k:'sit',x,z,yaw,seat:seat||.6,ax:ax==null?x+Math.sin(yaw)*1.2:ax,az:az==null?z+Math.cos(yaw)*1.2:az},o||{}))};
 const face=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);

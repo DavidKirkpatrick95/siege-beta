@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><script>window.APPHOST=window.ReactNativeWebView&&typeof window.ReactNativeWebView.postMessage==='function'?window.ReactNativeWebView:null;window.HOSTED=(()=>{try{const o=APPHOST?JSON.parse(APPHOST.injectedObjectJson()):null;return o&&typeof o==='object'?o:{}}catch(e){return{}}})();window.APP_SEARCH=APPHOST&&typeof HOSTED.search==='string'&&/^\?[a-z0-9=&]{1,120}$/.test(HOSTED.search)?HOSTED.search:'';window.ART_BASE=APPHOST&&typeof HOSTED.art==='string'&&/^https?:\/\/[^\s"'<>]{1,300}\/$/.test(HOSTED.art)?HOSTED.art:'';window.appLeave=()=>{if(APPHOST)APPHOST.postMessage(JSON.stringify({type:'castle-leave'}))};(()=>{if(!APPHOST)return;const CASTLE_KEYS=["rm-siege-run","rm-missions","rm-chests","rm-places","rm-rabbit-hole","rm-tier-gates","rm-towns","rm-book-gun","rm-story","rm-carry","rm-pages"],AT='rm-castle-at',ls=window.localStorage,snap=()=>{const o={};for(const k of CASTLE_KEYS){const v=ls.getItem(k);if(v!==null)o[k]=v}return o};try{const sv=HOSTED.saved;if(sv&&typeof sv==='object'&&sv.state&&typeof sv.state==='object'&&typeof sv.at==='string'){const mine=ls.getItem(AT);if(!mine||Date.parse(mine)<Date.parse(sv.at)){for(const k of CASTLE_KEYS){const v=sv.state[k];if(typeof v==='string')ls.setItem(k,v);else ls.removeItem(k)}ls.setItem(AT,sv.at)}}}catch(e){}let last='';try{const sv=HOSTED.saved;if(sv&&sv.state&&typeof sv.state==='object'){const o={};for(const k of CASTLE_KEYS)if(typeof sv.state[k]==='string')o[k]=sv.state[k];last=JSON.stringify(o)}}catch(e){}const send=()=>{try{const st=snap(),j=JSON.stringify(st);if(j===last||j.length>60000)return;last=j;const at=new Date().toISOString();ls.setItem(AT,at);APPHOST.postMessage(JSON.stringify({type:'castle-save',state:st,at}))}catch(e){}};setInterval(send,5000);addEventListener('pagehide',send);document.addEventListener('visibilitychange',()=>{if(document.hidden)send()})})()</script>
 <title>Multiplayer hangout prototype</title>
 <link rel="icon" href="data:,">
 <style>
@@ -61,6 +61,10 @@ p{margin:0 0 10px}
 #pad,#joy,#look,#bDash{display:none}
 body.phone #bDash{display:block;position:fixed;left:calc(max(30px,env(safe-area-inset-left)) + 26px);bottom:calc(146px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;padding:0;font-size:12px;background:#d9a441}
 body.phone #keys,body.phone .dk{display:none}
+body:not(.phone) .tk{display:none}
+#start .exo{display:none}
+body.exstart #start .card>p,body.exstart #start .rooms,body.exstart #start .fine,body.exstart #start .gen{display:none}
+body.exstart #start .exo{display:inline}body.exstart #start .card>p.exo{display:block;font:500 17px/1.4 Georgia,serif;margin:6px 0 14px}body.exstart #start .card{max-width:420px}
 body.phone #tip{bottom:14px} body.phone #tip.act{pointer-events:auto;cursor:pointer;background:#d9a441;color:#0f2a33;border:2px solid #0f2a33;box-shadow:3px 3px 0 #0f2a33;padding:9px 18px;font-size:15px;max-width:60vw} body.phone #tip.act::first-letter{text-transform:uppercase} body.phone #tip.act:active{transform:translateX(-50%) translate(2px,2px);box-shadow:1px 1px 0 #0f2a33}
 body.phone #emo{bottom:auto;top:10px;width:372px;max-width:372px}
 body.phone #emo:not(.open){display:none}
@@ -182,8 +186,8 @@ html body.phone #chestchip{top:10px;left:calc(max(12px,env(safe-area-inset-left)
 <div id="joy"><span>Move</span><div id="joyT"></div></div>
 <div id="look">Drag here to look</div>
 <div id="pad"><button id="bChat">Chat</button><button id="bEmo">Emote</button><button id="bJump">Jump</button><button id="bDance">Dance</button><button id="bUse">Grab</button></div><button id="bDash">Dash</button>
-<div id="start"><div class="card"><h2>The castle library</h2><p>Wander the castle with other readers: pull a book and take a short reading test, sit at the piano, warm up by the fire.</p><p><b>Recorded visits.</b> The faint figures walked here earlier today or yesterday and replay their path. Yours is recorded too, 3 minutes at most. Tap a name to block that reader.</p><p><b>Notes.</b> Pull a book to see the notes others left, and leave one of your own.</p><p><b>Moves.</b> Gold pads bounce you, arrow strips speed you up, Dash sprints, the tower climbs to the Observatory, some shelves hide secret rooms.</p><p class="dk"><b>Keys:</b> W A S D move, Shift runs, mouse looks, Space jumps and again in the air for a double jump, E grabs, pulls a book or opens, click throws, hold Q for the wheel, F dances, 1 to 9 say a phrase, T chats, M shows you.</p><p class="tk"><b>Touch:</b> left thumb moves, drag the right side to look, the round buttons dash, grab, throw, dance, emote and chat.</p><p><b>Chat</b> is preset phrases and gestures. Free text only between friends, in a Friends room.</p><div class="foot"><div class="rooms"><a id="rmF" href="?friends=1">Friends room, up to 8</a><a id="rmP" href="?">Public room of 40 <i>Later</i></a></div><p class="fine">Every other reader is a bot or a recorded visit, each labelled. Nobody is live.</p><button id="go" disabled>Walk in</button></div></div></div>
-<script>if((window.matchMedia&&matchMedia('(pointer: coarse)').matches)||/[?&]phone=1/.test(location.search))document.body.classList.add('phone')</script>
+<div id="start"><div class="card"><h2>The castle library</h2><p class="exo">The last library needs a reader.</p><p>Wander the castle with other readers: pull a book and take a short reading test, sit at the piano, warm up by the fire.</p><p><b>Recorded visits.</b> The faint figures walked here earlier today or yesterday and replay their path. Yours is recorded too, 3 minutes at most. Tap a name to block that reader.</p><p><b>Notes.</b> Pull a book to see the notes others left, and leave one of your own.</p><p><b>Moves.</b> Gold pads bounce you, arrow strips speed you up, Dash sprints, the tower climbs to the Observatory, some shelves hide secret rooms.</p><p class="dk"><b>Keys:</b> W A S D move, Shift runs, mouse looks, Space jumps and again in the air for a double jump, E grabs, pulls a book or opens, click throws, hold Q for the wheel, F dances, 1 to 9 say a phrase, T chats, M shows you.</p><p class="tk"><b>Touch:</b> left thumb moves, drag the right side to look, the round buttons dash, grab, throw, dance, emote and chat.</p><p><b>Chat</b> is preset phrases and gestures. Free text only between friends, in a Friends room.</p><div class="foot"><div class="rooms"><a id="rmF" href="?friends=1">Friends room, up to 8</a><a id="rmP" href="?">Public room of 40 <i>Later</i></a></div><p class="fine">Every other reader is a bot or a recorded visit, each labelled. Nobody is live.</p><button id="go" disabled>Walk in</button></div></div></div>
+<script>if((window.matchMedia&&matchMedia('(pointer: coarse)').matches)||/[?&]phone=1/.test(location.search))document.body.classList.add('phone');if(/[?&]mode=siege/.test(location.search)&&/[?&]explore=1/.test(location.search))document.body.classList.add('exstart')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="engrave.js"></script>
 <script src="avatar.js"></script>
@@ -222,7 +226,7 @@ html body.phone #chestchip{top:10px;left:calc(max(12px,env(safe-area-inset-left)
 <script src="lib-cata.js"></script>
 <script src="lib-ember.js"></script>
 <script src="siege-books.js"></script>
-<script src="siege-covers.js"></script>
+
 <script src="lib-run.js"></script>
 <script>
 const T=THREE,$=s=>document.querySelector(s);
@@ -421,7 +425,7 @@ function railZ(x,z0,z1,y){const len=z1-z0,mid=(z0+z1)/2;box(.16,.1,len,x,y+1.2,m
 function railX(z,x0,x1,y){const len=x1-x0,mid=(x0+x1)/2;box(len,.1,.16,mid,y+1.2,z,C.woodL,3);box(len,.08,.1,mid,y+.14,z,C.wood,3);
  for(let x=x0;x<=x1+.01;x+=len/Math.round(len/3.2)){box(.18,1.3,.18,x,y+.65,z,C.wood,3);sph(.11,x,y+1.38,z,C.gold)}
  for(let x=x0+.21;x<x1;x+=.42)box(.05,1,.05,x,y+.66,z,C.woodD)}
-into(BN,()=>{box(2*W+4,.4,2*L+4,0,-.2,0,C.stone,2);box(1,SH+1,58,-W-.5,(SH+1)/2,-4,C.stone,1);box(1,SH+1,4,-W-.5,(SH+1)/2,31,C.stone,1);box(1,SH+1-4.4,4,-W-.5,(SH+1+4.4)/2,27,C.stone,1);
+into(BN,()=>{box(2*W+3.25,.4,2*L+4,-.375,-.2,0,C.stone,2);box(1,SH+1,58,-W-.5,(SH+1)/2,-4,C.stone,1);box(1,SH+1,4,-W-.5,(SH+1)/2,31,C.stone,1);box(1,SH+1-4.4,4,-W-.5,(SH+1+4.4)/2,27,C.stone,1);
  {const s=new T.Shape();s.moveTo(-L-1,0);lancetNotch(s,0,2.3,8.2);lancetNotch(s,25.6,2.3,8.2);s.lineTo(L+1,0);s.lineTo(L+1,SH+1);s.lineTo(-L-1,SH+1);s.lineTo(-L-1,0);BAYC.forEach(z=>{if(z!==25.6&&z!==0)s.holes.push(lancet(z,1,8.2,2.3))});
   put(BN,new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}),C.stone,1,W+1,0,0,0,-Math.PI/2,0,0)}
  {const s=new T.Shape();s.moveTo(-W-1,0);lancetNotch(s,0,2.6,14);s.lineTo(W+1,0);s.lineTo(W+1,SH);gableTop(s);s.lineTo(-W-1,SH);s.lineTo(-W-1,0);
@@ -848,7 +852,7 @@ let COMPACT=false;const FRAMED=(()=>{try{return window.self!==window.top}catch(e
 function size(){COMPACT=phoneQ||touch||FRAMED||innerHeight<450||(innerWidth/innerHeight>1.9&&innerHeight<700);document.body.classList.toggle('compact',COMPACT);renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();U.uPR.value=renderer.getPixelRatio();U.uOW.value=2.4/innerHeight;pipSize()}
 addEventListener('resize',size);setPhone();size();
 function botBlocked(x,z,r){r=r||.42;if((x-39)*(x-39)+(z+83)*(z+83)<30)return true;if(blocked(x,z,r))return true;if(x>STAIR.x0-r&&x<STAIR.x1+r&&z>STAIR.z0-r&&z<STAIR.z1+1.7+r)return true;return false}
-const NG={x0:-47,z0:-94,cs:.5,nx:188,nz:256,g:null};
+const NG={x0:-47,z0:-94,cs:.5,nx:188,nz:384,g:null};
 function grid(){if(NG.g)return NG.g;const g=NG.g=new Uint8Array(NG.nx*NG.nz);for(let j=0;j<NG.nz;j++)for(let i=0;i<NG.nx;i++)g[j*NG.nx+i]=botBlocked(NG.x0+(i+.5)*NG.cs,NG.z0+(j+.5)*NG.cs,.45)?1:0;return g}
 function freeCell(x,z){const g=grid(),i=Math.max(0,Math.min(NG.nx-1,Math.floor((x-NG.x0)/NG.cs))),j=Math.max(0,Math.min(NG.nz-1,Math.floor((z-NG.z0)/NG.cs)));if(!g[j*NG.nx+i])return[i,j];
  for(let r=1;r<7;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<NG.nx&&b<NG.nz&&!g[b*NG.nx+a])return[a,b]}return null}
@@ -1040,7 +1044,7 @@ function step(now){const ts=performance.now(),dt=Math.max(0,Math.min(.05,(now-la
  if(P.on){let f=0,s=0;if(!chatOpen){f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)}f-=tj.dy;s+=tj.dx;const l=Math.hypot(f,s);P.moving=l>.15;
   if(P.sit){P.sitT+=dt;if(P.moving&&P.sitT>.4)standUp();else{P.x=P.sit.x;P.z=P.sit.z}P.moving=false}
   if(P.moving){f/=Math.max(1,l);s/=Math.max(1,l);const sp=LIB.speed(),dx=(-Math.sin(P.yaw)*f+Math.cos(P.yaw)*s)*sp*dt,dz=(-Math.cos(P.yaw)*f-Math.sin(P.yaw)*s)*sp*dt;if(canGo(P.x+dx,P.z))P.x+=dx;if(canGo(P.x,P.z+dz))P.z+=dz;P.bob+=dt*9}
-  const g=P.void?-1e9:floorH(P.x,P.z,P.y);P.vy-=20*dt;P.y+=P.vy*dt;if(P.y<=g){P.y=g;P.vy=0;P.ground=true}else if(P.ground&&P.vy<=0&&P.y-g<.5){P.y=g;P.vy=0}else P.ground=false}
+  const g=P.void?-1e9:floorH(P.x,P.z,P.y);P.vy-=20*dt;P.y+=P.vy*dt;if(P.y>g&&!P.void){const c=LIB.headRoom(P.x,P.z,P.y,EYE);if(c!=null&&P.y>c){P.y=Math.max(g,c);if(P.ey>P.y)P.ey=P.y;if(P.vy>0)P.vy=0}}if(P.y<=g){P.y=g;P.vy=0;P.ground=true}else if(P.ground&&P.vy<=0&&P.y-g<.5){P.y=g;P.vy=0}else P.ground=false}
  if(P.on)LIB.moveExtra(dt);P.ey+=(P.y-P.ey)*Math.min(1,dt*16);P.sitK+=((P.sit?1:0)-P.sitK)*Math.min(1,dt*7);const seatE=P.sit?P.sit.seat+.86:EYE,eyeH=EYE+(seatE-EYE)*P.sitK;readBk.visible=P.sitK>.5&&!P.held;
  if(P.dance>0)P.dance-=dt;if(P.kick>0)P.kick=Math.max(0,P.kick-dt*3);
  const dn=P.dance>0?Math.min(1,P.dance*2):0,bob=P.moving&&P.ground?Math.sin(P.bob)*.035:0,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);

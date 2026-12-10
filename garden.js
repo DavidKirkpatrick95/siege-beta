@@ -285,7 +285,7 @@
     }
     for (let i = 0; i < N; i++) {
       if (i !== ENT.x) addWall(null, cc(i), -mh, 'x', ci(i, 0), ci(i + 1, 0), true);
-      addWall(null, cc(i), mh, 'x', ci(i, N), ci(i + 1, N), true);
+      if (i !== ENT.x) addWall(null, cc(i), mh, 'x', ci(i, N), ci(i + 1, N), true);
       addWall(null, -mh, cc(i), 'z', ci(0, i), ci(0, i + 1), true);
       addWall(null, mh, cc(i), 'z', ci(N, i), ci(N, i + 1), true);
     }
@@ -313,6 +313,7 @@
       K.bake(new T.PlaneGeometry(1.8, 2 * rp - 1.8), rp, 0.02, 0, -Math.PI / 2, 0, 0),
       K.bake(new T.PlaneGeometry(1.8, 2 * rp - 1.8), -rp, 0.02, 0, -Math.PI / 2, 0, 0),
       K.bake(new T.PlaneGeometry(2.2, half - mh), 0, 0.02, -(mh + (half - mh) / 2), -Math.PI / 2, 0, 0),
+      K.bake(new T.PlaneGeometry(2.2, half - mh), 0, 0.02, mh + (half - mh) / 2, -Math.PI / 2, 0, 0),
     ];
     const gravel = E.mesh(K.join(grav), '#d2c3a0', { line: false });
     gravel.material.polygonOffset = true; gravel.material.polygonOffsetFactor = -1; gravel.material.polygonOffsetUnits = -2;
@@ -321,7 +322,7 @@
     const WH = 3.0, gateHalf = 2.0, pier = 1.2;
     const sideLen = half - gateHalf - pier;
     const wallRuns = [
-      [0, half - wt / 2, S, wt],
+      [-(gateHalf + pier + sideLen / 2), half - wt / 2, sideLen, wt], [gateHalf + pier + sideLen / 2, half - wt / 2, sideLen, wt],
       [half - wt / 2, 0, wt, S], [-(half - wt / 2), 0, wt, S],
       [-(gateHalf + pier + sideLen / 2), -(half - wt / 2), sideLen, wt], [gateHalf + pier + sideLen / 2, -(half - wt / 2), sideLen, wt],
     ].filter((r) => r[2] > 0);
@@ -332,9 +333,11 @@
     const pil = Math.max(4, Math.round(S / 7.5));
     for (let i = 1; i < pil; i++) {
       const s = -half + (S * i) / pil;
-      P.stone.push(K.bake(box(1.1, WH + 0.5, 1.1), s, (WH + 0.5) / 2, half - wt / 2), K.bake(box(1.1, WH + 0.5, 1.1), half - wt / 2, (WH + 0.5) / 2, s), K.bake(box(1.1, WH + 0.5, 1.1), -(half - wt / 2), (WH + 0.5) / 2, s));
-      if (Math.abs(s) > gateHalf + pier + 1.2) P.stone.push(K.bake(box(1.1, WH + 0.5, 1.1), s, (WH + 0.5) / 2, -(half - wt / 2)));
-      P.gold.push(K.bake(ico0, s, WH + 0.62, half - wt / 2, 0, 0, 0, 0.16));
+      P.stone.push(K.bake(box(1.1, WH + 0.5, 1.1), half - wt / 2, (WH + 0.5) / 2, s), K.bake(box(1.1, WH + 0.5, 1.1), -(half - wt / 2), (WH + 0.5) / 2, s));
+      if (Math.abs(s) > gateHalf + pier + 1.2) {
+        P.stone.push(K.bake(box(1.1, WH + 0.5, 1.1), s, (WH + 0.5) / 2, -(half - wt / 2)), K.bake(box(1.1, WH + 0.5, 1.1), s, (WH + 0.5) / 2, half - wt / 2));
+        P.gold.push(K.bake(ico0, s, WH + 0.62, half - wt / 2, 0, 0, 0, 0.16));
+      }
     }
     for (const sx of [-1, 1]) {
       const px = sx * (gateHalf + pier / 2), pz = -(half - wt / 2);
@@ -358,6 +361,21 @@
     }
     P.iron.push(K.bake(new T.TorusGeometry(gateHalf + 0.05, 0.07, 5, 18, Math.PI), 0, 4.05, -(half - wt / 2)), K.bake(new T.TorusGeometry(gateHalf - 0.25, 0.045, 4, 16, Math.PI), 0, 4.05, -(half - wt / 2)), K.bake(box(2 * gateHalf + 0.2, 0.09, 0.09), 0, 4.05, -(half - wt / 2)));
     P.gold.push(K.bake(ico1, 0, 4.05 + gateHalf + 0.18, -(half - wt / 2), 0, 0, 0, 0.17));
+    const backOpen = typeof location !== 'undefined' && /[?&]explore=1(&|$)/.test(location.search);
+    for (const sx of [-1, 1]) {
+      const px = sx * (gateHalf + pier / 2), pz = half - wt / 2;
+      P.stone.push(K.bake(box(pier, 4.2, pier), px, 2.1, pz), K.bake(box(pier + 0.25, 0.25, pier + 0.25), px, 4.3, pz));
+      P.gold.push(K.bake(ico1, px, 4.75, pz, 0, 0, 0, 0.3));
+      addBox(px - pier / 2, px + pier / 2, pz - pier / 2, pz + pier / 2);
+    }
+    P.iron.push(K.bake(new T.TorusGeometry(gateHalf + 0.05, 0.07, 5, 18, Math.PI), 0, 4.05, half - wt / 2), K.bake(new T.TorusGeometry(gateHalf - 0.25, 0.045, 4, 16, Math.PI), 0, 4.05, half - wt / 2), K.bake(box(2 * gateHalf + 0.2, 0.09, 0.09), 0, 4.05, half - wt / 2));
+    P.gold.push(K.bake(ico1, 0, 4.05 + gateHalf + 0.18, half - wt / 2, 0, 0, 0, 0.17));
+    if (!backOpen) {
+      const gz = half - wt / 2;
+      P.iron.push(K.bake(box(2 * gateHalf, 0.08, 0.08), 0, 0.3, gz), K.bake(box(2 * gateHalf, 0.08, 0.08), 0, 2.55, gz), K.bake(box(2 * gateHalf, 0.06, 0.06), 0, 1.45, gz));
+      for (let i = 0; i < 14; i++) { const bx = -gateHalf + 0.14 + i * 0.285; P.iron.push(K.bake(new T.CylinderGeometry(0.035, 0.035, 2.6, 5, 1, true), bx, 1.45, gz)); P.gold.push(K.bake(new T.ConeGeometry(0.07, 0.22, 5), bx, 2.86, gz)); }
+      addBox(-gateHalf, gateHalf, gz - 0.12, gz + 0.12);
+    }
 
     const fb = new T.LatheGeometry([[0, 0], [1.0, 0], [1.06, 0.45], [1.0, 0.56], [0.88, 0.5], [0.86, 0.12], [0, 0.12]].map(([a, b]) => new T.Vector2(a, b)), 20);
     const ub = new T.LatheGeometry([[0, 1.12], [0.5, 1.18], [0.56, 1.33], [0.49, 1.35], [0.47, 1.24], [0, 1.24]].map(([a, b]) => new T.Vector2(a, b)), 16);
@@ -416,7 +434,7 @@
     };
     roseArch(2.2, rp, 0, 0, 2.5);
     roseArch(2.2, -rp, 0, 0, 2.5);
-    roseArch(2.2, 0, rp, Math.PI / 2, 2.5);
+    roseArch(cell - TH, 0, mh, 0, 2.8);
     roseArch(2.6, 0, -(mh + (half - mh) * 0.45), 0, 2.5);
     roseArch(cell - TH, 0, -mh, 0, 2.8);
 
@@ -443,7 +461,7 @@
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) lantern(sx * lawnMid, sz * lawnMid);
     lantern(-3.4, -mh - 0.95); lantern(3.4, -mh - 0.95);
     lantern(-4.3, -wallIn + 1.9); lantern(4.3, -wallIn + 1.9);
-    lantern(0, lawnMid); lantern(lawnMid, 0); lantern(-lawnMid, 0);
+    lantern(-4.3, wallIn - 1.9); lantern(4.3, wallIn - 1.9); lantern(lawnMid, 0); lantern(-lawnMid, 0);
 
     {
       const f = [], l = [], S2 = [-1, 1];
